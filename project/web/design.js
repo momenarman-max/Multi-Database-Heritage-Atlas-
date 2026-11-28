@@ -22,6 +22,8 @@ const UI = (() => {
     الخليل: "Hebron",
     "بيت لحم": "Bethlehem",
     نابلس: "Nablus",
+    سبسطية: "Sebastia",
+    "المسرح الروماني في سبسطية · نابلس": "Roman theatre in Sebastia · Nablus",
     "دار الساحة": "Dar Al Saha",
     "بيت الرواق": "Beit Al Riwaq",
     "دار النجمة": "Dar Al Najma",
@@ -329,8 +331,8 @@ const UI = (() => {
     },
     نابلس: {
       en: "Nablus",
-      photo: "nablus-street.jpg",
-      caption: "البلدة القديمة · نابلس",
+      photo: "sebastia-theatre-4k.jpg",
+      caption: "المسرح الروماني في سبسطية · نابلس",
       ar: "خانات وأفنية وأسواق. اقترب من تفاصيل الحرفة، واستمع إلى الحكايات التي تسكن البلدة القديمة.",
       description:
         "Khans, courtyards and markets. Look closer at local craftsmanship and the stories of the old city.",

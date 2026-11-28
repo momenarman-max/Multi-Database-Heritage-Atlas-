@@ -202,6 +202,7 @@ async function loadVisitor() {
   sessionBanner();
 }
 const destinationPhotos = {
+  "سبسطية": ["sebastia-theatre-4k.jpg", "المسرح الروماني في سبسطية · نابلس"],
   "البلدة القديمة في الخليل": ["hebron.jpg", "الحرم الإبراهيمي · الخليل"],
   "سوق القزازين": ["hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي"],
   "حارة العقابة": ["aqaba.jpg", "حارة العقابة التاريخية · الخليل"],
