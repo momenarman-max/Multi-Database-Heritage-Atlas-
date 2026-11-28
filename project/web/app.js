@@ -209,11 +209,11 @@ const destinationPhotos = {
   "ساحة المهد": ["manger.jpg", "ساحة المهد · بيت لحم"],
   "شارع النجمة": ["star.jpg", "شارع النجمة · بيت لحم"],
   "بيت ساحور القديمة": ["sahour.jpg", "داخل بيت في بيت ساحور · صورة تاريخية"],
-  "البلدة القديمة في نابلس": ["nablus-old.jpg", "البلدة القديمة · نابلس"],
-  "خان الوكالة": [
-    "nablus-street.jpg",
-    "من محيط الخان: البلدة القديمة في نابلس",
-  ],
+  "كنيسة المهد": ["nativity-card.jpg", "صحن كنيسة المهد · بيت لحم"],
+  "البلدة القديمة في نابلس": ["old-nablus-card.jpg", "زقاق في البلدة القديمة · نابلس"],
+  "خان الوكالة": ["wakala-card.jpg", "فناء خان الوكالة · نابلس"],
+  "المسجد الصلاحي الكبير": ["Nablus_Great_Mosque.jpg", "مئذنة المسجد الصلاحي الكبير · صورة تاريخية"],
+  "بئر يعقوب": ["well-card.jpg", "بئر يعقوب في سرداب الكنيسة · نابلس"],
   "تل الرميدة": ["rumeida.jpg", "بقايا البركة الغربية في تل الرميدة · الخليل"],
 };
 function home() {
@@ -221,6 +221,7 @@ function home() {
     catalog,
     offers(catalog.tours.slice(0, 3), "tours"),
     offers(catalog.guesthouses, "guesthouses"),
+    destinationPhotos,
   );
   for (const id of ["search", "city", "tag"]) $("#" + id).oninput = cards;
   const tabs = Array.from(view.querySelectorAll('[role="tab"]'));

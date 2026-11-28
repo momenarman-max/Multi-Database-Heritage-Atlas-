@@ -10,6 +10,11 @@ const UI = (() => {
   }
   const t = (ar, en) => (language === "ar" ? ar : en);
   const translations = {
+    "صحن كنيسة المهد · بيت لحم": "Nave of the Church of the Nativity · Bethlehem",
+    "زقاق في البلدة القديمة · نابلس": "An alley in the Old City · Nablus",
+    "فناء خان الوكالة · نابلس": "Courtyard of Khan al-Wakala · Nablus",
+    "مئذنة المسجد الصلاحي الكبير · صورة تاريخية": "Minaret of the Great Mosque of Nablus · archival photograph",
+    "بئر يعقوب في سرداب الكنيسة · نابلس": "Jacob’s Well in the church crypt · Nablus",
     "البلدة القديمة في الخليل": "Hebron Old City",
     "سوق القزازين": "Al Qazzazin Market",
     "حارة العقابة": "Al Aqaba Quarter",
@@ -315,37 +320,40 @@ const UI = (() => {
   const cityContent = {
     الخليل: {
       en: "Hebron",
-      photo: "aqaba.jpg",
-      caption: "حارة العقابة التاريخية · الخليل",
+      place: "حارة العقابة",
       ar: "حجرٌ يحفظ الذاكرة، وأسواق تعيش على إيقاع أهلها. تعرّف إلى الحارات والحرف التي تصل المكان بناسه.",
       description:
         "Stone that holds memories. Markets that follow the rhythm of their people. Discover the lanes and crafts connecting a city to its community.",
     },
     "بيت لحم": {
       en: "Bethlehem",
-      photo: "manger.jpg",
-      caption: "ساحة المهد · بيت لحم",
+      place: "كنيسة المهد",
       ar: "من ساحة المهد إلى شارع النجمة، تكشف الطرقات تفاصيل مدينة تُقرأ بالمشي، بابًا بعد باب.",
       description:
         "From Manger Square to Star Street, discover a city best read on foot, one doorway at a time.",
     },
     نابلس: {
       en: "Nablus",
-      photo: "sebastia-theatre-4k.jpg",
-      caption: "المسرح الروماني في سبسطية · نابلس",
+      place: "سبسطية",
       ar: "خانات وأفنية وأسواق. اقترب من تفاصيل الحرفة، واستمع إلى الحكايات التي تسكن البلدة القديمة.",
       description:
         "Khans, courtyards and markets. Look closer at local craftsmanship and the stories of the old city.",
     },
   };
-  function home(catalogue, tours, stays) {
+  function home(catalogue, tours, stays, photos) {
+    function cityScene(name) {
+      const city = cityContent[name];
+      const [photo, caption] = photos[city.place];
+      return { ...city, photo, caption };
+    }
+    const nativity = photos["كنيسة المهد"];
     const cities = catalogue.cities.filter((c) => cityContent[c.name]);
     const sceneNames = ["الخليل", "بيت لحم", "نابلس"].filter((name) =>
       catalogue.cities.some((c) => c.name === name),
     );
     const sceneNavigation = `<div class="hero-scenes" role="group" aria-label="${t("مشاهد من فلسطين", "Scenes from Palestine")}"><p class="scene-heading">${t("نافذة على المكان", "A WINDOW INTO THE PLACE")}</p><div class="scene-options">${sceneNames
       .map((name, i) => {
-        const d = cityContent[name];
+        const d = cityScene(name);
         return `<button type="button" class="scene-option" data-act="hero-scene" data-file="${d.photo}" data-caption="${esc(text(d.caption))}" aria-pressed="${i === 0}" aria-label="${esc(t("اعرض مشهدًا من ", "View a scene from ") + text(name))}">${image(d.photo, "")}<span>${esc(text(name))}</span></button>`;
       })
       .join("")}</div></div>`;
@@ -394,16 +402,16 @@ const UI = (() => {
     ${Tatreez.band()}
     <section id="cities" class="destinations-section chapter"><div class="wrap"><p class="eyebrow reveal">${t("مدن تُكتشف على مهل", "TAKE THE LONG WAY")}</p><div class="section-label reveal"><h2 class="section-title">${t("ثلاث مدن.<br>عوالم من الحكايات.", "Three cities.<br><em>Many worlds.</em>")}</h2><p>${t("تتغيّر المدينة، ويبقى فضول الاكتشاف. اتبع ما يلفتك من حارة إلى أخرى.", "A different rhythm in every city. Follow your curiosity from one street to the next.")}</p></div><div class="destination-story"><div class="destination-visual" aria-hidden="true">${cities
       .map((c, i) => {
-        const d = cityContent[c.name];
+        const d = cityScene(c.name);
         return `<figure data-city-image="${esc(c.id)}" class="${i === 0 ? "is-active" : ""}">${image(d.photo, "")}<figcaption>${esc(text(d.caption))}</figcaption></figure>`;
       })
       .join("")}</div><div>${cities
       .map((c) => {
-        const d = cityContent[c.name];
+        const d = cityScene(c.name);
         return `<article class="destination-chapter" data-city-chapter="${esc(c.id)}">${image(d.photo, d.caption, "city-mobile-photo")}<h3>${esc(text(c.name))}</h3>${language === "ar" ? `<span class="city-en" lang="en">${d.en}</span>` : ""}<p>${t(d.ar, d.description)}</p><button class="text-link" data-act="city-focus" data-id="${esc(c.id)}">${t("اكتشف مواقع المدينة", "Discover its places")}</button></article>`;
       })
       .join("")}</div></div></div></section>
-    <section id="experiences" class="experiences-section wrap chapter"><p class="eyebrow reveal">${t("مع أهل المكان", "A LOCAL PERSPECTIVE")}</p><div class="section-label reveal"><h2 class="section-title">${t("امشِ مع الحكاية.<br>وأقم قريبًا منها.", "Walk its stories.<br><em>Stay a little longer.</em>")}</h2><p>${t("جولات مع مرشدين محليين وبيوت ضيافة قرب مسارك. اختر تجربتك من الخيارات المسجّلة في الأطلس.", "Guided walks and guesthouses near your route. Choose from the experiences listed in the atlas.")}</p></div><div class="experience-layout"><figure class="experience-photo reveal image-reveal"><div class="experience-seal" aria-hidden="true"><span>${t("مع أهل", "WITH THE")}</span><strong>${t("المكان", "LOCALS")}</strong></div>${image("bethlehem.jpg", "كنيسة المهد · بيت لحم")}<figcaption>${t("كنيسة المهد · بيت لحم", "Church of the Nativity · Bethlehem")}</figcaption></figure><div><div class="experience-tabs" role="tablist" aria-label="${t("نوع التجربة", "Experience type")}"><button id="toursTab" role="tab" aria-selected="true" aria-controls="toursPanel" tabindex="0">${t("جولات مع مرشدين", "Guided walks")}</button><button id="staysTab" role="tab" aria-selected="false" aria-controls="staysPanel" tabindex="-1">${t("بيوت الضيافة", "Guesthouses")}</button></div><div class="experience-list" id="toursPanel" role="tabpanel" aria-labelledby="toursTab">${tours}</div><div class="experience-list" id="staysPanel" role="tabpanel" aria-labelledby="staysTab" hidden>${stays}</div><p class="experience-note">${t("الجولات والمرشدون وبيوت الضيافة في هذا النموذج بيانات تعليمية تجريبية.", "Tours, guides and guesthouses in this prototype are educational demonstration records.")}</p></div></div></section>
+    <section id="experiences" class="experiences-section wrap chapter"><p class="eyebrow reveal">${t("مع أهل المكان", "A LOCAL PERSPECTIVE")}</p><div class="section-label reveal"><h2 class="section-title">${t("امشِ مع الحكاية.<br>وأقم قريبًا منها.", "Walk its stories.<br><em>Stay a little longer.</em>")}</h2><p>${t("جولات مع مرشدين محليين وبيوت ضيافة قرب مسارك. اختر تجربتك من الخيارات المسجّلة في الأطلس.", "Guided walks and guesthouses near your route. Choose from the experiences listed in the atlas.")}</p></div><div class="experience-layout"><figure class="experience-photo reveal image-reveal"><div class="experience-seal" aria-hidden="true"><span>${t("مع أهل", "WITH THE")}</span><strong>${t("المكان", "LOCALS")}</strong></div>${image(...nativity)}<figcaption>${esc(text(nativity[1]))}</figcaption></figure><div><div class="experience-tabs" role="tablist" aria-label="${t("نوع التجربة", "Experience type")}"><button id="toursTab" role="tab" aria-selected="true" aria-controls="toursPanel" tabindex="0">${t("جولات مع مرشدين", "Guided walks")}</button><button id="staysTab" role="tab" aria-selected="false" aria-controls="staysPanel" tabindex="-1">${t("بيوت الضيافة", "Guesthouses")}</button></div><div class="experience-list" id="toursPanel" role="tabpanel" aria-labelledby="toursTab">${tours}</div><div class="experience-list" id="staysPanel" role="tabpanel" aria-labelledby="staysTab" hidden>${stays}</div><p class="experience-note">${t("الجولات والمرشدون وبيوت الضيافة في هذا النموذج بيانات تعليمية تجريبية.", "Tours, guides and guesthouses in this prototype are educational demonstration records.")}</p></div></div></section>
     <section class="closing-section">${image("Palestine-2013-Aerial-Mar_Saba_Monastery.jpg", "دير مار سابا · شرق بيت لحم")}<div class="closing-content reveal"><p class="eyebrow">${t("فلسطين، أقرب مما تتخيّل", "MAKE ROOM FOR DISCOVERY")}</p><h2>${t("حكايات<br>تبدأ بخطوة.", "Some stories<br>are better <em>walked.</em>")}</h2><p>${t("مكان جديد، نظرة مختلفة، وحكاية تأخذها معك.", "A new place. A different perspective. A story to take with you.")}</p><button class="button-light" data-act="explore">${t("ابحث عن حكايتك", "Find your next story")}</button></div></section>`;
   }
   function gallery(rows, city, link, photos, summary) {

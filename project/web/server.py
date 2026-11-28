@@ -25,6 +25,7 @@ PORT = int(os.getenv("ATLAS_WEB_PORT", "8765"))
 HOST = f"127.0.0.1:{PORT}"
 ASSETS = {'bethlehem.jpg', 'star.jpg', 'nablus-old.jpg', 'Nablus_Great_Mosque.jpg', 'hebron.jpg', 'nablus-street.jpg', 'style.css', 'sahour.jpg', 'index.html', 'manger.jpg', 'hebron-glass.jpg', 'app.js', 'Palestine-2013-Aerial-Mar_Saba_Monastery.jpg', 'aqaba.jpg', 'rumeida.jpg', 'hebron-old.jpg'}
 TTL = 7200
+ASSETS.update({'nativity-card.jpg', 'old-nablus-card.jpg', 'well-card.jpg', 'wakala-card.jpg'})
 ASSETS.update({'sebastia-theatre-4k.jpg', 'design.js', 'atlas-arabic.woff2', 'atlas-arabic-medium.woff2',
                'atlas-sans.woff2', 'atlas-editorial.woff2'})
 ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js'})
