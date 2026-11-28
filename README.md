@@ -1,12 +1,12 @@
 # أطلس التراث الفلسطيني
 
-**[جرّب الموقع مباشرة](https://palestine-heritage-atlas-main.wael2yasser3.chatgpt.site)** · **[اقرأ التقرير (PDF)](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/hosted-site/Heritage-Atlas-Report.pdf)** · **[اعرض الشرائح (PDF)](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/hosted-site/Heritage-Atlas-Presentation.pdf)**
+**[جرّب الموقع مباشرة](https://palestine-heritage-atlas-main.wael2yasser3.chatgpt.site)** · **[اقرأ التقرير (PDF)](hosted-site/Heritage-Atlas-Report.pdf)** · **[اعرض الشرائح (PDF)](hosted-site/Heritage-Atlas-Presentation.pdf)**
 
 **Multi-Database Design for a Heritage Tourism Platform**
 
 منصة عرض محلية تربط مواقع تراثية فلسطينية بمرشدين وجولات وبيوت ضيافة. يمكن للمشغّل تسجيل زائر، طلب جولة أو إقامة، تأكيدها وإكمالها، إضافة تقييم وقراءة تحليلات الزيارة. تجمع صفحة الموقع بيانات PostgreSQL وMongoDB وNeo4j في استجابة واحدة وتستخدم Redis لتسريع الطلب التالي.
 
-[شرائح العرض PDF](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/slides/heritage-atlas.pdf) · [سيناريو العرض](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/demo.md) · [التصميم](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/architecture.md) · [المستودع](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform)
+[شرائح العرض PDF](project/slides/heritage-atlas.pdf) · [سيناريو العرض](project/docs/demo.md) · [التصميم](project/docs/architecture.md) · [المستودع](./)
 
 ## تشغيل واجهة الويب على جهاز جديد
 
@@ -57,7 +57,7 @@ docker compose stop redis
 docker compose run --rm --no-deps app site $site
 docker compose start redis
 ```
-على التشغيل الأصلي أوقف العملية بأمر `redis-cli -p 56379 shutdown nosave`، ويعيدها أي أمر من `.\local.ps1`. لتشغيل استعلامات SQL المذكورة في دليل العرض استخدم `docker compose exec postgres psql -U atlas -d atlas`. النتائج المقاسة في [التصميم](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/architecture.md).
+على التشغيل الأصلي أوقف العملية بأمر `redis-cli -p 56379 shutdown nosave`، ويعيدها أي أمر من `.\local.ps1`. لتشغيل استعلامات SQL المذكورة في دليل العرض استخدم `docker compose exec postgres psql -U atlas -d atlas`. النتائج المقاسة في [التصميم](project/docs/architecture.md).
 
 في الواجهة يعرض قسم **كيف وصلتك هذه الصفحة؟** أسفل صفحة الموقع حالة الذاكرة وزمن كل قراءة، وزر لإعادة القراءة.
 
@@ -117,7 +117,7 @@ add-review BOOKING_ID 5 "أعجبني شرح المرشدة لتفاصيل ال�
 booking BOOKING_ID
 analytics
 ```
-عند حذف الموعد من الطلب يُحجز موعد فوري مناسب للعرض. لحجز مستقبلي استخدم ‎`--at 2027-05-18T10:00:00+03:00`. يمكن إلغاء الحجز المطلوب أو المؤكد بـcancel-booking. لإقامة استخدم guesthouses ومعرّف بيت الضيافة. لتفاصيل سجل العرض واختبارات الفشل راجع [دليل العرض](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/demo.md).
+عند حذف الموعد من الطلب يُحجز موعد فوري مناسب للعرض. لحجز مستقبلي استخدم ‎`--at 2027-05-18T10:00:00+03:00`. يمكن إلغاء الحجز المطلوب أو المؤكد بـcancel-booking. لإقامة استخدم guesthouses ومعرّف بيت الضيافة. لتفاصيل سجل العرض واختبارات الفشل راجع [دليل العرض](project/docs/demo.md).
 
 ## دليل الملفات
 | المسار | المحتوى |
@@ -126,14 +126,14 @@ analytics
 | project/app | واجهة سطر الأوامر، خدمة الحجز والصفحة، بيانات العينة، التحقق من المراجع |
 | project/db | SQL وCypher وMongoDB وLua وأمثلة CRUD |
 | project/tests | اختبارات تكامل على خدمات فعلية |
-| project/docs | [المتطلبات](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/requirements.md)، [نموذج البيانات](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/data-model.md)، [القرارات والمقايضات](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/decisions.md)، [معرفات العينة](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/sample-ids.md) |
+| project/docs | [المتطلبات](project/docs/requirements.md)، [نموذج البيانات](project/docs/data-model.md)، [القرارات والمقايضات](project/docs/decisions.md)، [معرفات العينة](project/docs/sample-ids.md) |
 | project/slides | عرض PDF والنسخة القابلة للتعديل والطباعة |
 | CONTRIBUTIONS.md | خطة العرض وسجل المساهمات الفعلية |
 
 النموذج مخصص لعرض محلي ببيانات مصطنعة. إصدارات الأدوات مثبتة لتكرار التجربة. تحتفظ PostgreSQL بالحجوزات والتقييمات وبصمات كلمات المرور المملّحة، وتحفظ Redis جلسات تسجيل الدخول لمدة ساعتين.
 
 ## معرض الصور
-يعرض الموقع معرضًا تحريريًا غير متماثل من بيانات المواقع الحالية، مع بحث وتصفية حسب المدينة والتراث. يتغيّر مشهد المدن مع التمرير على الشاشات الكبيرة، وتظهر المدن عموديًا على الهاتف. الصور والخطوط محفوظة محليًا؛ لا تُستخدم صور مولدة لتمثيل مواقع حقيقية. يدعم زر اللغة العربية وRTL والإنجليزية، وتحترم الحركات إعداد تقليل الحركة. تفاصيل الهوية واختبارات الواجهة في [دليل تصميم الواجهة](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/blob/main/project/docs/frontend-design.md).
+يعرض الموقع معرضًا تحريريًا غير متماثل من بيانات المواقع الحالية، مع بحث وتصفية حسب المدينة والتراث. يتغيّر مشهد المدن مع التمرير على الشاشات الكبيرة، وتظهر المدن عموديًا على الهاتف. الصور والخطوط محفوظة محليًا؛ لا تُستخدم صور مولدة لتمثيل مواقع حقيقية. يدعم زر اللغة العربية وRTL والإنجليزية، وتحترم الحركات إعداد تقليل الحركة. تفاصيل الهوية واختبارات الواجهة في [دليل تصميم الواجهة](project/docs/frontend-design.md).
 
 - [الحرم الإبراهيمي في الخليل](https://commons.wikimedia.org/wiki/File:Hebron_Cave_of_the_Patriarchs.jpg) — Djampa، [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [كنيسة المهد في بيت لحم](https://commons.wikimedia.org/wiki/File:Church_of_the_Nativity_(7703592746).jpg) — Neil Ward، [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
