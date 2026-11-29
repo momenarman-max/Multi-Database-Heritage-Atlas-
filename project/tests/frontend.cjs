@@ -203,9 +203,9 @@ async function check(name, run) {
     await page.goto(origin);
     await page.locator(".heritage-piece").first().waitFor();
     await check(
-      "six home sections use the existing nine-site catalogue",
+      "six home sections use the seeded site catalogue",
       async () => {
-        assert.equal(await page.locator(".heritage-piece").count(), 9);
+        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
         for (const selector of [
           ".cinema-hero",
           "#introduction",
@@ -279,7 +279,7 @@ async function check(name, run) {
           () =>
             document
               .querySelector(".hero-visual .is-active")
-              .getAttribute("src") === "/manger.jpg",
+              .getAttribute("src") === "/nativity-card.jpg",
         );
         assert.ok(
           (await page.locator(".hero-caption").textContent()).includes(
@@ -332,7 +332,7 @@ async function check(name, run) {
         await page.locator("#search").fill("no-such-place");
         assert.equal(await page.locator(".heritage-piece").count(), 0);
         await page.locator("#search").fill("");
-        assert.equal(await page.locator(".heritage-piece").count(), 9);
+        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
       },
     );
     await check(
@@ -366,7 +366,7 @@ async function check(name, run) {
         await page
           .locator('[data-act="gallery-view"][data-mode="gallery"]')
           .click();
-        assert.equal(await page.locator(".heritage-piece").count(), 9);
+        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
       },
     );
     await check(
@@ -393,7 +393,7 @@ async function check(name, run) {
       "English switch persists and allows English searches",
       async () => {
         await page.locator("#language").click();
-        await page.locator("#search").fill("Manger");
+        await page.locator("#search").fill("Nativity");
         assert.equal(await page.locator(".heritage-piece").count(), 1);
         assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
         await page.reload();
@@ -820,7 +820,7 @@ async function check(name, run) {
           .click();
         assert.equal(await page.locator(".heritage-piece").count(), 3);
         await page.locator("#activeFilters .clear-all").click();
-        assert.equal(await page.locator(".heritage-piece").count(), 9);
+        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
         assert.equal(await page.locator("#activeFilters").isHidden(), true);
       },
     );
@@ -859,7 +859,7 @@ async function check(name, run) {
         await go("#/");
         await page.reload();
         await page.locator(".heritage-piece").first().waitFor();
-        assert.equal(await page.locator(".heritage-piece").count(), 9);
+        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
         assert.equal(await page.locator("#notice").isVisible(), true);
         failSession = false;
         await page.locator('#notice [data-act="retry-session"]').click();
@@ -875,7 +875,7 @@ async function check(name, run) {
       "the register dates only places with a completed booking",
       async () => {
         await go("#/bookings");
-        assert.equal(await page.locator(".register-row").count(), 9);
+        assert.equal(await page.locator(".register-row").count(), catalogue.sites.length);
         const visited = new Set(
           bookings.filter((b) => b.status === "completed").map((b) => b.site_id),
         );
@@ -918,7 +918,7 @@ async function check(name, run) {
           await page.locator("#cards").getAttribute("data-layout"),
           "index",
         );
-        assert.equal(await page.locator(".heritage-piece:visible").count(), 9);
+        assert.equal(await page.locator(".heritage-piece:visible").count(), catalogue.sites.length);
         await page.locator(".heritage-piece").nth(4).focus();
         await page.keyboard.press("Enter");
         await page.locator(".facts").waitFor();
@@ -1049,7 +1049,7 @@ async function check(name, run) {
         failCatalogue = false;
         await page.locator('[data-act="retry"]').click();
         await page.locator(".heritage-piece").first().waitFor();
-        assert.equal(await page.locator(".heritage-piece").count(), 9);
+        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
       },
     );
     if (screenshots) {

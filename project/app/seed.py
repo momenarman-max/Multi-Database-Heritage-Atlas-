@@ -15,6 +15,19 @@ def seed():
     from service import sync
     for collection, obj in catalog():
         docs[collection].update_one({"_id": obj["_id"]}, {"$setOnInsert": obj}, upsert=True)
+    # Upgrade the original square record in place; later edits keep their descriptions.
+    docs.sites.update_one(
+        {"_id": uid("site", 4), "name_ar": "ساحة المهد"},
+        {"$set": {"name_ar": SITES[3][0], "description_ar": SITES[3][2]}},
+    )
+    docs.sites.update_one(
+        {"_id": uid("site", 4), "photo_metadata.caption_ar": "ساحة المهد"},
+        {"$set": {"photo_metadata.$.caption_ar": SITES[3][0]}},
+    )
+    docs.tours.update_one(
+        {"_id": uid("tour", 4), "name_ar": "مسار ساحة المهد مع ليلى"},
+        {"$set": {"name_ar": f"مسار {SITES[3][0]} مع ليلى"}},
+    )
     docs.sites.create_index([("city_id", 1), ("tags", 1)])
     docs.tours.create_index("site_ids")
     docs.guesthouses.create_index("site_id")
