@@ -10,6 +10,9 @@ const UI = (() => {
   }
   const t = (ar, en) => (language === "ar" ? ar : en);
   const translations = {
+    "استمع إلى شرح المرشد عن مغارة الميلاد.": "Listen to the guide explain the Grotto of the Nativity.",
+    "تأمّل صفوف الأعمدة في الصحن.": "Observe the rows of columns in the nave.",
+    "ابدأ من باب التواضع عند مدخل الكنيسة.": "Begin at the Door of Humility at the church entrance.",
     "صحن كنيسة المهد · بيت لحم": "Nave of the Church of the Nativity · Bethlehem",
     "زقاق في البلدة القديمة · نابلس": "An alley in the Old City · Nablus",
     "فناء خان الوكالة · نابلس": "Courtyard of Khan al-Wakala · Nablus",
@@ -18,7 +21,9 @@ const UI = (() => {
     "البلدة القديمة في الخليل": "Hebron Old City",
     "سوق القزازين": "Al Qazzazin Market",
     "حارة العقابة": "Al Aqaba Quarter",
-    "ساحة المهد": "Manger Square",
+    "كنيسة المهد": "Church of the Nativity",
+    "المسجد الصلاحي الكبير": "Great Mosque of Nablus",
+    "بئر يعقوب": "Jacob’s Well",
     "شارع النجمة": "Star Street",
     "بيت ساحور القديمة": "Old Beit Sahour",
     "البلدة القديمة في نابلس": "Nablus Old City",
@@ -43,8 +48,14 @@ const UI = (() => {
       "A walk between craft shops and the details of old shopfronts.",
     "مسار يقرأ الأقواس والأفنية من مستوى الشارع.":
       "Discover arches and courtyards at street level.",
-    "نقطة بداية لمسار يناقش تشكّل المدينة حول الساحة.":
-      "A starting point for exploring the city around its square.",
+    "تقع الكنيسة عند ساحة المهد في بيت لحم. يقود باب التواضع إلى صحن تصطف فيه الأعمدة، وتحت الهيكل تقع مغارة الميلاد.":
+      "The church stands beside Manger Square in Bethlehem. The Door of Humility leads to a column-lined nave, with the Grotto of the Nativity beneath the altar.",
+    "شمال غرب نابلس، تجمع سبسطية بين آثار المدينة الرومانية وساحة البلدة التاريخية. يطل مسجد النبي يحيى على الساحة، وتنتصب أعمدة حجرية في الموقع الأثري.":
+      "Northwest of Nablus, Sebastia brings together Roman ruins and the historic town square. The Mosque of Nabi Yahya overlooks the square, and stone columns stand in the archaeological site.",
+    "عند الطرف الشرقي للبلدة القديمة في نابلس يلتقي شارع النصر وشارع الخان قرب المدخل الشرقي للمسجد. تتوسط فناؤه بركة وضوء وتعلو واجهته الشمالية مئذنة أسطوانية.":
+      "Near the eastern entrance of the mosque, Al-Nasr and Al-Khan streets meet at the eastern edge of Nablus Old City. An ablution pool stands in its courtyard and a cylindrical minaret rises above its northern facade.",
+    "تقع البئر في سرداب الكنيسة في بلاطة شرق نابلس. تحفظ الصورة التاريخية مشهد البئر في أواخر القرن التاسع عشر.":
+      "The well lies in the church crypt in Balata, east of Nablus. The historical photograph shows the well in the late nineteenth century.",
     "جولة مشي لملاحظة الأبواب الحجرية والنوافذ المطلة على الطريق.":
       "A walk to discover stone doorways and windows overlooking the street.",
     "محطة للتعرّف إلى الحكايات المحلية وحرفة خشب الزيتون.":

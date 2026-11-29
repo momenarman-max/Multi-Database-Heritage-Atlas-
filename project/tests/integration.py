@@ -155,7 +155,7 @@ class Integration(unittest.TestCase):
     def test_reseed_preserves_counts(self):
         before = service.site(SITE)["PostgreSQL"]["stats"]["visits"]
         seed()
-        self.assertEqual(audit()["sites"],9)
+        self.assertEqual(audit()["sites"],12)
         self.assertEqual(service.site(SITE)["PostgreSQL"]["stats"]["visits"],before)
 
 
