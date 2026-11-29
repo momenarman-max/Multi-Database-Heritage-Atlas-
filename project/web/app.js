@@ -643,6 +643,14 @@ function site(data) {
     offers(tours, "tours") +
     '</div></section><section id="stays"><h2>بيوت الضيافة</h2><div class="experience-list">' +
     offers(guesthouses, "guesthouses") +
+    (s._id === "00000000-0000-0000-0000-0000001e8481"
+      ? `<article class="offer"><div class="offer-copy">
+          <span class="offer-kicker">${UI.t("مقهى تراثي · ساحة القزّازين", "Historic café · Al-Qazzazin Square")}</span>
+          <h3>${UI.t("قهوة بدران", "Badran Coffeehouse")}</h3>
+          <p>${UI.t("استراحة على مسار سوق القصبة في البلدة القديمة. عُرفت قهوة بدران كمكان يلتقي فيه أهل الخليل على فنجان قهوة ويتبادلون أخبار السوق.", "A coffee stop on the Old City's Qasaba Market walk. People from Hebron have long gathered here over coffee to exchange news from the market.")}</p>
+          <a class="under" href="https://www.mahmiyat.ps/ecotourism/3093.html">${UI.t("دليل مسار البلدة القديمة", "Hebron Old City walking guide")}</a>
+        </div></article>`
+      : "") +
     '</div></section><section id="reviews"><h2>تقييمات الزوار</h2>' +
     (reviews.length
       ? '<div class="review-summary"><strong class="figure">' +
