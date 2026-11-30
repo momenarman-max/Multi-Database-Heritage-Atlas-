@@ -843,6 +843,21 @@ function bookingSteps(b) {
     "</ol>"
   );
 }
+/* Stamps earned since this visitor last saw the passport in this browser. The first visit sets the baseline,
+ * so only a visit completed afterwards is pressed. Storage is a courtesy: without it nothing is animated. */
+function freshStamps(rows) {
+  const stamped = [
+      ...new Set(rows.filter((b) => b.status === "completed").map((b) => b.site_id)),
+    ],
+    key = "atlas-stamps:" + (me?.id || me?.email || me?.name || "visitor");
+  try {
+    const seen = JSON.parse(localStorage.getItem(key) || "null");
+    localStorage.setItem(key, JSON.stringify(stamped));
+    return new Set(Array.isArray(seen) ? stamped.filter((id) => !seen.includes(id)) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
 function bookings(rows, suggested) {
   const used = Object.keys(states).filter((key) =>
     rows.some((b) => b.status === key),
@@ -860,7 +875,14 @@ function bookings(rows, suggested) {
   return (
     '<section class="section bookings-page"><h1>حجوزاتي</h1><p>تابع طلبات الجولات والإقامات هنا. تتيح لك التجربة محاكاة تأكيد مقدم الخدمة وتسجيل اكتمال الزيارة.</p>' +
     (rows.length
-      ? Tatreez.register(rows, catalog.sites, city, linkSite)
+      ? Tatreez.register(
+          rows,
+          catalog.sites,
+          city,
+          linkSite,
+          me?.name,
+          freshStamps(rows),
+        )
       : "") +
     (used.length > 1
       ? '<div class="filter-chips" role="group" aria-label="' +
@@ -1573,7 +1595,10 @@ document.addEventListener("click", async (event) => {
       UI.toast(
         {
           confirm: UI.t("تأكّد الحجز.", "Booking confirmed."),
-          complete: UI.t("سُجّلت زيارتك. شاركنا رأيك.", "Visit recorded. Tell us about it."),
+          complete: UI.t(
+            "سُجّلت زيارتك وخُتم جوازك. شاركنا رأيك.",
+            "Visit recorded and your passport stamped. Tell us about it.",
+          ),
           cancel: UI.t("أُلغي الحجز.", "Booking cancelled."),
         }[step],
       );
