@@ -29,6 +29,7 @@ ASSETS.update({'nativity-card.jpg', 'old-nablus-card.jpg', 'well-card.jpg', 'wak
 ASSETS.update({'sebastia-theatre-4k.jpg', 'design.js', 'atlas-arabic.woff2', 'atlas-arabic-medium.woff2',
                'atlas-sans.woff2', 'atlas-editorial.woff2'})
 ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js'})
+ASSETS.update({'palestine-cursor.svg', 'palestine-cursor-link.svg'})
 mimetypes.add_type('font/ttf', '.ttf')
 
 

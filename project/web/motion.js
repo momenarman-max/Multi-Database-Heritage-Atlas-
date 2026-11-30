@@ -70,6 +70,11 @@ const Motion = (() => {
         clamp((innerHeight * 0.2 - box.top) / travel) * words.length,
       );
     words.forEach((word, i) => word.classList.toggle("is-lit", i < lit));
+    /* The map beside the words draws its coast, then its towns, then the atlas route. */
+    section.style.setProperty(
+      "--draw",
+      clamp((innerHeight * 0.85 - box.top) / (box.height * 0.7)).toFixed(4),
+    );
   }
   function cityProgress() {
     const story = root.querySelector(".destination-story");
@@ -174,6 +179,7 @@ const Motion = (() => {
   still.addEventListener("change", () => {
     if (!root) return;
     root.querySelector(".cinema-hero")?.style.removeProperty("--hp");
+    root.querySelector(".manifesto")?.style.removeProperty("--draw");
     mount(root);
   });
   return { mount };
