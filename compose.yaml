@@ -47,6 +47,8 @@ services:
       GRAPH_URI: bolt://graph:7687
       GRAPH_PASSWORD: ${GRAPH_PASSWORD}
       REDIS_URL: redis://redis:6379/0
+      # A stopped service's name takes about 3 s to fail in Docker DNS; one short attempt keeps pages responsive.
+      RES_OPTIONS: timeout:1 attempts:1
     depends_on:
       postgres: {condition: service_healthy}
       mongo: {condition: service_healthy}

@@ -127,8 +127,11 @@ class Integration(unittest.TestCase):
     def test_redis_outage(self):
         expected = service.site(SITE)["PostgreSQL"]["stats"]
         offline = Redis(host="127.0.0.1", port=1, socket_connect_timeout=.2)
+        # The outage opens a short skip window for the page cache; later tests start with Redis trusted again.
+        self.addCleanup(setattr, stores, "_redis_skip_until", 0.0)
         with patch.object(stores,"cache",offline):
             result = service.site(SITE)
+            self.assertGreater(stores._redis_skip_until, 0)
         self.assertEqual(result["cache_status"], "bypass")
         self.assertEqual(result["PostgreSQL"]["stats"],expected)
 
