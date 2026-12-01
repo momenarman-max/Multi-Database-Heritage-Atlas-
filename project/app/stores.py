@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 from contextlib import contextmanager
 
@@ -37,10 +38,20 @@ def cypher(query, **params):
         return session.run(query, params).data()
 
 
+# After a failed call the page cache is skipped for a short while, so one request does not wait on Redis
+# once per lookup. Each failure can cost a connect or DNS timeout; a page read makes three calls.
+REDIS_RETRY_SECONDS = float(os.getenv("REDIS_RETRY_SECONDS", "5"))
+_redis_skip_until = 0.0
+
+
 def cached(action, *args, **kwargs):
+    global _redis_skip_until
+    if time.monotonic() < _redis_skip_until:
+        return None
     try:
         return getattr(cache, action)(*args, **kwargs)
     except RedisError:
+        _redis_skip_until = time.monotonic() + REDIS_RETRY_SECONDS
         return None
 
 
@@ -49,4 +60,8 @@ def page_key(site):
 
 
 def invalidate(site):
-    cached("eval", source("redis/invalidate.lua"), 2, page_key(site), page_key(site)+":version")
+    # Never skipped: after a write, dropping the stored page matters more than answering quickly.
+    try:
+        cache.eval(source("redis/invalidate.lua"), 2, page_key(site), page_key(site)+":version")
+    except RedisError:
+        pass
