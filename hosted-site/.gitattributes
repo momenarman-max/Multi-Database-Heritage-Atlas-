@@ -1,0 +1,9 @@
+# Preserve the published release bytes, including the original line endings.
+assets/** -text
+bonus/** -text
+drizzle/** -text
+.openai/** -text
+build.mjs -text
+handler.mjs -text
+catalog.json -text
+.gitignore -text

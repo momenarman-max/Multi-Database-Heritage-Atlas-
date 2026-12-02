@@ -212,6 +212,12 @@ const Journey = (() => {
   const commons = "https://commons.wikimedia.org/wiki/File:";
   const by4 = ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"];
   const records = {
+    "sebastia-theatre-4k.jpg": ["Bukvoed", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "Sebastia-2-068.jpg"],
+    "nativity-card.jpg": ["Abraham", ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"], "Bethlehem_Church_of_the_Nativity_main_nave.jpg"],
+    "old-nablus-card.jpg": ["Fateen888", by4, "Nablus_alley_old_city.jpg"],
+    "wakala-card.jpg": ["2 awatef roumiyeh", by4, encodeURIComponent("خان_الوكالة_نابلس.jpg")],
+    "Nablus_Great_Mosque.jpg": ["K. A. C. Creswell", ["", ""], "Nablus_Great_Mosque.jpg"],
+    "well-card.jpg": ["Granke", ["CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"], "Jacob%27s_well.jpg"],
     "hebron.jpg": ["Djampa", by4, "Hebron_Cave_of_the_Patriarchs.jpg"],
     "hebron-glass.jpg": ["FlightlessTofu", by4, "Hebron_glass_display.jpg"],
     "aqaba.jpg": [
