@@ -1,12 +1,14 @@
 # أطلس التراث الفلسطيني
 
-**[جرّب الموقع مباشرة](https://palestine-heritage-atlas-main.wael2yasser3.chatgpt.site)** · **[اقرأ التقرير (PDF)](hosted-site/Heritage-Atlas-Report.pdf)** · **[اعرض الشرائح (PDF)](hosted-site/Heritage-Atlas-Presentation.pdf)**
+**[جرّب الموقع مباشرة](https://heritage-atlas-palestine-momen.wael2yasser3.chatgpt.site)** · **[اقرأ التقرير (PDF)](hosted-site/Heritage-Atlas-Report.pdf)** · **[اعرض الشرائح (PDF)](hosted-site/Heritage-Atlas-Presentation.pdf)**
 
 **Multi-Database Design for a Heritage Tourism Platform**
 
 منصة عرض محلية تربط مواقع تراثية فلسطينية بمرشدين وجولات وبيوت ضيافة. يمكن للمشغّل تسجيل زائر، طلب جولة أو إقامة، تأكيدها وإكمالها، إضافة تقييم وقراءة تحليلات الزيارة. تجمع صفحة الموقع بيانات PostgreSQL وMongoDB وNeo4j في استجابة واحدة وتستخدم Redis لتسريع الطلب التالي.
 
 [شرائح العرض PDF](project/slides/heritage-atlas.pdf) · [سيناريو العرض](project/docs/demo.md) · [التصميم](project/docs/architecture.md) · [المستودع](./)
+
+[شرح البونص وخطوات اختباره](hosted-site/BONUS.md)
 
 ## تشغيل واجهة الويب على جهاز جديد
 
