@@ -279,7 +279,7 @@ async function check(name, run) {
           () =>
             document
               .querySelector(".hero-visual .is-active")
-              .getAttribute("src") === "/nativity-card.jpg",
+              .getAttribute("src") === "/nativity.jpg",
         );
         assert.ok(
           (await page.locator(".hero-caption").textContent()).includes(
@@ -484,8 +484,9 @@ async function check(name, run) {
         await page.locator("dialog").waitFor({ state: "hidden" });
         assert.equal(bookings[0].status, "completed");
         assert.equal(bookings[0].rating, 5);
+        // The passport also names its holder as visitor text; the review is the span.
         assert.equal(
-          await page.locator("[data-user-content]").textContent(),
+          await page.locator("span[data-user-content]").textContent(),
           "حرف وعمارة — نص الزائر الأصلي",
         );
       },
@@ -638,7 +639,7 @@ async function check(name, run) {
         top,
       );
     await check(
-      "the opening narrows to an arch and keyboard focus brings it back",
+      "the opening photograph pulls back into a card as it is scrolled away",
       async () => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await setLanguage("ar");
@@ -648,7 +649,9 @@ async function check(name, run) {
             .locator(".cinema-hero")
             .evaluate((el) => Number(el.style.getPropertyValue("--hp")));
         assert.equal(await progress(), 0);
-        await scrollTo(765);
+        await scrollTo(
+          await page.locator(".cinema-hero").evaluate((el) => el.offsetHeight),
+        );
         await page.waitForFunction(() =>
           document.querySelector(".cinema-hero.is-arch"),
         );
@@ -678,7 +681,9 @@ async function check(name, run) {
           () => !document.querySelector(".manifesto p span:not(.is-lit)"),
         );
         assert.ok(
-          (await section.textContent()).startsWith("لا يُحفظ المكان بالحجر"),
+          (await section.locator(".manifesto-lead").textContent()).startsWith(
+            "على هذه الأرض ما يستحق الحياة",
+          ),
         );
         // Headings are split between lines only; every word stays whole.
         assert.ok(
@@ -765,7 +770,7 @@ async function check(name, run) {
         );
         assert.equal(
           await page
-            .locator(".manifesto p")
+            .locator(".manifesto-lead")
             .evaluate((el) => getComputedStyle(el).color),
           "rgb(25, 25, 25)",
         );
@@ -875,12 +880,13 @@ async function check(name, run) {
       "the register dates only places with a completed booking",
       async () => {
         await go("#/bookings");
-        assert.equal(await page.locator(".register-row").count(), catalogue.sites.length);
+        // The register is a passport: one stamp slot per place, inked only by a completed booking.
+        assert.equal(await page.locator(".stamp-slot").count(), catalogue.sites.length);
         const visited = new Set(
           bookings.filter((b) => b.status === "completed").map((b) => b.site_id),
         );
         assert.equal(
-          await page.locator(".register-row.is-visited").count(),
+          await page.locator(".stamp-slot.is-stamped").count(),
           visited.size,
         );
       },

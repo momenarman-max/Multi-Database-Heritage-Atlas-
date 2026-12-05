@@ -206,14 +206,14 @@ const destinationPhotos = {
   "البلدة القديمة في الخليل": ["hebron.jpg", "الحرم الإبراهيمي · الخليل"],
   "سوق القزازين": ["hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي"],
   "حارة العقابة": ["aqaba.jpg", "حارة العقابة التاريخية · الخليل"],
-  "شارع النجمة": ["star.jpg", "شارع النجمة · بيت لحم"],
-  "بيت ساحور القديمة": ["sahour.jpg", "داخل بيت في بيت ساحور · صورة تاريخية"],
-  "كنيسة المهد": ["nativity-card.jpg", "صحن كنيسة المهد · بيت لحم"],
+  "شارع النجمة": ["star-street.jpg", "شارع النجمة بعد ترميم البلدة القديمة · بيت لحم"],
+  "بيت ساحور القديمة": ["sahour-shepherds.jpg", "كنيسة حقل الرعاة · بيت ساحور"],
+  "كنيسة المهد": ["nativity.jpg", "قناديل كنيسة المهد وأيقوناتها · بيت لحم"],
   "البلدة القديمة في نابلس": ["old-nablus-card.jpg", "زقاق في البلدة القديمة · نابلس"],
   "خان الوكالة": ["wakala-card.jpg", "فناء خان الوكالة · نابلس"],
-  "المسجد الصلاحي الكبير": ["Nablus_Great_Mosque.jpg", "مئذنة المسجد الصلاحي الكبير · صورة تاريخية"],
+  "المسجد الصلاحي الكبير": ["great-mosque.jpg", "صحن المسجد الصلاحي الكبير وبركة الوضوء · نابلس"],
   "بئر يعقوب": ["well-card.jpg", "بئر يعقوب في سرداب الكنيسة · نابلس"],
-  "تل الرميدة": ["rumeida.jpg", "بقايا البركة الغربية في تل الرميدة · الخليل"],
+  "تل الرميدة": ["rumeida-olives.jpg", "زيتون معمّر على تل الرميدة · الخليل"],
 };
 function home() {
   view.innerHTML = UI.home(
@@ -424,12 +424,13 @@ function itinerary(s) {
       "اختم برسم يربط تضاريس المكان بنشأة التجمعات السكنية.",
     ],
   };
+  const walk = stops[s.name_ar] || [];
   return (
-    '<section class="visit-story" id="walk"><h2>مسار مقترح للزيارة</h2><ol class="walk-stops">' +
-    (stops[s.name_ar] || [])
-      .map((stop) => "<li>" + esc(stop) + "</li>")
-      .join("") +
-    "</ol></section>"
+    '<section class="visit-story" id="walk"><h2>مسار مقترح للزيارة</h2><div class="walk-layout"><ol class="walk-stops">' +
+    walk.map((stop) => "<li>" + esc(stop) + "</li>").join("") +
+    "</ol>" +
+    Tatreez.walkMap(s._id, walk.length) +
+    "</div></section>"
   );
 }
 /* Reads of each page in this visit, newest last, so the cache effect is visible. */
@@ -622,6 +623,7 @@ function site(data) {
     (photo ? "<small>" + esc(photo[1]) + "</small>" : "") +
     "</p>" +
     Journey.photoButton(s) +
+    Keepsakes.postcardButton(s) +
     '</div></header><nav class="section-nav" aria-label="' +
     UI.t("أقسام الصفحة", "Page sections") +
     '"><div class="wrap">' +

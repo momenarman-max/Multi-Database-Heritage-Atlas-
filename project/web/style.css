@@ -37,6 +37,14 @@
   font-weight: 500 700;
   font-display: swap;
 }
+/* English display face: Against Perfection by Din Studio, personal use licence (see FONT-LICENSE-AGAINST-PERFECTION.txt). */
+@font-face {
+  font-family: "Against Perfection";
+  src: url("/against-perfection.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: Atlas Sans;
   src: url("/atlas-sans.woff2") format("woff2");
@@ -4445,7 +4453,8 @@ html[dir="rtl"]
 }
 
 /* Place tools and photograph record */
-.photo-open {
+.photo-open,
+.postcard-open {
   min-height: 44px;
   margin-top: 14px;
   padding: 5px 18px;
@@ -4453,7 +4462,8 @@ html[dir="rtl"]
   background: #131d1899;
   color: var(--ivory);
 }
-.photo-open:hover {
+.photo-open:hover,
+.postcard-open:hover {
   background: var(--ivory);
   color: var(--charcoal);
 }
@@ -5018,64 +5028,24 @@ dialog.is-wide {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @media (min-width: 941px) and (min-height: 680px) {
-    .motion-ready .hero-stage {
-      height: calc(100svh + 85vh);
-    }
-    .motion-ready .hero-stage .cinema-hero {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 0;
-      max-height: none;
-      background: transparent;
-    }
-    .motion-ready .hero-visual,
-    .motion-ready .cinema-hero:before {
-      clip-path: inset(
-        calc(var(--hp, 0) * 13vh) calc(var(--hp, 0) * 32vw)
-          calc(var(--hp, 0) * 7vh) round calc(var(--hp, 0) * 18vw)
-          calc(var(--hp, 0) * 18vw) 0 0
-      );
-    }
-    .motion-ready .cinema-hero :is(.hero-content, .hero-scenes, .hero-bottom) {
-      opacity: calc(1 - var(--hp, 0) * 2.6);
-    }
-    .motion-ready
-      .cinema-hero.is-arch
-      :is(.hero-content, .hero-scenes, .hero-bottom) {
-      visibility: hidden;
-    }
-    .motion-ready .hero-words {
-      position: absolute;
-      z-index: -3;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-inline: 5.5vw;
-      color: var(--terracotta);
-      font-family: var(--font-display);
-      font-size: clamp(60px, 7.6vw, 124px);
-      line-height: 1.7;
-      opacity: calc((var(--hp, 0) - 0.45) * 2.6);
-    }
-    .motion-ready .hero-words span {
-      width: 26vw;
-      text-align: center;
-    }
-    .motion-ready .hero-words span:first-child {
-      transform: translateX(calc((1 - var(--hp, 0)) * 9vw));
-    }
-    .motion-ready .hero-words span:last-child {
-      transform: translateX(calc((1 - var(--hp, 0)) * -9vw));
-    }
-    html[dir="rtl"] .motion-ready .hero-words span:first-child {
-      transform: translateX(calc((1 - var(--hp, 0)) * -9vw));
-    }
-    html[dir="rtl"] .motion-ready .hero-words span:last-child {
-      transform: translateX(calc((1 - var(--hp, 0)) * 9vw));
-    }
+  /* The opening photograph pulls back into a card as the reader leaves it: its sides draw in, its lower
+   * corners round, and the words fade upward. Nothing is pinned, so the page scrolls at its own pace. */
+  .motion-ready .hero-visual,
+  .motion-ready .cinema-hero:before {
+    clip-path: inset(
+      0 calc(var(--hp, 0) * 3.2vw) calc(var(--hp, 0) * 3vh) round 0 0 calc(var(--hp, 0) * 44px)
+        calc(var(--hp, 0) * 44px)
+    );
+  }
+  .motion-ready .cinema-hero :is(.hero-content, .hero-scenes, .hero-bottom) {
+    opacity: clamp(0, calc(1 - var(--hp, 0) * 1.7), 1);
+    translate: 0 calc(var(--hp, 0) * -7vh);
+  }
+  .motion-ready .cinema-hero .hero-visual img {
+    filter: brightness(calc(1 - var(--hp, 0) * 0.35));
+  }
+  .motion-ready .cinema-hero {
+    background: transparent;
   }
 
   /* Native scroll timelines: no script, and browsers without them keep the still page. */
@@ -5696,16 +5666,123 @@ html[dir="rtl"] .passport-page + .passport-page {
   }
 }
 
-/* Cursor: the map of Palestine. Links and buttons wear the flag. Touch screens keep their own pointer. */
-@media (pointer: fine) {
-  html {
-    cursor: url("/palestine-cursor.svg") 12 4, auto;
+/* The pointer: a terracotta point and a stitched ring (cursor.js). The system pointer returns for typing,
+ * inside dialogs and before the first mouse move. */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+html.cursor-on .cursor-dot,
+html.cursor-on .cursor-ring {
+  opacity: 1;
+}
+html.cursor-text .cursor-dot,
+html.cursor-text .cursor-ring,
+html:has(dialog[open]) .cursor-dot,
+html:has(dialog[open]) .cursor-ring {
+  opacity: 0;
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  box-shadow: 0 0 0 1.5px #faf7f1;
+  transition:
+    opacity 0.25s,
+    scale 0.3s var(--ease);
+}
+.cursor-ring {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  mix-blend-mode: difference;
+}
+.cursor-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: scale 0.4s var(--ease);
+}
+.cursor-ring circle {
+  fill: transparent;
+  stroke: #f3ede2;
+  stroke-width: 1.3;
+  stroke-dasharray: 3.2 3.6;
+  transform-origin: 22px 22px;
+  transition:
+    fill 0.3s,
+    stroke 0.3s,
+    stroke-dasharray 0.3s;
+  animation: ring-turn 10s linear infinite;
+}
+@keyframes ring-turn {
+  to {
+    rotate: 360deg;
   }
-  :is(a[href], button:not(:disabled), summary, label, select, [role="button"], [role="tab"]) {
-    cursor: url("/palestine-cursor-link.svg") 12 4, pointer;
-  }
-  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable]) {
-    cursor: text;
+}
+.cursor-ring.is-link svg {
+  scale: 1.45;
+}
+.cursor-ring.is-link circle {
+  stroke-dasharray: 200 0;
+}
+.cursor-ring.is-lens {
+  mix-blend-mode: normal;
+}
+.cursor-ring.is-lens svg {
+  scale: 2;
+}
+.cursor-ring.is-lens circle {
+  fill: #f3ede2f0;
+  stroke: #a3412a;
+  stroke-dasharray: 200 0;
+  animation-play-state: paused;
+}
+html.cursor-on .cursor-ring.is-lens ~ .cursor-dot {
+  scale: 0;
+}
+.cursor-label {
+  position: relative;
+  font: 500 10.5px/1 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+html[lang="ar"] .cursor-label {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.cursor-ring.is-lens .cursor-label {
+  opacity: 1;
+}
+.cursor-ring.is-pressed svg {
+  scale: 0.8;
+}
+.cursor-ring.is-link.is-pressed svg {
+  scale: 1.15;
+}
+html.has-cursor.cursor-on:not(.cursor-text):not(:has(dialog[open])),
+html.has-cursor.cursor-on:not(.cursor-text):not(:has(dialog[open])) * {
+  cursor: none !important;
+}
+@media print {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
   }
 }
 
@@ -5939,5 +6016,1381 @@ html[dir="rtl"] .passport-page + .passport-page {
         clip-path: inset(0 round 0);
       }
     }
+  }
+}
+
+/* ==========================================================================
+   Olive branches: the opening, the loading notice and the sprig while a page is read
+   ========================================================================== */
+.olive-branch {
+  display: block;
+  overflow: visible;
+  --grow: 1.7s;
+}
+.olive-stem {
+  fill: none;
+  stroke: #6b5a3e;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: olive-stem var(--grow) cubic-bezier(0.45, 0.1, 0.3, 1) forwards;
+}
+.olive-leaf,
+.olive-fruit {
+  transform: scale(0);
+  animation: olive-bud 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+  animation-delay: calc(var(--at, 0) * var(--grow));
+}
+.olive-fruit {
+  animation-duration: 0.6s;
+  animation-delay: calc(var(--at, 0) * var(--grow) + 0.2s);
+}
+.olive-leaf path:first-child {
+  fill: currentColor;
+}
+.leaf-green {
+  color: #4d6340;
+}
+.leaf-silver {
+  color: #8f9c7c;
+}
+.leaf-rib {
+  fill: none;
+  stroke: #ffffff59;
+  stroke-width: 1;
+}
+.olive-stalk {
+  stroke: #6b5a3e;
+  stroke-width: 1.6;
+}
+.olive-fruit ellipse {
+  fill: #64712f;
+}
+.olive-fruit.is-ripe ellipse {
+  fill: #3b2a38;
+}
+.olive-fruit .olive-shine {
+  fill: #ffffff70;
+}
+@keyframes olive-stem {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes olive-bud {
+  to {
+    transform: scale(1);
+  }
+}
+
+/* The opening: the keffiyeh map is drawn beside the atlas's name */
+html.has-opening {
+  overflow: hidden;
+}
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: radial-gradient(75% 65% at 50% 45%, #2a3a30 0%, #16201a 62%, #0e1511 100%);
+  color: var(--ivory);
+  cursor: pointer;
+  transition: opacity 0.8s ease;
+}
+.opening:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(#ffffff0a 1px, transparent 1.2px),
+    radial-gradient(#0000002e 1px, transparent 1.2px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 2px;
+  pointer-events: none;
+}
+.opening.is-lifting {
+  opacity: 0;
+  pointer-events: none;
+}
+.opening-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 6vw, 96px);
+  min-height: 100%;
+  padding: 24px;
+}
+.opening-map {
+  flex: none;
+  height: min(70vh, 580px);
+  aspect-ratio: 220 / 612;
+  overflow: visible;
+  filter: drop-shadow(0 30px 40px #00000080);
+  transition:
+    scale 0.9s cubic-bezier(0.6, 0, 0.3, 1),
+    opacity 0.7s ease;
+}
+.opening-map .kf-edge {
+  stroke: #d8c096;
+  stroke-width: 2.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: opening-outline 1.3s 0.1s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+.opening-map .kf {
+  opacity: 0;
+  animation: opening-fade 1.1s 0.85s ease forwards;
+}
+@keyframes opening-outline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes opening-fade {
+  to {
+    opacity: 1;
+  }
+}
+.opening.is-lifting .opening-map {
+  scale: 1.18;
+  opacity: 0;
+}
+.opening-words {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  transition:
+    opacity 0.5s ease,
+    translate 0.6s ease;
+}
+.opening.is-lifting .opening-words {
+  opacity: 0;
+  translate: 0 -16px;
+}
+.opening-eyebrow,
+.opening-cities > *,
+.opening-skip {
+  opacity: 0;
+  animation: opening-rise 0.8s var(--ease) forwards;
+}
+.opening-eyebrow {
+  margin: 0;
+  font: 500 12px/1.4 var(--font-body);
+  letter-spacing: 0.42em;
+  color: var(--sand);
+  animation-delay: 0.9s;
+}
+html[lang="ar"] .opening-eyebrow {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.opening-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 8vw, 120px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ivory);
+}
+html[lang="ar"] .opening-title {
+  font-family: "Palestine", "Madinet Al Bat", serif;
+}
+.opening-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.opening-glyph {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  filter: blur(8px);
+  animation: glyph-set 0.9s calc(1.15s + var(--i, 0) * 0.06s) cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+html[lang="ar"] .opening-glyph {
+  animation-delay: calc(1.15s + var(--i, 0) * 0.25s);
+}
+@keyframes glyph-set {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.opening-cities {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 0;
+  font: 400 15px/1 var(--font-body);
+  letter-spacing: 0.08em;
+  color: #f3ede2b3;
+}
+.opening-cities > * {
+  animation-delay: calc(1.9s + var(--i, 0) * 0.12s);
+}
+.opening-cities i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--terracotta);
+}
+.opening-skip {
+  position: absolute;
+  bottom: 30px;
+  inset-inline-end: 34px;
+  min-height: 40px;
+  padding: 6px 18px;
+  border: 1px solid #f3ede240;
+  border-radius: 999px;
+  background: #0e151166;
+  color: #f3ede2cc;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  animation-delay: 0.8s;
+}
+.opening-skip:hover {
+  background: #f3ede2;
+  color: var(--olive);
+}
+@keyframes opening-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html.opening-done .hero-content {
+  animation: opening-rise 1s 0.2s var(--ease) both;
+}
+@media (max-width: 700px), (max-aspect-ratio: 3/4) {
+  .opening-stage {
+    flex-direction: column;
+    gap: 22px;
+    text-align: center;
+  }
+  .opening-map {
+    height: 46vh;
+  }
+  .opening-words {
+    justify-items: center;
+  }
+}
+
+/* The loading notice and the sprig */
+.loading-state.is-growing {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-block: 16vh;
+  color: var(--stone);
+  text-align: center;
+}
+.loading-state .olive-branch {
+  width: 240px;
+  height: auto;
+  --grow: 1.3s;
+}
+.olive-pill {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 60;
+  padding: 4px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 12px 30px -14px #2a1e0a66;
+  opacity: 0;
+  translate: -50% 18px;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    translate 0.35s var(--ease);
+}
+.olive-pill .olive-branch {
+  width: 112px;
+  height: auto;
+}
+.olive-pill .olive-stem {
+  animation: pill-stem 2.4s ease-in-out infinite;
+}
+.olive-pill .olive-leaf,
+.olive-pill .olive-fruit {
+  animation: pill-bud 2.4s ease-out infinite;
+  animation-delay: calc(var(--at, 0) * 1.1s);
+}
+body:has(#view[aria-busy="true"]) .olive-pill {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.3s;
+}
+body:has(.loading-state) .olive-pill,
+html.has-opening .olive-pill {
+  opacity: 0 !important;
+}
+@keyframes pill-stem {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  50%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes pill-bud {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  25%,
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   The walk on a place page
+   ========================================================================== */
+.walk-layout {
+  display: grid;
+  gap: 26px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .walk-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 370px);
+  }
+}
+.walk-map {
+  margin: 0 0 18px;
+}
+.walk-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.walk-map figcaption {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.walk-blocks rect {
+  fill: #ddd1bb;
+}
+.walk-lane {
+  fill: none;
+  stroke: #eae2d4;
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.walk-path {
+  fill: none;
+  stroke: #ad9d80;
+  stroke-width: 2;
+  stroke-dasharray: 1.5 7;
+  stroke-linecap: round;
+}
+.walk-trail {
+  fill: none;
+  stroke: var(--terracotta, #a3412a);
+  stroke-width: 4.6;
+  stroke-dasharray: 0.5 9;
+  stroke-linecap: round;
+}
+.walk-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.walk-map.is-walking .walk-reveal {
+  stroke-dashoffset: 1;
+}
+.walk-dot {
+  fill: var(--olive);
+  stroke: var(--olive);
+  stroke-width: 1.6;
+  transition:
+    fill 0.45s,
+    stroke 0.45s;
+}
+.walk-mark text {
+  font: 600 12.5px/1 var(--font-body);
+  text-anchor: middle;
+  fill: var(--ivory);
+  transition: fill 0.45s;
+}
+.walk-halo {
+  fill: var(--olive);
+  opacity: 0.14;
+  transition:
+    opacity 0.5s,
+    transform 0.6s var(--ease);
+}
+.walk-map.is-walking .walk-mark:not(.is-reached) .walk-dot {
+  fill: var(--paper);
+}
+.walk-map.is-walking .walk-mark:not(.is-reached) text {
+  fill: var(--olive);
+}
+.walk-map.is-walking .walk-mark:not(.is-reached) .walk-halo {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.walk-map.is-walking .walk-mark.is-reached .walk-halo {
+  animation: halo-pulse 0.9s var(--ease);
+}
+@keyframes halo-pulse {
+  from {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+}
+.walker {
+  display: none;
+}
+.walk-map.is-walking .walker {
+  display: inline;
+}
+.walker-body circle {
+  fill: var(--charcoal);
+}
+.walker-body path {
+  fill: none;
+  stroke: var(--charcoal);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.walker.is-moving .walker-body {
+  animation: walker-step 0.34s ease-in-out infinite alternate;
+}
+.walker.has-arrived .walker-body {
+  animation: walker-arrive 0.6s var(--ease);
+}
+@keyframes walker-step {
+  to {
+    translate: 0 -2.6px;
+  }
+}
+@keyframes walker-arrive {
+  50% {
+    translate: 0 -7px;
+  }
+}
+.walk-flag path:first-child {
+  stroke: var(--stone);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.walk-pennant {
+  fill: var(--terracotta, #a3412a);
+}
+.walk-compass circle {
+  fill: var(--paper);
+  stroke: var(--rule);
+}
+.walk-compass path {
+  fill: var(--stone);
+}
+.walk-compass text {
+  font: 600 8px/1 var(--font-body);
+  text-anchor: middle;
+  fill: var(--stone);
+}
+
+/* ==========================================================================
+   Keepsakes: the postcard and the stitched name
+   ========================================================================== */
+.postcard-open {
+  margin-inline-start: 10px;
+}
+dialog.is-keepsake {
+  width: min(1180px, calc(100% - 32px));
+}
+.postcard-maker {
+  display: grid;
+  gap: 26px;
+}
+@media (min-width: 880px) {
+  .postcard-maker {
+    grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr);
+    align-items: start;
+  }
+}
+.postcard-stage {
+  padding: 6px;
+}
+.postcard-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 22px 44px -22px #2a1e0a99;
+  rotate: -1.2deg;
+  transition: rotate 0.5s var(--ease);
+}
+.postcard-stage:hover canvas {
+  rotate: 0deg;
+}
+.postcard-form {
+  display: grid;
+  gap: 16px;
+}
+.postcard-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+.postcard-form textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.swatches legend {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 500;
+}
+.swatches label.swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 14px 5px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: #faf7f180;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatch:before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 2px #ffffff66;
+}
+.swatches label.swatch:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.swatches label.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+}
+.swatch-terracotta {
+  --swatch: #a3412a;
+}
+.swatch-olive {
+  --swatch: #3f5a35;
+}
+.swatch-indigo {
+  --swatch: #2b3a67;
+}
+.keepsake-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.keepsake-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* ==========================================================================
+   Scrolling and page changes
+   ========================================================================== */
+.site-header {
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.45s var(--ease);
+}
+.site-header.is-tucked {
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: page-leave 0.34s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: page-enter 0.62s 0.05s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.99);
+    filter: blur(5px);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+    clip-path: inset(9% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Photographs settle into their frames as they arrive. */
+    .heritage-piece .gallery-frame img {
+      animation: frame-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .closing-section > img {
+      animation: closing-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    /* The embroidered border runs sideways with the page. */
+    .tatreez-band svg {
+      width: calc(100% + 160px);
+      margin-inline-start: -80px;
+      animation: band-run linear both;
+      animation-timeline: view();
+    }
+    /* A place's photograph sinks and darkens a little as the page is read. */
+    .site-hero > img {
+      animation: site-hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+    .site-hero-copy {
+      animation: site-copy-lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .walk-map {
+      animation: map-unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes frame-settle {
+  from {
+    scale: 1.18;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes closing-drift {
+  from {
+    scale: 1.24;
+    translate: 0 -5%;
+  }
+  to {
+    scale: 1.04;
+    translate: 0 5%;
+  }
+}
+@keyframes band-run {
+  from {
+    translate: -80px 0;
+  }
+  to {
+    translate: 80px 0;
+  }
+}
+@keyframes site-hero-drift {
+  to {
+    translate: 0 16%;
+    scale: 1.08;
+    filter: saturate(0.85) brightness(0.88);
+  }
+}
+@keyframes site-copy-lift {
+  to {
+    translate: 0 -46px;
+    opacity: 0.25;
+  }
+}
+@keyframes map-unfold {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    rotate: 1.5deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+/* Every branch and walk is shown complete when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  .olive-stem {
+    stroke-dashoffset: 0;
+  }
+  .olive-leaf,
+  .olive-fruit {
+    transform: none;
+  }
+  .olive-pill {
+    display: none;
+  }
+  .site-header.is-tucked {
+    transform: none;
+  }
+}
+
+/* The page's own section bar rises with the header when it steps aside. */
+.section-nav {
+  transition: top 0.45s var(--ease);
+}
+body:has(.site-header.is-tucked) .section-nav {
+  top: 0;
+}
+/* ==========================================================================
+   The English edition: Against Perfection for display, swashes in place of italics
+   ========================================================================== */
+html[lang="en"] {
+  --font-display: "Against Perfection", "Atlas Editorial", Georgia, serif;
+}
+html[lang="en"] :is(h1, h2, h3, .hero-title, .section-title, .brand-title, .opening-title) {
+  letter-spacing: -0.005em;
+  font-feature-settings: "liga" 1;
+}
+html[lang="en"] .hero-title {
+  /* The English face stands taller than the Arabic one; a little less size keeps the action clear of the caption. */
+  font-size: clamp(58px, 7.6vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+/* The face has no italic: emphasis takes its swash letters and a colour instead of a slanted fake. */
+html[lang="en"] :is(h1, h2, h3, .manifesto-lead) em {
+  font-style: normal;
+  font-feature-settings: "swsh" 1, "liga" 1;
+  color: var(--terracotta);
+}
+html[lang="en"] :is(.hero-title, .destinations-section h2, .closing-content h2, .site-hero h1) em {
+  color: var(--sand);
+}
+html[lang="en"] .destination-chapter .city-en {
+  font-style: normal;
+}
+/* An opening initial for the first paragraph of the introduction, as in a printed guide. */
+html[lang="en"] .intro-copy > p:not(.eyebrow):first-of-type::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  font-family: var(--font-display);
+  font-size: 4.1em;
+  line-height: 0.82;
+  color: var(--terracotta);
+}
+html[lang="en"] .brand-title {
+  font-size: 1.2em;
+}
+html[lang="en"] .eyebrow {
+  letter-spacing: 0.22em;
+}
+
+/* ==========================================================================
+   The keffiyeh map and the verse beside it
+   ========================================================================== */
+.manifesto > div {
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: clamp(28px, 6vw, 110px);
+}
+.manifesto-copy {
+  display: grid;
+  gap: clamp(18px, 3vh, 32px);
+  align-content: center;
+  max-width: 560px;
+}
+.manifesto p.manifesto-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: none;
+  margin: 0;
+  font: 500 12px/1.4 var(--font-body);
+  letter-spacing: 0.3em;
+  color: var(--terracotta);
+  text-align: start;
+}
+.manifesto-kicker:before {
+  content: "";
+  width: 42px;
+  height: 1px;
+  background: currentColor;
+}
+html[lang="ar"] .manifesto p.manifesto-kicker {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.manifesto-verse {
+  position: relative;
+  margin: 0;
+  padding-inline-start: clamp(22px, 2.4vw, 36px);
+  border-inline-start: 2px solid var(--terracotta);
+}
+.manifesto p.manifesto-lead {
+  max-width: 16ch;
+  margin: 0;
+  font-size: clamp(36px, 4.2vw, 66px);
+  line-height: 1.12;
+  text-align: start;
+  text-wrap: balance;
+}
+html[lang="ar"] .manifesto p.manifesto-lead {
+  font-size: clamp(36px, 4vw, 62px);
+  line-height: 1.5;
+}
+.manifesto-verse cite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font: 500 13px/1.3 var(--font-body);
+  font-style: normal;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+.manifesto-verse cite:before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+}
+html[lang="ar"] .manifesto-verse cite {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.manifesto-note {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.8;
+}
+.manifesto p.manifesto-note {
+  max-width: 46ch;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  line-height: 1.8;
+  text-align: start;
+}
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--stone);
+  font-size: 0.82rem;
+}
+.map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-legend svg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.legend-route {
+  fill: none;
+  stroke: #2a2420;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2.5;
+}
+.verse-cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.verse-city {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: #faf7f1b3;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    translate 0.25s var(--ease);
+}
+.verse-city strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.verse-city small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.verse-city:hover,
+.verse-city:focus-visible {
+  border-color: var(--terracotta);
+  background: var(--paper);
+  translate: 0 -2px;
+}
+.verse-city:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+/* A city button and its star on the map answer each other. */
+.manifesto:has(.verse-city[data-city="nablus"]:is(:hover, :focus-visible)) .map-city[data-city="nablus"] .map-pin,
+.manifesto:has(.verse-city[data-city="bethlehem"]:is(:hover, :focus-visible)) .map-city[data-city="bethlehem"] .map-pin,
+.manifesto:has(.verse-city[data-city="hebron"]:is(:hover, :focus-visible)) .map-city[data-city="hebron"] .map-pin {
+  opacity: 1;
+  scale: 1.6;
+}
+@media (max-height: 760px) and (min-width: 941px) {
+  .map-legend {
+    display: none;
+  }
+}
+
+/* The keffiyeh, shared by the map and the pointer. Line widths come from the drawing itself. */
+.kf-cloth {
+  fill: #fbf8f1;
+}
+.kf-lines {
+  fill: none;
+  stroke: #1a1a1a;
+}
+.kf-knots,
+.kf-band {
+  fill: #1a1a1a;
+}
+.kf-weave {
+  fill: none;
+  stroke: #f3ede2;
+  stroke-opacity: 0.4;
+  stroke-dasharray: 7 4 2 6;
+}
+.kf-zig {
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-linejoin: miter;
+}
+.kf-waves {
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-linecap: round;
+}
+.kf-edge {
+  fill: none;
+  stroke: #141414;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+/* The home page map: one ink line for the land, fine blue lines for the water. The line is drawn
+ * as the section is read, then the towns, then the road between the cities. */
+.atlas-map {
+  position: relative;
+  width: min(100%, 380px);
+}
+.atlas-map-canvas {
+  max-height: min(74svh, 660px);
+}
+.ink-line {
+  fill: none;
+  stroke: #2b2620;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - min(1, var(--draw) * 1.6));
+}
+.ink-water path {
+  fill: none;
+  stroke: #4f7f99;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: min(1, max(0, var(--draw) * 2.4 - 0.8));
+}
+.map-sea {
+  fill: #4f7f99;
+  font-style: italic;
+  opacity: calc(0.8 * min(1, var(--draw) * 1.6));
+}
+.map-route {
+  fill: none;
+  stroke: #8c2f1e;
+  stroke-width: 1.8;
+  stroke-dasharray: 4 3.5;
+  stroke-linecap: round;
+  opacity: 1;
+  animation: none;
+}
+.map-route-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - min(1, max(0, (var(--draw) - 0.6) * 3)));
+}
+.map-town {
+  opacity: min(1, max(0, var(--draw) * 3 - 1.4));
+}
+.map-town circle {
+  fill: #fbf6ec;
+  stroke: #4a3b2e;
+  stroke-width: 1.2;
+}
+.map-town text {
+  fill: #4a3b2e;
+  font-size: 12.5px;
+  paint-order: stroke;
+  stroke: #f3ede2;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.map-cartouche {
+  opacity: min(1, max(0, var(--draw) * 2 - 0.4));
+}
+.atlas-map svg .map-cartouche-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  fill: #4a3b2e;
+}
+html[lang="ar"] .atlas-map svg .map-cartouche-title {
+  font-family: "Palestine", "Madinet Al Bat", serif;
+  font-size: 28px;
+}
+.map-cartouche-line {
+  fill: none;
+  stroke: #8c2f1e;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.atlas-map svg .map-cartouche-sub {
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  fill: var(--stone);
+}
+html[lang="ar"] .atlas-map svg .map-cartouche-sub {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+/* Cities are drops of red ink with a paper ring. */
+.atlas-map .map-pin {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #fbf6ec;
+  background: #a3412a;
+  box-shadow: 0 0 0 1px #4a3b2e, 0 2px 6px #0000003d;
+  opacity: 1;
+  transition:
+    scale 0.3s var(--ease),
+    background 0.25s;
+}
+.atlas-map .map-pin:after {
+  border-color: #a3412a;
+}
+.atlas-map .map-city:hover .map-pin,
+.atlas-map .map-city:focus-visible .map-pin {
+  background: #4a3b2e;
+  box-shadow: 0 0 0 1px #4a3b2e, 0 0 0 7px #a3412a33;
+  scale: 1.3;
+}
+.atlas-map .map-label {
+  background: #fbf6ecdb;
+  box-shadow: 0 0 0 1px #4a3b2e26, 0 4px 12px -6px #0000003d;
+}
+.atlas-map .map-label strong {
+  font-size: 1.12rem;
+}
+.atlas-map figcaption {
+  margin-top: 18px;
+}
+.legend-swatch {
+  width: 18px;
+  height: 12px;
+  border-radius: 40% 55% 45% 60% / 55% 45% 60% 40%;
+  background: var(--sw);
+  opacity: 0.85;
+}
+.sw-road {
+  width: 20px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed #8c2f1e;
+  background: none;
+}
+.sw-city {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #fbf6ec;
+  box-shadow: 0 0 0 1px #4a3b2e;
+  --sw: #a3412a;
+  opacity: 1;
+}
+@media (max-width: 940px) {
+  .manifesto > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+  .motion-ready .manifesto {
+    height: auto;
+    padding-block: clamp(70px, 12vh, 120px);
+  }
+  .motion-ready .manifesto > div {
+    position: static;
+    min-height: 0;
+  }
+  .atlas-map {
+    width: min(100%, 340px);
+  }
+  .atlas-map-canvas {
+    max-height: 64svh;
+  }
+}
+
+
+@media print {
+  .olive-pill {
+    display: none;
+  }
+}
+/* On narrow phones the map shrinks so its city labels stay inside the screen. */
+@media (max-width: 480px) {
+  .atlas-map {
+    width: min(100%, 232px);
+  }
+  .atlas-map .map-label strong {
+    font-size: 1rem;
+  }
+}
+/* At the narrowest widths the place counts stay in the city buttons beside the verse, not on the map. */
+@media (max-width: 400px) {
+  .atlas-map .map-label small {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   The band of names
+   ========================================================================== */
+.marquee {
+  overflow: hidden;
+  padding-block: clamp(26px, 4vw, 48px);
+  border-block: 1px solid var(--rule);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3vw, 44px);
+  width: max-content;
+  will-change: transform;
+}
+.marquee-track span {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 92px);
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.marquee-track span.is-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--terracotta);
+}
+.marquee-track i {
+  font-style: normal;
+  font-size: clamp(16px, 2vw, 26px);
+  color: var(--terracotta);
+}
+
+/* ==========================================================================
+   Gallery photographs turn over like postcards
+   ========================================================================== */
+.frame-back {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-layout="gallery"] .gallery-frame > img {
+    transform: perspective(1400px) rotateY(0deg);
+  }
+  [data-layout="gallery"] .gallery-frame > img,
+  [data-layout="gallery"] .frame-back {
+    backface-visibility: hidden;
+    transition: transform 0.75s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  [data-layout="gallery"] .frame-back {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: 14px;
+    padding: clamp(18px, 2.4vw, 34px);
+    transform: perspective(1400px) rotateY(-180deg);
+    background:
+      repeating-linear-gradient(0deg, #8a6a3a0a 0 1px, transparent 1px 4px),
+      #f8f1e3;
+    box-shadow:
+      inset 0 0 0 8px #f8f1e3,
+      inset 0 0 0 9px #a3412a55,
+      0 24px 40px -24px #2a1e0a80;
+    color: var(--ink);
+    text-align: start;
+  }
+  html[dir="rtl"] [data-layout="gallery"] .frame-back {
+    transform: perspective(1400px) rotateY(180deg);
+  }
+  .back-mark {
+    justify-self: start;
+    padding: 4px 12px;
+    border: 1.5px solid var(--terracotta);
+    border-radius: 999px;
+    color: var(--terracotta);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    rotate: -4deg;
+  }
+  .back-name {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 2.6vw, 40px);
+    line-height: 1.15;
+  }
+  .back-line {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .back-go {
+    justify-self: start;
+    padding-bottom: 3px;
+    border-bottom: 1px solid currentColor;
+    font-weight: 500;
+  }
+  [data-layout="gallery"] .heritage-piece:is(:hover, :focus-visible) .gallery-frame > img {
+    transform: perspective(1400px) rotateY(180deg);
+    transition-delay: 0.12s;
+  }
+  html[dir="rtl"] [data-layout="gallery"] .heritage-piece:is(:hover, :focus-visible) .gallery-frame > img {
+    transform: perspective(1400px) rotateY(-180deg);
+  }
+  [data-layout="gallery"] .heritage-piece:is(:hover, :focus-visible) .frame-back {
+    transform: perspective(1400px) rotateY(0deg);
+    transition-delay: 0.12s;
+  }
+  [data-layout="gallery"] .heritage-piece:is(:hover, :focus-visible) .gallery-explore {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   The stitch wave between pages (drawn by design.js)
+   ========================================================================== */
+.page-loom {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.page-loom.is-on {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loom {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Section titles spread like ink on paper
+   ========================================================================== */
+@property --spread {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .reveal :is(.section-title, .intro-copy h2, .closing-content h2) .line > span {
+    transform: none;
+    transition: none;
+  }
+  .motion-ready .reveal :is(.section-title, .intro-copy h2, .closing-content h2) {
+    --spread: 0%;
+    -webkit-mask-image: radial-gradient(
+      120% 160% at 85% 60%,
+      #000 calc(var(--spread) - 18%),
+      #0000 var(--spread)
+    );
+    mask-image: radial-gradient(120% 160% at 85% 60%, #000 calc(var(--spread) - 18%), #0000 var(--spread));
+    filter: blur(6px);
+    transition:
+      --spread 1.6s cubic-bezier(0.3, 0.6, 0.3, 1),
+      filter 1.3s ease;
+  }
+  html[dir="ltr"] .motion-ready .reveal :is(.section-title, .intro-copy h2, .closing-content h2) {
+    -webkit-mask-image: radial-gradient(120% 160% at 15% 60%, #000 calc(var(--spread) - 18%), #0000 var(--spread));
+    mask-image: radial-gradient(120% 160% at 15% 60%, #000 calc(var(--spread) - 18%), #0000 var(--spread));
+  }
+  .motion-ready .reveal.is-visible :is(.section-title, .intro-copy h2, .closing-content h2) {
+    --spread: 140%;
+    filter: blur(0);
   }
 }
