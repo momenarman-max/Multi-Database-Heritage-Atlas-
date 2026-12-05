@@ -14,4 +14,5 @@
 - نفّذ CRUD يدويًا في `mongosh` على مرشد تجريبي، وتحقّق من القراءة والتعديل والحذف.
 - بمساعدة أداة ذكاء اصطناعي، تحقّق من بيانات العينة وفهارس MongoDB وشغّل تجميع البحث عن عمارة الخليل بالعربية. يبيّن [سجل التحقق](project/docs/verification.md) الأوامر والنتائج وما نفّذه كل طرف. نموذج الكتالوج و`seed` والاستعلام موجودة في أساس المشروع.
 - حدّث بمساعدة أداة ذكاء اصطناعي [مخطط المعمارية](project/docs/architecture.md) لشرح طلب صفحة الموقع وتحديث الوصف وإبطال نسخته في Redis. يعرض خلال خمس دقائق مستند الموقع وتجميع البحث ومسار الصفحة.
-- [Issue #4](https://github.com/momenarman-max/Multi-Database-Design-for-a-Heritage-Tourism-Platform/issues/4) على فرع `taqi/mongodb-architecture`. يضاف رابط طلب السحب بعد فتحه لمراجعة معاذ.
+- وثّق نموذج المستندات والبحث في [طلب السحب #1](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/1). وحّد الكتالوج على 12 موقعًا وحدّث سجل «ساحة المهد» إلى «كنيسة المهد» مع حفظ معرّفه في [تعديل الكتالوج #10](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/10).
+- أعاد تشغيل بحث عمارة الخليل بالعربية على عيّنة Docker في 5 ديسمبر 2026. ظهرت «البلدة القديمة في الخليل» بجولتين و«حارة العقابة» بصفر جولات، كما في [تجربة العرض #17](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/17#issuecomment-7353285284).
