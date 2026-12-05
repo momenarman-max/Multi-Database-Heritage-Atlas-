@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import service
 import stores
 from audit import audit
-from seed import seed
+from seed import seed, seed_catalog
 from sample import uid
 
 SITE = uid("site", 1)
@@ -164,6 +164,24 @@ class Integration(unittest.TestCase):
         self.assertEqual(set(stores.docs.sites.distinct("_id")), first_ids)
         self.assertEqual(audit()["sites"],12)
         self.assertEqual(service.site(SITE)["PostgreSQL"]["stats"]["visits"],before)
+
+    def test_legacy_manger_square_is_renamed_in_place(self):
+        client = stores.docs.client
+        database = client["atlas_test_catalog_" + uuid4().hex]
+        self.addCleanup(client.drop_database, database.name)
+        site_id = uid("site", 4)
+        database.sites.insert_one({
+            "_id": site_id,
+            "name_ar": "ساحة المهد",
+            "operator_note": "Keep the original record",
+        })
+
+        seed_catalog(database)
+
+        current = list(database.sites.find({"name_ar": "كنيسة المهد"}))
+        self.assertEqual([site["_id"] for site in current], [site_id])
+        self.assertEqual(current[0]["operator_note"], "Keep the original record")
+        self.assertEqual(database.sites.count_documents({"name_ar": "ساحة المهد"}), 0)
 
 
 if __name__ == "__main__":
