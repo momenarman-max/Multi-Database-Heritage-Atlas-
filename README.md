@@ -8,9 +8,11 @@
 
 [شرائح العرض PDF](project/slides/heritage-atlas.pdf) · [سيناريو العرض](project/docs/demo.md) · [التصميم](project/docs/architecture.md) · [المستودع](./)
 
-المصدر المطابق للموقع المنشور موجود في [hosted-site](hosted-site/). الإصدار ٥ في منصة الاستضافة مبني من `37a4382693da58971afcc14032e732cecbfc7fe9`. يتضمن المجلد ملفات الواجهة، ومعالج الطلبات، والكتالوج، ومخطط D1. يمكن أيضاً تنزيل [نفس المصدر كاملاً في ملف ZIP](hosted-site/hosted-site-source.zip). للبناء من داخل المجلد، شغّل `node build.mjs` ليُنشئ `dist/server/index.js`.
+مصدر الموقع الأصلي موجود في [hosted-site](hosted-site/). يتضمن المجلد ملفات الواجهة، ومعالج الطلبات، والكتالوج، ومخطط D1. يمكن أيضاً تنزيل [نفس المصدر في ملف ZIP](hosted-site/hosted-site-source.zip). للبناء من داخل المجلد، شغّل `node build.mjs` ليُنشئ `dist/server/index.js`.
 
-يشغّل [project](project/) نسخة المساق المحلية بالقواعد الأربع. ولتجربة البحث بالمعنى افتح [نسخة البونص](https://heritage-atlas-palestine-momen.wael2yasser3.chatgpt.site/) واتبع [خطوات اختباره](hosted-site/BONUS.md).
+لعرض البحث في الواجهة المبنية من هذا الفرع، افتح «اكتشف الأماكن» واترك المدينة والتراث على «الكل». اختر «بالاسم أو التهجئة» واكتب «سوق القزازن»، ثم اختر «بمعنى الوصف» واكتب «بدي أتفرّج على شغل الزجاج اليدوي». في الحالتين يظهر سوق القزازين أولًا. [لقطة من التجربة](project/docs/images/hebron-explore-search.png)
+
+يشغّل [project](project/) نسخة المساق المحلية بالقواعد الأربع. يتوفر نموذج البحث أيضًا في [نسخة البونص](https://heritage-atlas-palestine-momen.wael2yasser3.chatgpt.site/) مع [شرح النموذج واختباره](hosted-site/BONUS.md).
 
 ## تشغيل واجهة الويب على جهاز جديد
 
