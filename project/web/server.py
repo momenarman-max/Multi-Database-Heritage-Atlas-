@@ -23,13 +23,13 @@ from stores import cache, cypher, docs, source, sql
 
 PORT = int(os.getenv("ATLAS_WEB_PORT", "8765"))
 HOST = f"127.0.0.1:{PORT}"
-ASSETS = {'bethlehem.jpg', 'star.jpg', 'nablus-old.jpg', 'Nablus_Great_Mosque.jpg', 'hebron.jpg', 'nablus-street.jpg', 'style.css', 'sahour.jpg', 'index.html', 'manger.jpg', 'hebron-glass.jpg', 'app.js', 'Palestine-2013-Aerial-Mar_Saba_Monastery.jpg', 'aqaba.jpg', 'rumeida.jpg', 'hebron-old.jpg'}
+ASSETS = {'bethlehem.jpg', 'nablus-old.jpg', 'hebron.jpg', 'nablus-street.jpg', 'style.css', 'index.html', 'manger.jpg', 'hebron-glass.jpg', 'app.js', 'Palestine-2013-Aerial-Mar_Saba_Monastery.jpg', 'aqaba.jpg', 'rumeida-olives.jpg', 'hebron-old.jpg'}
 TTL = 7200
-ASSETS.update({'nativity-card.jpg', 'old-nablus-card.jpg', 'well-card.jpg', 'wakala-card.jpg'})
+ASSETS.update({'old-nablus-card.jpg', 'well-card.jpg', 'wakala-card.jpg'})
 ASSETS.update({'sebastia-theatre-4k.jpg', 'design.js', 'atlas-arabic.woff2', 'atlas-arabic-medium.woff2',
                'atlas-sans.woff2', 'atlas-editorial.woff2'})
-ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js'})
-ASSETS.update({'palestine-cursor.svg', 'palestine-cursor-link.svg'})
+ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js', 'olive.js', 'keepsakes.js', 'cursor.js', 'against-perfection.ttf'})
+ASSETS.update({'nativity.jpg', 'star-street.jpg', 'sahour-shepherds.jpg', 'great-mosque.jpg'})
 ASSETS.update(('hebron-historic-view.jpg', 'i18n.js', 'jacobs-well.jpg', 'market.jpg', 'nablus-old-city-street.jpg', 'nablus-photo-credit.txt', 'orama-license.txt', 'orama.js', 'search.js', 'sebastia-columns.jpg', 'sebastia-courtyard.jpg', 'sebastia-square.jpg', 'semantic-model-LICENSE.txt', 'semantic-model.bin', 'semantic-search.js'))
 mimetypes.add_type('text/javascript', '.js')
 mimetypes.add_type('application/octet-stream', '.bin')

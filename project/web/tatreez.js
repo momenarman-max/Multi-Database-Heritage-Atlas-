@@ -171,6 +171,97 @@ const Tatreez = (() => {
     ["القدس", "Jerusalem", 191.9, 249, "end"],
     ["غزة", "Gaza", 89.6, 291.9, "end"],
   ];
+  /* The land as a polygon, for deciding which marks fall inside it. */
+  const land = outline
+    .replace(/[MZ]/g, "")
+    .split("L")
+    .map((pair) => pair.trim().split(/\s+/).map(Number));
+  function inside(x, y) {
+    let hit = false;
+    for (let i = 0, j = land.length - 1; i < land.length; j = i++) {
+      const [xi, yi] = land[i],
+        [xj, yj] = land[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
+  /* The keffiyeh worn by the land: the fishnet over the north and east, a dark band edged with zigzags
+   * from the coast towards the Naqab, and wavy lines over the south-west. The home page map and the pointer
+   * share this drawing; only the size of its marks changes. */
+  function keffiyeh(id, k) {
+    const f = (v) => v.toFixed(1),
+      P = [116, 211],
+      d = [0.324, 0.946],
+      n = [0.946, -0.324],
+      at = (along, across) => [P[0] + d[0] * along + n[0] * across, P[1] + d[1] * along + n[1] * across],
+      half = k.band / 2,
+      edge = half + k.zig[0] * 1.8 + 2,
+      strip = (a, b) =>
+        "M" + [at(-420, a), at(760, a), at(760, b), at(-420, b)].map((p) => p.map(f).join(" ")).join("L") + "Z";
+    let s = 9;
+    const r = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+    /* Fishnet: two families of lines crossing at right angles, a dark knot at every crossing. */
+    const u = [Math.cos(0.61), Math.sin(0.61)],
+      v = [-u[1], u[0]],
+      C = [150, 310],
+      reach = Math.ceil(420 / k.net);
+    let lines = "",
+      knots = "";
+    for (let i = -reach; i <= reach; i++) {
+      for (const [a, b] of [
+        [u, v],
+        [v, u],
+      ]) {
+        const o = [C[0] + b[0] * i * k.net, C[1] + b[1] * i * k.net];
+        lines += `M${f(o[0] - a[0] * 420)} ${f(o[1] - a[1] * 420)}L${f(o[0] + a[0] * 420)} ${f(o[1] + a[1] * 420)}`;
+      }
+      for (let j = -reach; j <= reach; j++) {
+        const x = C[0] + u[0] * i * k.net + v[0] * j * k.net + (r() - 0.5) * k.net * 0.08,
+          y = C[1] + u[1] * i * k.net + v[1] * j * k.net + (r() - 0.5) * k.net * 0.08;
+        if (x < 40 || x > 260 || y < 0 || y > 620 || !inside(x, y)) continue;
+        if ((x - P[0]) * n[0] + (y - P[1]) * n[1] < edge) continue;
+        const rx = k.blob[0] * (0.85 + r() * 0.3),
+          ry = k.blob[1] * (0.8 + r() * 0.35),
+          tilt = 35 + (r() - 0.5) * 24,
+          c = Math.cos((tilt * Math.PI) / 180),
+          sn = Math.sin((tilt * Math.PI) / 180);
+        knots += `M${f(x - rx * c)} ${f(y - rx * sn)}A${f(rx)} ${f(ry)} ${f(tilt)} 1 0 ${f(x + rx * c)} ${f(y + rx * sn)}A${f(rx)} ${f(ry)} ${f(tilt)} 1 0 ${f(x - rx * c)} ${f(y - rx * sn)}Z`;
+      }
+    }
+    /* Zigzag stitches on both sides of the band. */
+    let zig = "";
+    for (const side of [1, -1]) {
+      const off = side * (half + k.zig[0] + 1.5);
+      zig += "M" + at(-300, off).map(f).join(" ");
+      for (let t = -300, flip = 1; t <= 660; t += k.zig[1] / 2, flip = -flip)
+        zig += "L" + at(t, off + flip * k.zig[0]).map(f).join(" ");
+    }
+    /* Wavy lines over the south-west, parallel to the band. */
+    let waves = "";
+    const [gap, , amp, length] = k.wave;
+    for (let m = 1; m * gap < 260; m++) {
+      const off = -(edge + m * gap - gap * 0.4);
+      let t = -320;
+      waves += "M" + at(t, off).map(f).join(" ");
+      for (let flip = 1; t < 680; flip = -flip) {
+        const c1 = at(t + length / 4, off + flip * amp * 2),
+          end = at((t += length / 2), off);
+        waves += `Q${c1.map(f).join(" ")} ${end.map(f).join(" ")}`;
+      }
+    }
+    return `<defs><clipPath id="${id}Land"><path d="${outline}"/></clipPath><clipPath id="${id}Net"><path d="${strip(edge, 900)}"/></clipPath></defs><g class="kf" clip-path="url(#${id}Land)"><path class="kf-cloth" d="${outline}"/><g class="kf-net" clip-path="url(#${id}Net)"><path class="kf-lines" stroke-width="${k.line}" d="${lines}"/><path class="kf-knots" d="${knots}"/></g><path class="kf-band" d="${strip(-half, half)}"/><path class="kf-weave" stroke-width="${k.line}" d="M${at(-300, half * 0.35).map(f).join(" ")}L${at(700, half * 0.35).map(f).join(" ")}M${at(-300, -half * 0.35).map(f).join(" ")}L${at(700, -half * 0.35).map(f).join(" ")}"/><path class="kf-zig" stroke-width="${k.line}" d="${zig}"/><path class="kf-waves" stroke-width="${k.wave[1]}" d="${waves}"/></g><path class="kf-edge" pathLength="1" d="${outline}"/>`;
+  }
+  /* Projection of the frame: x = 195.3 + (lon - 35.26) × 132.7, y = 179.7 − (lat − 32.22) × 157.4. */
+  const px = (lon) => 195.3 + (lon - 35.26) * 132.7,
+    py = (lat) => 179.7 - (lat - 32.22) * 157.4,
+    f1 = (v) => v.toFixed(1);
+  /* The map drawn with one ink line, with the lakes and the Jordan as fine blue lines. */
+  function inkMap() {
+    const tiberias = `M${f1(px(35.57))} ${f1(py(32.9))}C${f1(px(35.66))} ${f1(py(32.89))} ${f1(px(35.65))} ${f1(py(32.74))} ${f1(px(35.6))} ${f1(py(32.7))}C${f1(px(35.55))} ${f1(py(32.71))} ${f1(px(35.5))} ${f1(py(32.82))} ${f1(px(35.57))} ${f1(py(32.9))}Z`,
+      dead = `M${f1(px(35.51))} ${f1(py(31.77))}C${f1(px(35.57))} ${f1(py(31.74))} ${f1(px(35.58))} ${f1(py(31.55))} ${f1(px(35.55))} ${f1(py(31.4))}C${f1(px(35.53))} ${f1(py(31.33))} ${f1(px(35.47))} ${f1(py(31.32))} ${f1(px(35.46))} ${f1(py(31.4))}C${f1(px(35.44))} ${f1(py(31.55))} ${f1(px(35.46))} ${f1(py(31.7))} ${f1(px(35.51))} ${f1(py(31.77))}Z`,
+      jordan = `M${f1(px(35.58))} ${f1(py(32.69))}C${f1(px(35.6))} ${f1(py(32.5))} ${f1(px(35.52))} ${f1(py(32.35))} ${f1(px(35.56))} ${f1(py(32.15))}S${f1(px(35.5))} ${f1(py(31.95))} ${f1(px(35.52))} ${f1(py(31.78))}`;
+    return `<g class="ink-water"><path d="${tiberias}"/><path d="${dead}"/><path d="${jordan}"/></g><path class="ink-line" pathLength="1" d="${outline}"/>`;
+  }
   function atlasMap(catalogue) {
     const t = UI.t,
       pins = catalogue.cities
@@ -183,15 +274,29 @@ const Tatreez = (() => {
         .join(""),
       nablus = mapCities["نابلس"],
       bethlehem = mapCities["بيت لحم"],
-      hebron = mapCities["الخليل"];
-    return `<figure class="atlas-map"><div class="atlas-map-canvas"><svg viewBox="0 0 300 620" role="img" aria-label="${t("خريطة فلسطين التاريخية", "Map of historic Palestine")}" focusable="false"><text class="map-sea" transform="translate(70 232) rotate(-66)">${t("البحر الأبيض المتوسط", "MEDITERRANEAN SEA")}</text><path class="map-land" d="${outline}"/><path class="map-coast" d="${outline}" pathLength="1"/><path class="map-stitch" d="${outline}"/><path class="map-route" d="M${nablus.x} ${nablus.y}Q206 225 ${bethlehem.x} ${bethlehem.y}T${hebron.x} ${hebron.y}" pathLength="1"/>${towns
+      hebron = mapCities["الخليل"],
+      route = `M${nablus.x} ${nablus.y}Q206 225 ${bethlehem.x} ${bethlehem.y}T${hebron.x} ${hebron.y}`;
+    return `<figure class="atlas-map"><div class="atlas-map-canvas"><svg viewBox="0 0 300 620" role="img" aria-label="${t("خريطة فلسطين", "Map of Palestine")}" focusable="false"><defs><mask id="routeReveal" maskUnits="userSpaceOnUse"><path class="map-route-reveal" pathLength="1" d="${route}"/></mask></defs>${inkMap()}<text class="map-sea" transform="translate(66 236) rotate(-66)">${t("البحر الأبيض المتوسط", "MEDITERRANEAN SEA")}</text><path class="map-route" d="${route}" mask="url(#routeReveal)"/>${towns
       .map(
         ([ar, en, x, y]) =>
-          `<g class="map-town"><circle cx="${x}" cy="${y}" r="2.4"/><text x="${x - 6}" y="${y + 3.2}" text-anchor="end">${esc(t(ar, en))}</text></g>`,
+          `<g class="map-town"><circle cx="${x}" cy="${y}" r="2.6"/><text x="${x - 7}" y="${y + 3.4}" text-anchor="end">${esc(t(ar, en))}</text></g>`,
       )
-      .join("")}</svg>${pins}</div><figcaption>${t("الأماكن الاثنا عشر على خريطة فلسطين. اختر مدينة لترى أماكنها.", "The twelve places on the map of Palestine. Choose a city to see its places.")}</figcaption></figure>`;
+      .join("")}<g class="map-cartouche" transform="translate(18 548)"><text class="map-cartouche-title">${t("فلسطين", "Palestine")}</text><path class="map-cartouche-line" d="M0 9C30 5 60 13 92 8"/><text class="map-cartouche-sub" y="23">${t("أطلس التراث", "HERITAGE ATLAS")}</text></g></svg>${pins}</div><figcaption>${t("الأماكن الاثنا عشر على خريطة فلسطين. اختر مدينة لترى أماكنها.", "The twelve places on the map of Palestine. Choose a city to see its places.")}</figcaption></figure>`;
   }
-
+  /* The words beside the map. */
+  function atlasVerse(catalogue) {
+    const t = UI.t,
+      swatch = (cls) => `<span class="legend-swatch ${cls}" aria-hidden="true"></span>`,
+      cities = ["نابلس", "بيت لحم", "الخليل"]
+        .map((name) => catalogue.cities.find((c) => c.name === name))
+        .filter(Boolean)
+        .map((c) => {
+          const count = catalogue.sites.filter((s) => s.city_id === c.id).length;
+          return `<button type="button" class="verse-city" data-act="city-focus" data-id="${esc(c.id)}" data-city="${mapCities[c.name].key}"><strong>${esc(UI.text(c.name))}</strong><small>${UI.number(count)} ${count > 2 && count < 11 && UI.language === "ar" ? "أماكن" : t("مكان", "places")}</small></button>`;
+        })
+        .join("");
+    return `<div class="manifesto-copy"><p class="manifesto-kicker">${t("ثلاث مدن على خريطة واحدة", "THREE CITIES, ONE MAP")}</p><blockquote class="manifesto-verse"><p class="manifesto-lead">${t("على هذه الأرض ما يستحق الحياة.", "On this earth is what makes life worth living.")}</p><cite>${t("محمود درويش", "Mahmoud Darwish")}</cite></blockquote><p class="manifesto-note">${t("من نابلس شمالًا إلى بيت لحم ثم الخليل جنوبًا، طريقٌ واحد يمرّ بالأماكن الاثني عشر في الأطلس. اختر مدينة لترى أماكنها.", "From Nablus in the north to Bethlehem and then Hebron in the south, one road runs past the twelve places in the atlas. Choose a city to see its places.")}</p><ul class="map-legend"><li>${swatch("sw-city")}${t("مدينة في الأطلس", "A city in the atlas")}</li><li>${swatch("sw-road")}${t("الطريق بين المدن", "The road between them")}</li></ul><div class="verse-cities" role="group" aria-label="${t("مدن الأطلس", "Cities of the atlas")}">${cities}</div></div>`;
+  }
   /* The network draws catalogue links: a place in its city, a guide on their tours. */
   function network(catalogue) {
     const t = UI.t,
@@ -298,6 +403,57 @@ const Tatreez = (() => {
       hub = Math.max(300, Math.min(400, name.length * 17));
     return `<section class="relations wrap" aria-labelledby="relationsTitle"><h2 id="relationsTitle">${t("صلات المكان", "How this place connects")}</h2><p>${t("علاقات القرب وتغطية المرشدين كما أعادها الرسم البياني مع هذه الصفحة.", "Proximity and guide coverage, as the graph returned them with this page.")}</p><div class="table-scroll" tabindex="0"><svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${t("صلات المكان", "Place connections")}">${column(nearby, cx + side * 420, "near")}${column(guides, cx - side * 420, "guide")}<rect class="hub" x="${cx - hub / 2}" y="${cy - 46}" width="${hub}" height="92"/><text class="relation-name" x="${cx}" y="${cy + 12}">${esc(name)}</text></svg></div></section>`;
   }
+  /* A sketch of the suggested walk: old-city blocks, the lane between them and one marker per stop.
+   * The shape is drawn from the place's identifier, so each place keeps its own route. Motion walks it. */
+  function walkMap(id, count) {
+    if (!count) return "";
+    let s = parseInt(id.replace(/-/g, "").slice(-8), 16) || 7;
+    const r = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296,
+      W = 420,
+      H = 300,
+      rtl = UI.language === "ar",
+      blocks = [];
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 6; col++) {
+        const w = 44 + r() * 18,
+          h = 46 + r() * 20;
+        blocks.push(
+          `<rect x="${(col * 70 + 8 + r() * 10).toFixed(1)}" y="${(row * 75 + 6 + r() * 10).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(3 + r() * 5).toFixed(1)}" transform="rotate(${((r() - 0.5) * 6).toFixed(1)} ${col * 70 + 35} ${row * 75 + 37})"/>`,
+        );
+      }
+    /* Stops sweep across the frame from the reading side, rising and falling like a lane on a hill. */
+    const points = [];
+    for (let i = 0; i < count; i++) {
+      const share = count === 1 ? 0.5 : i / (count - 1),
+        x = 70 + share * (W - 140),
+        y = (i % 2 ? 92 : 206) + (r() - 0.5) * 40;
+      points.push([rtl ? W - x : x, y]);
+    }
+    const first = points[0],
+      last = points[points.length - 1],
+      lead = [first[0] + (rtl ? 52 : -52), first[1] + 58],
+      tail = [last[0] + (rtl ? -40 : 40), last[1] - 34],
+      route = [lead, ...points, tail];
+    /* Catmull-Rom through the stops, as cubic curves. */
+    let d = `M${lead[0].toFixed(1)} ${lead[1].toFixed(1)}`;
+    for (let i = 0; i < route.length - 1; i++) {
+      const p0 = route[i - 1] || route[i],
+        p1 = route[i],
+        p2 = route[i + 1],
+        p3 = route[i + 2] || p2,
+        c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
+        c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1.map((n) => n.toFixed(1))} ${c2.map((n) => n.toFixed(1))} ${p2.map((n) => n.toFixed(1))}`;
+    }
+    const mask = "walkReveal" + id.slice(-6),
+      t = UI.t;
+    return `<figure class="walk-map" data-stops="${count}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("رسم تقريبي لمسار الزيارة ومحطاته", "A sketch of the walk and its stops")}" focusable="false"><defs><mask id="${mask}" maskUnits="userSpaceOnUse"><path class="walk-reveal" pathLength="1" d="${d}"/></mask></defs><g class="walk-blocks">${blocks.join("")}</g><path class="walk-lane" d="${d}"/><path class="walk-path" d="${d}"/><path class="walk-trail" d="${d}" mask="url(#${mask})"/>${points
+      .map(
+        ([x, y], i) =>
+          `<g class="walk-mark" data-stop="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="walk-halo" r="17"/><circle class="walk-dot" r="12"/><text y="4.5">${UI.number(i + 1)}</text></g>`,
+      )
+      .join("")}<g class="walk-flag" transform="translate(${tail[0].toFixed(1)} ${tail[1].toFixed(1)})"><path d="M0 0V-26"/><path class="walk-pennant" d="M0-26L${rtl ? -16 : 16}-20L0-14Z"/></g><g class="walker" transform="translate(${lead[0].toFixed(1)} ${lead[1].toFixed(1)})"><g class="walker-body"><circle cy="-21" r="4.2"/><path d="M0-16V-5M0-13L-5-7M0-13L5-8M0-5L-4 3M0-5L4 3"/></g></g><g class="walk-compass" transform="translate(${rtl ? 26 : W - 26} 26)"><circle r="15"/><path d="M0-10L4 2H-4Z"/><text y="12.5">${t("ش", "N")}</text></g></svg><figcaption>${t("رسم توضيحي للمسار، ليس خريطة بمقياس.", "An illustration of the walk, not a scaled map.")}</figcaption></figure>`;
+  }
   function mountNetwork(scope) {
     pressStamps(scope);
     const svg = scope.querySelector("#network");
@@ -324,5 +480,5 @@ const Tatreez = (() => {
     svg.addEventListener("focusin", show);
     svg.addEventListener("focusout", clear);
   }
-  return { band, register, network, relations, atlasMap, mount: mountNetwork };
+  return { band, register, network, relations, atlasMap, atlasVerse, keffiyeh, walkMap, motifs, place, outline, mount: mountNetwork };
 })();

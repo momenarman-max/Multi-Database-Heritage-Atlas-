@@ -14,6 +14,11 @@ const UI = (() => {
     "تأمّل صفوف الأعمدة في الصحن.": "Observe the rows of columns in the nave.",
     "ابدأ من باب التواضع عند مدخل الكنيسة.": "Begin at the Door of Humility at the church entrance.",
     "صحن كنيسة المهد · بيت لحم": "Nave of the Church of the Nativity · Bethlehem",
+    "قناديل كنيسة المهد وأيقوناتها · بيت لحم": "Lamps and icons of the Church of the Nativity · Bethlehem",
+    "شارع النجمة بعد ترميم البلدة القديمة · بيت لحم": "Star Street after the Old City restoration · Bethlehem",
+    "كنيسة حقل الرعاة · بيت ساحور": "Shepherds’ Field Chapel · Beit Sahour",
+    "صحن المسجد الصلاحي الكبير وبركة الوضوء · نابلس": "Courtyard and ablution fountain of the Great Mosque · Nablus",
+    "زيتون معمّر على تل الرميدة · الخليل": "Old olive trees on Tel Rumeida · Hebron",
     "زقاق في البلدة القديمة · نابلس": "An alley in the Old City · Nablus",
     "فناء خان الوكالة · نابلس": "Courtyard of Khan al-Wakala · Nablus",
     "مئذنة المسجد الصلاحي الكبير · صورة تاريخية": "Minaret of the Great Mosque of Nablus · archival photograph",
@@ -408,8 +413,9 @@ const UI = (() => {
       )
       .join("")}</dl>
     <section id="introduction" class="heritage-intro wrap chapter"><div class="intro-copy reveal"><p class="eyebrow">${t("ذاكرة المكان، حياة الناس", "THE LIVING HERITAGE")}</p><h2>${t("أكثر من مكان.<br>حياة تُروى.", "Not just places.<br><em>Ways of life.</em>")}</h2><p>${t("في الأزقة القديمة، خلف كل باب حكاية. في الزجاج المصنوع يدويًا، وفي تفاصيل الحجر، يبقى التراث جزءًا من الحياة اليومية.", "In the old streets, every doorway holds a story. In hand-worked glass and the details of stone, heritage remains part of everyday life.")}</p><p>${t("هذا الأطلس دعوة لتقترب: من المكان، ومن الناس الذين يعرفونه، ومن تجربة تترك فيك أثرًا.", "This atlas is an invitation to look closer: at a place, the people who know it, and the experiences that stay with you.")}</p>${interests}</div><div class="intro-mosaic"><figure class="intro-image reveal image-reveal">${image("hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي")}<figcaption>${t("من حرفة المدينة: الزجاج الخليلي", "The craft of the city: Hebron glass")}</figcaption></figure><figure class="mosaic-detail reveal">${image("aqaba.jpg", "حارة العقابة التاريخية · الخليل")}<figcaption>${t("حكايات في الحجر.", "Stories, set in stone.")}</figcaption></figure><span class="mosaic-word" aria-hidden="true">${t("أثر.", "Traces.")}</span></div></section>
-    <section class="manifesto wrap" aria-label="${t("عن الأطلس", "About the atlas")}"><div><p>${t("لا يُحفظ المكان بالحجر وحده. تحفظه خطوات من يزورونه، وأصوات من يروونه، وأيدٍ ما زالت تعمل.", "A place is not kept by stone alone. It is kept by the steps of those who visit, the voices of those who tell it, and hands still at work.")}</p>${Tatreez.atlasMap(catalogue)}</div></section>
-    <section id="explore" class="explore-section wrap chapter"><p class="eyebrow reveal">${t("اقترب من التفاصيل", "LOOK A LITTLE CLOSER")}</p><div class="section-label reveal"><h2 class="section-title">${t("لكل مكان حكاية.", "Every place,<br><em>a story.</em>")}</h2><p>${t("أسواق، حارات، وآثار. اختر ما يلفتك، وتعرّف إلى تفاصيله ومرشديه وخدماته القريبة.", "Markets, lanes and archaeology. Find your place, meet its guides and discover what is nearby.")}</p></div><div class="filters"><label>${t("ابحث عن موقع", "Find a place")}<input id="search" type="search" placeholder="${t("اسم الموقع أو وصفه", "A place, a craft, a story…")}"></label><label>${t("المدينة", "City")}<select id="city"><option value="">${t("كل المدن", "All cities")}</option>${catalogue.cities.map((c) => `<option value="${esc(c.id)}">${esc(text(c.name))}</option>`).join("")}</select></label><label>${t("التراث", "Your interest")}<select id="tag"><option value="">${t("كل الأنواع", "All interests")}</option>${["آثار", "حرف", "عمارة"].map((tag) => `<option value="${tag}">${text(tag)}</option>`).join("")}</select></label></div><div class="active-filters" id="activeFilters" hidden></div><div class="gallery-toolbar"><p id="count" role="status" aria-live="polite"></p><div class="gallery-view-options" role="group" aria-label="${t("طريقة عرض الأماكن", "Browse places as")}"><button type="button" data-act="gallery-view" data-mode="gallery" aria-controls="cards" aria-pressed="${galleryMode === "gallery"}"><span class="view-glyph glyph-gallery" aria-hidden="true"></span>${t("معرض الصور", "Photo gallery")}</button><button type="button" data-act="gallery-view" data-mode="notebook" aria-controls="cards" aria-pressed="${galleryMode === "notebook"}"><span class="view-glyph glyph-notebook" aria-hidden="true"></span>${t("دفتر الأماكن", "Field notes")}</button><button type="button" data-act="gallery-view" data-mode="index" aria-controls="cards" aria-pressed="${galleryMode === "index"}"><span class="view-glyph glyph-index" aria-hidden="true"></span>${t("الفهرس", "Index")}</button></div></div><div class="editorial-gallery" id="cards" data-layout="${galleryMode}"></div></section>
+    <section class="manifesto wrap" aria-label="${t("عن الأطلس", "About the atlas")}"><div>${Tatreez.atlasVerse(catalogue)}${Tatreez.atlasMap(catalogue)}</div></section>
+    ${marquee(catalogue)}
+    <section id="explore" class="explore-section wrap chapter"><p class="eyebrow reveal">${t("اقترب من التفاصيل", "LOOK A LITTLE CLOSER")}</p><div class="section-label reveal"><h2 class="section-title">${t("لكل مكان حكاية.", "Every place,<br><em>a story.</em>")}</h2><p>${t("أسواق، حارات، وآثار. اختر ما يلفتك، وتعرّف إلى تفاصيله ومرشديه وخدماته القريبة.", "Markets, lanes and archaeology. Find your place, meet its guides and discover what is nearby.")}</p></div><div class="filters"><label>${t("ابحث عن موقع", "Find a place")}<input id="search" type="search" placeholder="${t("اسم الموقع أو وصفه", "A place, a craft, a story…")}"></label><fieldset class="search-method"><legend>${t("طريقة البحث", "Search method")}</legend><div class="search-method-options"><label><input type="radio" name="search-mode" value="name" checked> ${t("بالاسم أو التهجئة", "Name or spelling")}</label><label><input type="radio" name="search-mode" value="meaning"> ${t("بمعنى الوصف", "Meaning of the description")}</label></div></fieldset><label>${t("المدينة", "City")}<select id="city"><option value="">${t("كل المدن", "All cities")}</option>${catalogue.cities.map((c) => `<option value="${esc(c.id)}">${esc(text(c.name))}</option>`).join("")}</select></label><label>${t("التراث", "Your interest")}<select id="tag"><option value="">${t("كل الأنواع", "All interests")}</option>${["آثار", "حرف", "عمارة"].map((tag) => `<option value="${tag}">${text(tag)}</option>`).join("")}</select></label></div><div class="active-filters" id="activeFilters" hidden></div><div class="gallery-toolbar"><p id="count" role="status" aria-live="polite"></p><div class="gallery-view-options" role="group" aria-label="${t("طريقة عرض الأماكن", "Browse places as")}"><button type="button" data-act="gallery-view" data-mode="gallery" aria-controls="cards" aria-pressed="${galleryMode === "gallery"}"><span class="view-glyph glyph-gallery" aria-hidden="true"></span>${t("معرض الصور", "Photo gallery")}</button><button type="button" data-act="gallery-view" data-mode="notebook" aria-controls="cards" aria-pressed="${galleryMode === "notebook"}"><span class="view-glyph glyph-notebook" aria-hidden="true"></span>${t("دفتر الأماكن", "Field notes")}</button><button type="button" data-act="gallery-view" data-mode="index" aria-controls="cards" aria-pressed="${galleryMode === "index"}"><span class="view-glyph glyph-index" aria-hidden="true"></span>${t("الفهرس", "Index")}</button></div></div><div class="editorial-gallery" id="cards" data-layout="${galleryMode}"></div></section>
     ${Tatreez.band()}
     <section id="cities" class="destinations-section chapter"><div class="wrap"><p class="eyebrow reveal">${t("مدن تُكتشف على مهل", "TAKE THE LONG WAY")}</p><div class="section-label reveal"><h2 class="section-title">${t("ثلاث مدن.<br>عوالم من الحكايات.", "Three cities.<br><em>Many worlds.</em>")}</h2><p>${t("تتغيّر المدينة، ويبقى فضول الاكتشاف. اتبع ما يلفتك من حارة إلى أخرى.", "A different rhythm in every city. Follow your curiosity from one street to the next.")}</p></div><div class="destination-story"><div class="destination-visual" aria-hidden="true">${cities
       .map((c, i) => {
@@ -425,12 +431,23 @@ const UI = (() => {
     <section id="experiences" class="experiences-section wrap chapter"><p class="eyebrow reveal">${t("مع أهل المكان", "A LOCAL PERSPECTIVE")}</p><div class="section-label reveal"><h2 class="section-title">${t("امشِ مع الحكاية.<br>وأقم قريبًا منها.", "Walk its stories.<br><em>Stay a little longer.</em>")}</h2><p>${t("جولات مع مرشدين محليين وبيوت ضيافة قرب مسارك. اختر تجربتك من الخيارات المسجّلة في الأطلس.", "Guided walks and guesthouses near your route. Choose from the experiences listed in the atlas.")}</p></div><div class="experience-layout"><figure class="experience-photo reveal image-reveal"><div class="experience-seal" aria-hidden="true"><span>${t("مع أهل", "WITH THE")}</span><strong>${t("المكان", "LOCALS")}</strong></div>${image(...nativity)}<figcaption>${esc(text(nativity[1]))}</figcaption></figure><div><div class="experience-tabs" role="tablist" aria-label="${t("نوع التجربة", "Experience type")}"><button id="toursTab" role="tab" aria-selected="true" aria-controls="toursPanel" tabindex="0">${t("جولات مع مرشدين", "Guided walks")}</button><button id="staysTab" role="tab" aria-selected="false" aria-controls="staysPanel" tabindex="-1">${t("بيوت الضيافة", "Guesthouses")}</button></div><div class="experience-list" id="toursPanel" role="tabpanel" aria-labelledby="toursTab">${tours}</div><div class="experience-list" id="staysPanel" role="tabpanel" aria-labelledby="staysTab" hidden>${stays}</div><p class="experience-note">${t("الجولات والمرشدون وبيوت الضيافة في هذا النموذج بيانات تعليمية تجريبية.", "Tours, guides and guesthouses in this prototype are educational demonstration records.")}</p></div></div></section>
     <section class="closing-section">${image("Palestine-2013-Aerial-Mar_Saba_Monastery.jpg", "دير مار سابا · شرق بيت لحم")}<div class="closing-content reveal"><p class="eyebrow">${t("فلسطين، أقرب مما تتخيّل", "MAKE ROOM FOR DISCOVERY")}</p><h2>${t("حكايات<br>تبدأ بخطوة.", "Some stories<br>are better <em>walked.</em>")}</h2><p>${t("مكان جديد، نظرة مختلفة، وحكاية تأخذها معك.", "A new place. A different perspective. A story to take with you.")}</p><button class="button-light" data-act="explore">${t("ابحث عن حكايتك", "Find your next story")}</button></div></section>`;
   }
+  /* A band of the atlas's names that runs with the reader's scrolling. Decorative: the names are listed elsewhere. */
+  function marquee(catalogue) {
+    const names = [
+      ...catalogue.cities.map((c) => text(c.name)),
+      ...catalogue.sites.map((s) => text(s.name_ar)),
+    ];
+    const run = names
+      .map((name, i) => `<span class="${i % 3 === 1 ? "is-outline" : ""}">${esc(name)}</span><i>✦</i>`)
+      .join("");
+    return `<div class="marquee" aria-hidden="true"><div class="marquee-track">${run}${run}</div></div>`;
+  }
   function gallery(rows, city, link, photos, summary) {
     return (
       rows
         .map((site) => {
           const photo = photos[site.name_ar];
-          return `<a class="heritage-piece reveal" href="${link(site._id)}"><div class="gallery-frame">${photo ? image(photo[0], photo[1]) : ""}<span class="gallery-explore" aria-hidden="true">${t("اكتشف", "Explore")}</span></div><span class="piece-meta"><span>${esc(text(city(site.city_id)))}</span><span>${esc(text(site.tags.join("، ")))}</span></span><h3>${esc(text(site.name_ar))}</h3><p>${esc(text(site.description_ar))}</p>${summary(site).length ? `<span class="piece-offers">${summary(site).map((part) => `<span>${esc(part)}</span>`).join("")}</span>` : ""}</a>`;
+          return `<a class="heritage-piece reveal" href="${link(site._id)}"><div class="gallery-frame">${photo ? image(photo[0], photo[1]) : ""}<span class="gallery-explore" aria-hidden="true">${t("اكتشف", "Explore")}</span><span class="frame-back" aria-hidden="true"><span class="back-mark">${esc(text(city(site.city_id)))} · ${t("فلسطين", "Palestine")}</span><span class="back-name">${esc(text(site.name_ar))}</span><span class="back-line">${esc(text(site.description_ar))}</span><span class="back-go">${t("افتح الحكاية", "Open the story")}</span></span></div><span class="piece-meta"><span>${esc(text(city(site.city_id)))}</span><span>${esc(text(site.tags.join("، ")))}</span></span><h3>${esc(text(site.name_ar))}</h3><p>${esc(text(site.description_ar))}</p>${summary(site).length ? `<span class="piece-offers">${summary(site).map((part) => `<span>${esc(part)}</span>`).join("")}</span>` : ""}</a>`;
         })
         .join("") ||
       `<p class="gallery-empty">${t("لا توجد مواقع مطابقة. جرّب تغيير المدينة أو نوع التراث.", "No matching places. Try another city or interest.")}<button type="button" class="button-olive" data-act="clear-filter" data-id="all">${t("اعرض كل الوجهات", "Show every place")}</button></p>`
@@ -467,11 +484,24 @@ const UI = (() => {
         el.classList.add("is-visible");
     }
   }
+  /* The header steps aside while the reader moves down the page and returns as soon as they scroll back up. */
+  let lastY = 0;
+  function tuck(header) {
+    const y = window.scrollY,
+      moved = y - lastY;
+    if (Math.abs(moved) < 6) return;
+    const keep =
+      y < 480 ||
+      header.matches(":focus-within") ||
+      document.getElementById("mainNav").classList.contains("is-open");
+    header.classList.toggle("is-tucked", !keep && moved > 0);
+    lastY = y;
+  }
   function scrollFrame() {
     frame = 0;
-    document
-      .querySelector(".site-header")
-      .classList.toggle("is-scrolled", window.scrollY > 30);
+    const header = document.querySelector(".site-header");
+    header.classList.toggle("is-scrolled", window.scrollY > 30);
+    tuck(header);
     const reading = document.getElementById("readingProgress");
     if (reading) {
       const total = document.documentElement.scrollHeight - window.innerHeight;
@@ -486,8 +516,6 @@ const UI = (() => {
       );
       for (const image of hero.querySelectorAll(".hero-visual img"))
         image.style.transform = `translateY(${progress * 65}px) scale(${1.04 + progress * 0.065})`;
-      hero.querySelector(".hero-content").style.transform =
-        `translateY(${progress * 28}px)`;
     }
   }
   function mount(scope) {
@@ -611,9 +639,7 @@ const UI = (() => {
   motion.addEventListener("change", () => {
     const current = root;
     if (current) {
-      for (const el of current.querySelectorAll(
-        ".hero-visual img,.hero-content",
-      ))
+      for (const el of current.querySelectorAll(".hero-visual img"))
         el.style.transform = "";
       mount(current);
     }
@@ -696,6 +722,7 @@ const UI = (() => {
       return update();
     const from = chosenPhoto?.isConnected ? chosenPhoto : null;
     chosenPhoto = null;
+    if (!from) return curtain(update);
     if (from) from.style.viewTransitionName = "place-photo";
     const transition = document.startViewTransition(() => {
       if (from) from.style.viewTransitionName = "";
@@ -711,6 +738,76 @@ const UI = (() => {
         if (photo) photo.style.viewTransitionName = "";
       });
     await transition.updateCallbackDone;
+  }
+  /* Page changes that do not grow from a photograph are covered by a wave of cross-stitches running across
+   * the screen in the reading direction. The page changes under the cloth, then the stitches come undone in
+   * the same direction. Drawn on one canvas, so a full screen of stitches stays light. */
+  let loom = null;
+  function stitchWave(cover) {
+    return new Promise((done) => {
+      const ctx = loom.getContext("2d"),
+        ratio = Math.min(2, devicePixelRatio || 1),
+        w = innerWidth,
+        h = innerHeight,
+        size = 34,
+        cols = Math.ceil(w / size),
+        rows = Math.ceil(h / size),
+        span = cover ? 520 : 600,
+        each = 260,
+        rtl = language === "ar",
+        begun = performance.now();
+      loom.width = w * ratio;
+      loom.height = h * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      (function frame(now) {
+        const time = now - begun;
+        ctx.clearRect(0, 0, w, h);
+        for (let r = 0; r < rows; r++)
+          for (let c = 0; c < cols; c++) {
+            const lead = (rtl ? cols - 1 - c : c) / cols,
+              order = lead * 0.78 + (r / rows) * 0.14 + (((r * 73 + c * 151) % 17) / 17) * 0.08;
+            let p = Math.max(0, Math.min(1, (time - order * (span - each)) / each));
+            if (!cover) p = 1 - p;
+            if (p <= 0) continue;
+            const eased = 1 - Math.pow(1 - p, 3),
+              s = size * eased + 1,
+              x = c * size + (size - s) / 2,
+              y = r * size + (size - s) / 2;
+            ctx.fillStyle = "#f3ede2";
+            ctx.fillRect(x, y, s, s);
+            if (p > 0.5) {
+              const k = size * 0.17,
+                cx = c * size + size / 2,
+                cy = r * size + size / 2;
+              ctx.globalAlpha = (p - 0.5) * 2;
+              ctx.strokeStyle = (r + c) % 4 === 0 ? "#34453c" : "#a3412a";
+              ctx.lineWidth = 2;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(cx - k, cy - k);
+              ctx.lineTo(cx + k, cy + k);
+              ctx.moveTo(cx + k, cy - k);
+              ctx.lineTo(cx - k, cy + k);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+          }
+        if (time < span + 30) requestAnimationFrame(frame);
+        else done();
+      })(begun);
+    });
+  }
+  async function curtain(update) {
+    if (!loom) {
+      loom = document.createElement("canvas");
+      loom.className = "page-loom";
+      loom.setAttribute("aria-hidden", "true");
+      document.body.append(loom);
+    }
+    loom.classList.add("is-on");
+    await stitchWave(true);
+    update();
+    stitchWave(false).then(() => loom.classList.remove("is-on"));
   }
   let toastTimer;
   function toast(message) {
