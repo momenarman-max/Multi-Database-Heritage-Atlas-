@@ -27,6 +27,21 @@ const item = (kind, id) =>
   catalog[kind].find((row) => row._id === id || row.id === id);
 const city = (id) => item("cities", id)?.name || "";
 const linkSite = (id) => "#/site/" + encodeURIComponent(id);
+/* Two ways to search the places, loaded only when a visitor first types: by name or spelling (search.js), and
+ * by the meaning of the description with a small embedding model (semantic-search.js). Both run in the browser. */
+const searchIndexes = new Map();
+let searchRevision = 0;
+async function buildSearchIndex(mode) {
+  const { localizeResponse } = await import("./i18n.js");
+  const searchCatalog = localizeResponse("catalog", catalog);
+  if (mode === "meaning") {
+    const { loadSemanticIndex } = await import("./semantic-search.js");
+    return loadSemanticIndex(searchCatalog.sites.filter((site) => !site.archived));
+  }
+  const { createSiteSearch } = await import("./search.js");
+  const byName = await createSiteSearch(searchCatalog);
+  return (query) => byName(query).map((site) => site._id);
+}
 async function api(path, data) {
   const options =
     data === undefined
@@ -218,11 +233,11 @@ const destinationPhotos = {
 function home() {
   view.innerHTML = UI.home(
     catalog,
-    offers(catalog.tours.slice(0, 3), "tours"),
+    "",
     offers(catalog.guesthouses, "guesthouses"),
     destinationPhotos,
   );
-  for (const id of ["search", "city", "tag"]) $("#" + id).oninput = cards;
+  $("#explore .filters").oninput = cards;
   const tabs = Array.from(view.querySelectorAll('[role="tab"]'));
   function selectTab(tab) {
     for (const b of tabs) {
@@ -250,22 +265,46 @@ function home() {
   }
   cards();
 }
-function cards() {
-  const query = $("#search").value.trim().toLocaleLowerCase();
-  const rows = catalog.sites.filter(
+async function cards() {
+  const request = ++searchRevision;
+  const gallery = $("#cards");
+  const query = $("#search").value.trim();
+  const mode = $('input[name="search-mode"]:checked').value;
+  let candidates = catalog.sites;
+  activeFilters();
+  if (query) {
+    $("#count").textContent = UI.t("جارٍ البحث…", "Searching…");
+    gallery.replaceChildren();
+    $("#toursPanel").replaceChildren();
+    try {
+      if (!searchIndexes.has(mode)) {
+        searchIndexes.set(
+          mode,
+          buildSearchIndex(mode).catch((error) => {
+            searchIndexes.delete(mode);
+            throw error;
+          }),
+        );
+      }
+      const search = await searchIndexes.get(mode);
+      if (request !== searchRevision || !gallery.isConnected) return;
+      candidates = search(query).map((id) => item("sites", id)).filter(Boolean);
+    } catch {
+      if (request === searchRevision && gallery.isConnected) {
+        $("#count").textContent = UI.t(
+          "تعذّر تحميل البحث. أعد المحاولة أو اختر الطريقة الأخرى.",
+          "Search could not load. Try again or choose the other search method.",
+        );
+      }
+      return;
+    }
+  }
+  let rows = candidates.filter(
     (s) =>
       (!$("#city").value || s.city_id === $("#city").value) &&
-      (!$("#tag").value || s.tags.includes($("#tag").value)) &&
-      (
-        s.name_ar +
-        " " +
-        s.description_ar +
-        " " +
-        UI.text(s.name_ar + " " + s.description_ar)
-      )
-        .toLocaleLowerCase()
-        .includes(query),
+      (!$("#tag").value || s.tags.includes($("#tag").value)),
   );
+  if (query && mode === "meaning") rows = rows.slice(0, 3);
   $("#count").textContent = rows.length
     ? counted(
         rows.length,
@@ -273,14 +312,23 @@ function cards() {
         ["place to discover", "places to discover"],
       )
     : UI.t("لا وجهات مطابقة", "No matching places");
-  activeFilters();
-  $("#cards").innerHTML = UI.gallery(
+  gallery.innerHTML = UI.gallery(
     rows,
     city,
     linkSite,
     destinationPhotos,
     offerSummary,
   );
+  /* The guided walks follow the places on show, grouped by city. */
+  const tourGroups = catalog.cities.map((c) => {
+    const sites = new Set(rows.filter((s) => s.city_id === c.id).map((s) => s._id));
+    const tours = catalog.tours.filter((o) => o.site_ids.some((id) => sites.has(id)));
+    return tours.length
+      ? "<section><h3>" + esc(UI.text(c.name)) + "</h3>" + offers(tours, "tours") + "</section>"
+      : "";
+  });
+  $("#toursPanel").innerHTML = tourGroups.join("") || offers([], "tours");
+  UI.translate($("#toursPanel"));
   UI.observe($("#cards"));
 }
 function offerSummary(s) {

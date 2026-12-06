@@ -30,6 +30,9 @@ ASSETS.update({'sebastia-theatre-4k.jpg', 'design.js', 'atlas-arabic.woff2', 'at
                'atlas-sans.woff2', 'atlas-editorial.woff2'})
 ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js', 'olive.js', 'keepsakes.js', 'cursor.js', 'against-perfection.ttf'})
 ASSETS.update({'nativity.jpg', 'star-street.jpg', 'sahour-shepherds.jpg', 'great-mosque.jpg'})
+ASSETS.update(('hebron-historic-view.jpg', 'i18n.js', 'jacobs-well.jpg', 'market.jpg', 'nablus-old-city-street.jpg', 'nablus-photo-credit.txt', 'orama-license.txt', 'orama.js', 'search.js', 'sebastia-columns.jpg', 'sebastia-courtyard.jpg', 'sebastia-square.jpg', 'semantic-model-LICENSE.txt', 'semantic-model.bin', 'semantic-search.js'))
+mimetypes.add_type('text/javascript', '.js')
+mimetypes.add_type('application/octet-stream', '.bin')
 mimetypes.add_type('font/ttf', '.ttf')
 
 
@@ -38,7 +41,8 @@ def password_hash(password, salt):
 
 
 def catalog():
-    return {"cities":cypher("MATCH (c:City) RETURN c.id AS id,c.name AS name ORDER BY c.name"),
+    near = cypher("MATCH (a:Site)-[:NEAR]-(b:Site) WHERE a.id < b.id RETURN DISTINCT [a.id, b.id] AS pair")
+    return {"near": [row["pair"] for row in near], "cities":cypher("MATCH (c:City) RETURN c.id AS id,c.name AS name ORDER BY c.name"),
             "sites":list(docs.sites.find().sort("_id",1)), "guides":list(docs.guides.find()),
             "tours":list(docs.tours.find()), "guesthouses":list(docs.guesthouses.find())}
 

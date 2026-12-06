@@ -7394,3 +7394,58 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
     filter: blur(0);
   }
 }
+
+/* ==========================================================================
+   Search method: by name or spelling, or by the meaning of the description (search.js, semantic-search.js)
+   ========================================================================== */
+.filters {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+}
+.filters .search-method {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.search-method legend {
+  padding: 0;
+  color: var(--muted);
+}
+.search-method-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-height: 45px;
+  margin-top: 7px;
+}
+.search-method-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.filters .search-method input[type="radio"] {
+  width: 1rem;
+  min-height: 0;
+  height: 1rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--olive);
+}
+.filters input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+@media (max-width: 1050px) {
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters > label:first-child,
+  .filters .search-method {
+    grid-column: 1/-1;
+  }
+}
