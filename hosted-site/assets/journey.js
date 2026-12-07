@@ -116,7 +116,7 @@ const Journey = (() => {
                     (o) =>
                       `<option value="${esc(o._id)}"${o._id === s.tour ? " selected" : ""}>${t("مع ", "With ")}${esc(item("guides", o.guide_id).name_ar)} · ${UI.number(o.price_ils)} شيكل</option>`,
                   )
-                  .join("")}</select>${tours.some((o) => o._id === s.tour) ? `<button type="button" class="action" data-act="book" data-kind="tours" data-id="${esc(s.tour)}">${t("احجز الجولة", "Book tour")}</button>` : ""}`
+                  .join("")}</select>`
               : `<small>${t("لا جولات مسجّلة هنا.", "No tours listed here.")}</small>`
           }</div><div class="route-move">${move("up", t("قدّم المحطة", "Move earlier"), "M4 12l6-6 6 6", i === 0)}${move("down", t("أخّر المحطة", "Move later"), "M4 8l6 6 6-6", i === stops.length - 1)}${move("toggle", t("احذف المحطة", "Remove stop"), "M5 5l10 10M15 5L5 15", false)}</div></li>`
         );
@@ -213,10 +213,13 @@ const Journey = (() => {
   const by4 = ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"];
   const records = {
     "sebastia-theatre-4k.jpg": ["Bukvoed", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "Sebastia-2-068.jpg"],
-    "nativity-card.jpg": ["Abraham", ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"], "Bethlehem_Church_of_the_Nativity_main_nave.jpg"],
+    "nativity.jpg": ["Bukvoed", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "Bethlehem-Nativity-140.jpg"],
+    "star-street.jpg": ["Omar Alamor", by4, encodeURIComponent("شارع_النجمة_في_بيت_لحم_بعد_إعادة_تأهيل_البلدة_القديمة.jpg")],
+    "sahour-shepherds.jpg": ["Bukvoed", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "Beit-Sahour-Shepherds-Catholic-056.jpg"],
+    "great-mosque.jpg": ["عمرو بن كلثوم", by4, encodeURIComponent("صحن_الجامع_الكبير_في_نابلس.jpg")],
+    "rumeida-olives.jpg": ["Paul Rich", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], encodeURIComponent("Paul_Rich,_Olive_Trees_on_Tel_Rumeida,_Hebron_(102).jpg")],
     "old-nablus-card.jpg": ["Fateen888", by4, "Nablus_alley_old_city.jpg"],
     "wakala-card.jpg": ["2 awatef roumiyeh", by4, encodeURIComponent("خان_الوكالة_نابلس.jpg")],
-    "Nablus_Great_Mosque.jpg": ["K. A. C. Creswell", ["", ""], "Nablus_Great_Mosque.jpg"],
     "well-card.jpg": ["Granke", ["CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"], "Jacob%27s_well.jpg"],
     "hebron.jpg": ["Djampa", by4, "Hebron_Cave_of_the_Patriarchs.jpg"],
     "hebron-glass.jpg": ["FlightlessTofu", by4, "Hebron_glass_display.jpg"],
@@ -226,23 +229,8 @@ const Journey = (() => {
       encodeURIComponent("حارة_العقابة_في_الخليل_التاريخية.jpg"),
     ],
     "manger.jpg": ["Alexey Goral", by4, "Manger_Square.jpg"],
-    "star.jpg": [
-      "Tiamat",
-      ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"],
-      "View_of_star_street.JPG",
-    ],
-    "sahour.jpg": [
-      "Matson Collection",
-      ["", ""],
-      "Interior_of_peasant_home_at_Beit_Sahur_LOC_matpc.04150.jpg",
-    ],
     "nablus-old.jpg": ["Mohammad Hijjawi", by4, "Nablus_old_city_24.jpg"],
     "nablus-street.jpg": ["Mohammad Hijjawi", by4, "Nablus_old_city_25.jpg"],
-    "rumeida.jpg": [
-      "MohmmadRjab",
-      by4,
-      "Traces_of_the_Western_Purity_Pool_discovered_at_Tel_Rumeida_in_the_city_of_Hebron.jpg",
-    ],
   };
   function viewer(id) {
     const order = catalog.sites.filter((s) => destinationPhotos[s.name_ar]),

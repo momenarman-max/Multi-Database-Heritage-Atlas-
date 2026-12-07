@@ -27,9 +27,10 @@ const item = (kind, id) =>
   catalog[kind].find((row) => row._id === id || row.id === id);
 const city = (id) => item("cities", id)?.name || "";
 const linkSite = (id) => "#/site/" + encodeURIComponent(id);
+/* Two ways to search the places, loaded only when a visitor first types: by name or spelling (search.js), and
+ * by the meaning of the description with a small embedding model (semantic-search.js). Both run in the browser. */
 const searchIndexes = new Map();
 let searchRevision = 0;
-
 async function buildSearchIndex(mode) {
   const { localizeResponse } = await import("./i18n.js");
   const searchCatalog = localizeResponse("catalog", catalog);
@@ -41,7 +42,6 @@ async function buildSearchIndex(mode) {
   const byName = await createSiteSearch(searchCatalog);
   return (query) => byName(query).map((site) => site._id);
 }
-
 async function api(path, data) {
   const options =
     data === undefined
@@ -221,15 +221,14 @@ const destinationPhotos = {
   "البلدة القديمة في الخليل": ["hebron.jpg", "الحرم الإبراهيمي · الخليل"],
   "سوق القزازين": ["hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي"],
   "حارة العقابة": ["aqaba.jpg", "حارة العقابة التاريخية · الخليل"],
-  "ساحة المهد": ["manger.jpg", "ساحة المهد · بيت لحم"],
-  "شارع النجمة": ["star.jpg", "شارع النجمة · بيت لحم"],
-  "بيت ساحور القديمة": ["sahour.jpg", "داخل بيت في بيت ساحور · صورة تاريخية"],
-  "كنيسة المهد": ["nativity-card.jpg", "صحن كنيسة المهد · بيت لحم"],
+  "شارع النجمة": ["star-street.jpg", "شارع النجمة بعد ترميم البلدة القديمة · بيت لحم"],
+  "بيت ساحور القديمة": ["sahour-shepherds.jpg", "كنيسة حقل الرعاة · بيت ساحور"],
+  "كنيسة المهد": ["nativity.jpg", "قناديل كنيسة المهد وأيقوناتها · بيت لحم"],
   "البلدة القديمة في نابلس": ["old-nablus-card.jpg", "زقاق في البلدة القديمة · نابلس"],
   "خان الوكالة": ["wakala-card.jpg", "فناء خان الوكالة · نابلس"],
-  "المسجد الصلاحي الكبير": ["Nablus_Great_Mosque.jpg", "مئذنة المسجد الصلاحي الكبير · صورة تاريخية"],
+  "المسجد الصلاحي الكبير": ["great-mosque.jpg", "صحن المسجد الصلاحي الكبير وبركة الوضوء · نابلس"],
   "بئر يعقوب": ["well-card.jpg", "بئر يعقوب في سرداب الكنيسة · نابلس"],
-  "تل الرميدة": ["rumeida.jpg", "بقايا البركة الغربية في تل الرميدة · الخليل"],
+  "تل الرميدة": ["rumeida-olives.jpg", "زيتون معمّر على تل الرميدة · الخليل"],
 };
 function home() {
   view.innerHTML = UI.home(
@@ -279,14 +278,17 @@ async function cards() {
     $("#toursPanel").replaceChildren();
     try {
       if (!searchIndexes.has(mode)) {
-        searchIndexes.set(mode, buildSearchIndex(mode).catch((error) => {
-          searchIndexes.delete(mode);
-          throw error;
-        }));
+        searchIndexes.set(
+          mode,
+          buildSearchIndex(mode).catch((error) => {
+            searchIndexes.delete(mode);
+            throw error;
+          }),
+        );
       }
       const search = await searchIndexes.get(mode);
       if (request !== searchRevision || !gallery.isConnected) return;
-      candidates = search(query).map((id) => item("sites", id));
+      candidates = search(query).map((id) => item("sites", id)).filter(Boolean);
     } catch {
       if (request === searchRevision && gallery.isConnected) {
         $("#count").textContent = UI.t(
@@ -317,6 +319,7 @@ async function cards() {
     destinationPhotos,
     offerSummary,
   );
+  /* The guided walks follow the places on show, grouped by city. */
   const tourGroups = catalog.cities.map((c) => {
     const sites = new Set(rows.filter((s) => s.city_id === c.id).map((s) => s._id));
     const tours = catalog.tours.filter((o) => o.site_ids.some((id) => sites.has(id)));
@@ -438,10 +441,10 @@ function itinerary(s) {
       "قارن الأقواس والأبواب على امتداد الحارة.",
       "ارسم مخططًا بسيطًا للعلاقة بين الطريق والفناء.",
     ],
-    "ساحة المهد": [
-      "ابدأ بمشهد عام للساحة.",
-      "تتبّع اتجاهات الطرق المتصلة بها.",
-      "ناقش دور الساحة في لقاء السكان والزوار.",
+    "كنيسة المهد": [
+      "ابدأ من باب التواضع عند مدخل الكنيسة.",
+      "تأمّل صفوف الأعمدة في الصحن.",
+      "استمع إلى شرح المرشد عن مغارة الميلاد.",
     ],
     "شارع النجمة": [
       "ابدأ من واجهة حجرية تطل على الطريق.",
@@ -469,12 +472,13 @@ function itinerary(s) {
       "اختم برسم يربط تضاريس المكان بنشأة التجمعات السكنية.",
     ],
   };
+  const walk = stops[s.name_ar] || [];
   return (
-    '<section class="visit-story" id="walk"><h2>مسار مقترح للزيارة</h2><ol class="walk-stops">' +
-    (stops[s.name_ar] || [])
-      .map((stop) => "<li>" + esc(stop) + "</li>")
-      .join("") +
-    "</ol></section>"
+    '<section class="visit-story" id="walk"><h2>مسار مقترح للزيارة</h2><div class="walk-layout"><ol class="walk-stops">' +
+    walk.map((stop) => "<li>" + esc(stop) + "</li>").join("") +
+    "</ol>" +
+    Tatreez.walkMap(s._id, walk.length) +
+    "</div></section>"
   );
 }
 /* Reads of each page in this visit, newest last, so the cache effect is visible. */
@@ -611,7 +615,7 @@ function dataJourney(data) {
     store(
       "Redis",
       UI.t("نسخة مؤقتة من الصفحة", "A short-lived copy of the page"),
-      UI.t("صلاحيتها ٩٠ ثانية", "Kept for 90 seconds"),
+      UI.t("صلاحيتها ٩٠ ثانية", "Kept for 90 seconds") + ' &middot; <code dir="ltr">site:' + esc(s._id) + ':page</code>',
     ) +
     "</ul><small>" +
     UI.t(
@@ -673,6 +677,7 @@ function site(data) {
     (photo ? "<small>" + esc(photo[1]) + "</small>" : "") +
     "</p>" +
     Journey.photoButton(s) +
+    Keepsakes.postcardButton(s) +
     '</div></header><nav class="section-nav" aria-label="' +
     UI.t("أقسام الصفحة", "Page sections") +
     '"><div class="wrap">' +
@@ -694,6 +699,14 @@ function site(data) {
     offers(tours, "tours") +
     '</div></section><section id="stays"><h2>بيوت الضيافة</h2><div class="experience-list">' +
     offers(guesthouses, "guesthouses") +
+    (s._id === "00000000-0000-0000-0000-0000001e8481"
+      ? `<article class="offer"><div class="offer-copy">
+          <span class="offer-kicker">${UI.t("مقهى تراثي · ساحة القزّازين", "Historic café · Al-Qazzazin Square")}</span>
+          <h3>${UI.t("قهوة بدران", "Badran Coffeehouse")}</h3>
+          <p>${UI.t("استراحة على مسار سوق القصبة في البلدة القديمة. عُرفت قهوة بدران كمكان يلتقي فيه أهل الخليل على فنجان قهوة ويتبادلون أخبار السوق.", "A coffee stop on the Old City's Qasaba Market walk. People from Hebron have long gathered here over coffee to exchange news from the market.")}</p>
+          <a class="under" href="https://www.mahmiyat.ps/ecotourism/3093.html">${UI.t("دليل مسار البلدة القديمة", "Hebron Old City walking guide")}</a>
+        </div></article>`
+      : "") +
     '</div></section><section id="reviews"><h2>تقييمات الزوار</h2>' +
     (reviews.length
       ? '<div class="review-summary"><strong class="figure">' +
@@ -886,6 +899,21 @@ function bookingSteps(b) {
     "</ol>"
   );
 }
+/* Stamps earned since this visitor last saw the passport in this browser. The first visit sets the baseline,
+ * so only a visit completed afterwards is pressed. Storage is a courtesy: without it nothing is animated. */
+function freshStamps(rows) {
+  const stamped = [
+      ...new Set(rows.filter((b) => b.status === "completed").map((b) => b.site_id)),
+    ],
+    key = "atlas-stamps:" + (me?.id || me?.email || me?.name || "visitor");
+  try {
+    const seen = JSON.parse(localStorage.getItem(key) || "null");
+    localStorage.setItem(key, JSON.stringify(stamped));
+    return new Set(Array.isArray(seen) ? stamped.filter((id) => !seen.includes(id)) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
 function bookings(rows, suggested) {
   const used = Object.keys(states).filter((key) =>
     rows.some((b) => b.status === key),
@@ -903,7 +931,14 @@ function bookings(rows, suggested) {
   return (
     '<section class="section bookings-page"><h1>حجوزاتي</h1><p>تابع طلبات الجولات والإقامات هنا. تتيح لك التجربة محاكاة تأكيد مقدم الخدمة وتسجيل اكتمال الزيارة.</p>' +
     (rows.length
-      ? Tatreez.register(rows, catalog.sites, city, linkSite)
+      ? Tatreez.register(
+          rows,
+          catalog.sites,
+          city,
+          linkSite,
+          me?.name,
+          freshStamps(rows),
+        )
       : "") +
     (used.length > 1
       ? '<div class="filter-chips" role="group" aria-label="' +
@@ -1616,7 +1651,10 @@ document.addEventListener("click", async (event) => {
       UI.toast(
         {
           confirm: UI.t("تأكّد الحجز.", "Booking confirmed."),
-          complete: UI.t("سُجّلت زيارتك. شاركنا رأيك.", "Visit recorded. Tell us about it."),
+          complete: UI.t(
+            "سُجّلت زيارتك وخُتم جوازك. شاركنا رأيك.",
+            "Visit recorded and your passport stamped. Tell us about it.",
+          ),
           cancel: UI.t("أُلغي الحجز.", "Booking cancelled."),
         }[step],
       );
