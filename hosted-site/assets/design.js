@@ -20,6 +20,7 @@ const UI = (() => {
     "البلدة القديمة في الخليل": "Hebron Old City",
     "سوق القزازين": "Al Qazzazin Market",
     "حارة العقابة": "Al Aqaba Quarter",
+    "كنيسة المهد": "Church of the Nativity",
     "ساحة المهد": "Manger Square",
     "شارع النجمة": "Star Street",
     "بيت ساحور القديمة": "Old Beit Sahour",

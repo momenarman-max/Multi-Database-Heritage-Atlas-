@@ -523,6 +523,12 @@ function dataJourney(data) {
     "</span><p>" +
     detail +
     "</p></li>";
+  if (!state) {
+    return '<section class="data-journey" id="data"><h2>' +
+      UI.t("من أين جاءت بيانات المكان؟", "Where did the place data come from?") + "</h2><p>" +
+      UI.t("في نسخة الاستضافة نقرأ وصف المكان وعروضه من الكتالوج، ونتتبّع روابط المواقع وتغطية المرشدين فيه. نحسب الزيارات ونقرأ أعلى خمسة تقييمات من D1. في نسخة المساق المحلية تنفّذ MongoDB وNeo4j وPostgreSQL هذه القراءات، ويحفظ Redis الصفحة لمدة ٩٠ ثانية.",
+           "This hosted demo reads the place and its offers from the catalog and follows its links to nearby sites and guides. D1 supplies visit counts and the five highest-rated reviews. In the local course project, MongoDB, Neo4j and PostgreSQL serve those queries, and Redis caches the page for 90 seconds.") + "</p></section>";
+  }
   return (
     '<section class="data-journey" id="data" aria-labelledby="dataTitle"><div class="journey-head"><div><h2 id="dataTitle">' +
     UI.t("كيف وصلتك هذه الصفحة؟", "How this page reached you") +

@@ -609,7 +609,7 @@ function dataJourney(data) {
     store(
       "Redis",
       UI.t("نسخة مؤقتة من الصفحة", "A short-lived copy of the page"),
-      UI.t("صلاحيتها ٩٠ ثانية", "Kept for 90 seconds"),
+      UI.t("صلاحيتها ٩٠ ثانية", "Kept for 90 seconds") + ' &middot; <code dir="ltr">site:' + esc(s._id) + ':page</code>',
     ) +
     "</ul><small>" +
     UI.t(

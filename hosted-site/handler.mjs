@@ -27,25 +27,37 @@ async function handle(req,env){
   if(!post && path==='/api/catalog')return json({...catalog,near});
   const token=req.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-atlas=([a-f0-9-]{36})(?:;|$)/)?.[1];
   const tokenHash=token?await hash(token):'';
-  const user=token?await stmt('SELECT u.id,u.name FROM users u JOIN sessions s ON s.user_id=u.id WHERE token=? AND expires>?',tokenHash,Date.now()).first():null;
-  if(!post && path==='/api/me')return json(user);
+  const user=token?await stmt('SELECT u.id,u.name,u.interests,u.languages FROM users u JOIN sessions s ON s.user_id=u.id WHERE token=? AND expires>?',tokenHash,Date.now()).first():null;
+  const profile=row=>({id:row.id,name:row.name,interests:JSON.parse(row.interests),languages:JSON.parse(row.languages)});
+  if(!post && path==='/api/me')return json(user && profile(user));
   if(!post && path==='/api/analytics'){
-    const [most_visited,peak_quarters,guide_ratings,site_ratings,satisfaction]=await Promise.all([
+    const [most_visited,peak_quarters,guide_ratings,site_ratings,busiest_weekdays,monthly,satisfaction]=await Promise.all([
       all("SELECT site_id,count(*) visits FROM bookings WHERE status='completed' GROUP BY site_id ORDER BY visits DESC"),
-      all("SELECT CAST((CAST(strftime('%m',service_at) AS INTEGER)-1)/3 AS INTEGER)+1 quarter,count(*) visits FROM bookings WHERE status='completed' GROUP BY quarter ORDER BY visits DESC"),
+      all("SELECT CAST((CAST(strftime('%m',coalesce(completed_at,departure_at,service_at)) AS INTEGER)-1)/3 AS INTEGER)+1 quarter,count(*) visits FROM bookings WHERE status='completed' GROUP BY quarter ORDER BY visits DESC"),
       all('SELECT guide_id,avg(rating) rating FROM bookings WHERE rating IS NOT NULL AND guide_id IS NOT NULL GROUP BY guide_id ORDER BY rating DESC'),
       all('SELECT site_id,avg(rating) rating FROM bookings WHERE rating IS NOT NULL GROUP BY site_id ORDER BY rating DESC'),
+      all(`SELECT (CAST(strftime('%w', coalesce(completed_at,departure_at,service_at)) AS INTEGER)+6)%7+1 AS weekday,
+                  count(*) AS visits FROM bookings WHERE status='completed'
+           GROUP BY weekday ORDER BY visits DESC,weekday`),
+      all(`SELECT site_id, strftime('%Y-%m', coalesce(completed_at,departure_at,service_at)) AS month,
+                  count(*) AS visits, round(avg(rating),2) AS mean_rating,
+                  round(avg(julianday(coalesce(completed_at,departure_at,service_at))-julianday(created_at)),2) AS lead_days
+           FROM bookings WHERE status='completed' GROUP BY site_id,month ORDER BY visits DESC,month,site_id`),
       stmt('SELECT count(rating) total,avg(rating) mean,sum(rating>=4) positive FROM bookings').first()]);
-    return json({most_visited,peak_quarters,guide_ratings,site_ratings,satisfaction});
+    return json({most_visited,peak_quarters,guide_ratings,site_ratings,busiest_weekdays,monthly,satisfaction});
   }
   if(!post && path.startsWith('/api/sites/')){
     const id=path.split('/').pop(),site=catalog.sites.find(s=>s._id===id);
     if(!site)return fail('',404);
     const tours=catalog.tours.filter(t=>t.site_ids.includes(id)),guesthouses=catalog.guesthouses.filter(g=>g.site_id===id);
     const nearby=catalog.sites.filter(s=>!s.archived && s._id!==id && near.some(pair=>pair.includes(id)&&pair.includes(s._id))).map(s=>({id:s._id,name:s.name_ar}));
-    const guides=catalog.guides.filter(g=>covers[g._id].includes(id)).map(g=>({name:g.name_ar}));
+    const candidates=new Set([id,...nearby.map(place=>place.id)]);
+    const guides=catalog.guides.map(g=>({
+      id:g._id,name:g.name_ar,
+      covered:[...new Set(covers[g._id] || [])].filter(siteId=>candidates.has(siteId)).length
+    })).filter(g=>g.covered>0).sort((a,b)=>b.covered-a.covered || a.id.localeCompare(b.id));
     const stats=await stmt("SELECT count(*) visits,avg(rating) mean_rating FROM bookings WHERE site_id=? AND status='completed'",id).first();
-    const reviews=await all('SELECT rating,body FROM bookings WHERE site_id=? AND rating IS NOT NULL ORDER BY created_at DESC',id);
+    const reviews=await all('SELECT rating,body FROM bookings WHERE site_id=? AND rating IS NOT NULL ORDER BY rating DESC,coalesce(reviewed_at,created_at) DESC,id LIMIT 5',id);
     return json({MongoDB:{site,tours,guesthouses},Neo4j:{nearby,guides},PostgreSQL:{stats,reviews}});
   }
   if(post && ['/api/register','/api/login'].includes(path)){
@@ -54,11 +66,13 @@ async function handle(req,env){
     let account;
     if(path.endsWith('register')){
       const name=String(data.name||'').trim();
-      if(!name||name.length>80)return fail();
+      const tags=data.interests ?? [], language=data.language ?? 'ar';
+      if(!name||name.length>80||!Array.isArray(tags)||!tags.every(t=>['عمارة','حرف','آثار'].includes(t))||!['ar','en'].includes(language))return fail();
+      const interests=JSON.stringify([...new Set(tags)]),languages=JSON.stringify([language]);
       const salt=b64(crypto.getRandomValues(new Uint8Array(16))),id=crypto.randomUUID();
-      const saved=await stmt('INSERT INTO users VALUES(?,?,?,?,?) ON CONFLICT(email) DO NOTHING',id,email,name,salt,await verifier(pw,salt)).run();
+      const saved=await stmt('INSERT INTO users(id,email,name,salt,verifier,interests,languages) VALUES(?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING',id,email,name,salt,await verifier(pw,salt),interests,languages).run();
       if(!saved.meta.changes)return fail('تعذّر إنشاء الحساب بهذا البريد.',409);
-      account={id,name};
+      account={id,name,interests,languages};
     }else{
       account=await stmt('SELECT * FROM users WHERE email=?',email).first();
       const digest=await verifier(pw,account?.salt||'AAAAAAAAAAAAAAAAAAAAAA==');
@@ -66,10 +80,21 @@ async function handle(req,env){
     }
     const session=crypto.randomUUID();
     await stmt('INSERT INTO sessions VALUES(?,?,?)',await hash(session),account.id,Date.now()+604800000).run();
-    return json({id:account.id,name:account.name},200,cookies(session));
+    return json(profile(account),200,cookies(session));
   }
   if(!user)return fail('سجّل الدخول أولًا.',401);
   if(post && path==='/api/logout'){await stmt('DELETE FROM sessions WHERE token=?',tokenHash).run();return json({},200,cookies(''));}
+  if(!post && path==='/api/recommendations'){
+    const rows=await all(`SELECT b.site_id AS id,count(DISTINCT peer.id) AS peers
+      FROM users peer JOIN bookings b ON b.user_id=peer.id AND b.status='completed'
+      WHERE peer.id<>? AND EXISTS (
+        SELECT 1 FROM json_each(peer.interests) tag JOIN json_each(?) mine ON mine.value=tag.value
+      ) AND NOT EXISTS (
+        SELECT 1 FROM bookings seen WHERE seen.user_id=? AND seen.site_id=b.site_id AND seen.status='completed'
+      ) GROUP BY b.site_id ORDER BY peers DESC,b.site_id`,user.id,user.interests,user.id);
+    const places=new Map(catalog.sites.filter(s=>!s.archived).map(s=>[s._id,s.name_ar]));
+    return json(rows.filter(r=>places.has(r.id)).map(r=>({...r,name:places.get(r.id)})));
+  }
   if(!post && path==='/api/bookings')return json(await all('SELECT * FROM bookings WHERE user_id=? ORDER BY created_at DESC',user.id));
   if(post && path==='/api/bookings'){
     const {kind,offering,at,departure}=data;
@@ -87,10 +112,14 @@ async function handle(req,env){
     if(action==='review'){
       const body=String(data.body||'').trim();
       if(!Number.isInteger(data.rating)||data.rating<1||data.rating>5||!body||body.length>600)return fail();
-      op=stmt("UPDATE bookings SET rating=?,body=? WHERE id=? AND user_id=? AND status='completed' AND rating IS NULL",data.rating,body,id,user.id);
+      op=stmt("UPDATE bookings SET rating=?,body=?,reviewed_at=? WHERE id=? AND user_id=? AND status='completed' AND rating IS NULL",data.rating,body,new Date().toISOString(),id,user.id);
+    }else if(action==='complete'){
+      op=stmt(`UPDATE bookings SET status='completed',completed_at=?
+               WHERE id=? AND user_id=? AND status='confirmed'
+               AND julianday(coalesce(departure_at,service_at))<=julianday('now')`,new Date().toISOString(),id,user.id);
     }else{
-      const transitions={confirm:"status='requested'",cancel:"status IN ('requested','confirmed')",complete:"status='confirmed' AND julianday(coalesce(departure_at,service_at))<=julianday('now')"};
-      op=stmt('UPDATE bookings SET status=? WHERE id=? AND user_id=? AND '+transitions[action],{confirm:'confirmed',complete:'completed',cancel:'cancelled'}[action],id,user.id);
+      const transitions={confirm:"status='requested'",cancel:"status IN ('requested','confirmed')"};
+      op=stmt('UPDATE bookings SET status=? WHERE id=? AND user_id=? AND '+transitions[action],{confirm:'confirmed',cancel:'cancelled'}[action],id,user.id);
     }
     return (await op.run()).meta.changes?json({}):fail('تعذّر تحديث الحجز في حالته الحالية.',409);
   }
