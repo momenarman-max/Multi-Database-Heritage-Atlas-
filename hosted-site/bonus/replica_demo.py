@@ -81,18 +81,29 @@ def run(binary, catalog):
         primary = next(m["name"] for m in ready if m["stateStr"]=="PRIMARY")
         collection = cluster.atlas_bonus.sites.with_options(write_concern=WriteConcern(w="majority", wtimeout=10000))
         collection.insert_many(records)
-        def replicated():
-            return all(node.atlas_bonus.sites.count_documents({})==len(records) for _,node in nodes.values())
-        wait_for(replicated, "catalogue on every member")
-        print("Three members verified; primary", primary, "and two secondaries;", len(records), "sites per member.")
+        expected = sorted(records, key=lambda site: site["_id"])
+        for member in ready:
+            host = member["name"]
+            sites = nodes[host][1].atlas_bonus.sites
+            wait_for(lambda: list(sites.find().sort("_id", 1)) == expected,
+                     "matching catalogue on " + host)
+            print(host, member["stateStr"], "-", len(expected), "matching site documents")
         stop(*nodes[primary])
         def new_primary():
             return next((m["name"] for m in topology() if m["stateStr"]=="PRIMARY" and m["name"]!=primary),None)
         elected = wait_for(new_primary, "replacement primary")
-        assert collection.find_one({"_id":records[0]["_id"]})["name_ar"]==records[0]["name_ar"]
-        assert collection.update_one({"_id":records[0]["_id"]},{"$set":{"replica_demo":True}}).modified_count==1
-        assert collection.count_documents({})==len(records)
-        print("Original primary stopped; replacement", elected, "retained the catalogue and accepted a majority write.")
+        if list(collection.find().sort("_id", 1)) != expected:
+            raise RuntimeError("Replacement primary has a different catalogue")
+        site_id = records[0]["_id"]
+        result = collection.update_one({"_id": site_id}, {"$set": {"replica_demo": True}})
+        if result.modified_count != 1:
+            raise RuntimeError("Expected one modified site after the election")
+        secondary = next(host for host in hosts if host not in (primary, elected))
+        surviving_sites = nodes[secondary][1].atlas_bonus.sites
+        wait_for(lambda: surviving_sites.find_one({"_id": site_id, "replica_demo": True}),
+                 "post-election write on " + secondary)
+        print("Original primary", primary, "stopped; replacement", elected,
+              "accepted a majority write; update read back on", secondary)
 
 
 if __name__ == "__main__":
