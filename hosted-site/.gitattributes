@@ -4,6 +4,8 @@ bonus/** -text
 drizzle/** -text
 .openai/** -text
 build.mjs -text
+demo-proxy.mjs -text
+*.pdf binary
 handler.mjs -text
 catalog.json -text
 .gitignore -text

@@ -1,0 +1,1 @@
+CREATE TABLE demo_route (id INTEGER PRIMARY KEY CHECK (id = 1), origin TEXT NOT NULL);
