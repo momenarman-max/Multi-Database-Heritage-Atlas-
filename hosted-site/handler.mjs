@@ -11,6 +11,7 @@ const fail=(message='تحقّق من بيانات الطلب.',status=400)=>json
 const cookies=t=>({'Set-Cookie':'__Host-atlas='+t+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+(t?604800:0)});
 async function handle(req,env){
   const url=new URL(req.url),path=url.pathname,post=req.method==='POST';
+  if(path==='/health' && !post)return json({application:'heritage-atlas-platform',storage:'sites-d1'});
   if(!post && req.method!=='GET' && req.method!=='HEAD')return fail('',405);
   if(!path.startsWith('/api/')){
     const file=path==='/'?'/index.html':path;
@@ -75,7 +76,9 @@ async function handle(req,env){
       account={id,name,interests,languages};
     }else{
       account=await stmt('SELECT * FROM users WHERE email=?',email).first();
-      const digest=await verifier(pw,account?.salt||'AAAAAAAAAAAAAAAAAAAAAA==');
+      const digest=account?.verifier.startsWith('scrypt:')
+        ? 'scrypt:'+b64(legacyScrypt.syncScrypt(encoder.encode(pw),bytes(account.salt),16384,8,1,32))
+        : await verifier(pw,account?.salt||'AAAAAAAAAAAAAAAAAAAAAA==');
       if(!account||digest!==account.verifier)return fail('تحقق من البريد وكلمة المرور.',401);
     }
     const session=crypto.randomUUID();
