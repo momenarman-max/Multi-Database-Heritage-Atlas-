@@ -393,7 +393,9 @@ async function check(name, run) {
       "English switch persists and allows English searches",
       async () => {
         await page.locator("#language").click();
+        await page.getByRole("radio", { name: "Name or spelling" }).waitFor();
         await page.locator("#search").fill("Nativity");
+        await page.locator("#cards").getByRole("heading", { name: "Church of the Nativity", exact: true }).waitFor();
         assert.equal(await page.locator(".heritage-piece").count(), 1);
         assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
         await page.reload();
