@@ -51,7 +51,13 @@ function Get-AtlasTunnel {
         $process = Get-Process -Id $record.pid -ErrorAction SilentlyContinue
         if ($process -and $process.ProcessName -eq 'cloudflared' -and
             $process.StartTime.ToUniversalTime().Ticks.ToString() -eq $record.started -and
-            ($record.origin -match '^https://[a-z0-9-]+\.trycloudflare\.com$')) { return $record.origin }
+            ($record.origin -match '^https://[a-z0-9-]+\.trycloudflare\.com$')) {
+            if (Test-Atlas $record.origin) { return $record.origin }
+            # An expired quick tunnel can leave its connector running.
+            $replacement = Start-AtlasTunnel
+            if (!$process.HasExited) { $process.Kill() }
+            return $replacement
+        }
     }
     return Start-AtlasTunnel
 }
