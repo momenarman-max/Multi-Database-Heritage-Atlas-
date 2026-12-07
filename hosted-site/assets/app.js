@@ -265,9 +265,31 @@ function home() {
   }
   cards();
 }
+function discoveryWalk(start, ranked) {
+  if (!start) return "";
+  const neighbors = new Set();
+  for (const [a, b] of catalog.near || []) {
+    if (a === start._id) neighbors.add(b);
+    if (b === start._id) neighbors.add(a);
+  }
+  const next = [...ranked, ...catalog.sites].find(
+    (s) => s._id !== start._id && !s.archived && s.city_id === start.city_id && neighbors.has(s._id),
+  );
+  if (!next) return "";
+  const stops = [start, next].map((s) =>
+    '<li><a class="under" href="' + linkSite(s._id) + '">' + esc(UI.text(s.name_ar)) + '</a></li>',
+  );
+  return '<aside class="discovery-walk" aria-labelledby="walk-heading"><h3 id="walk-heading">' +
+    UI.t("مسار اكتشاف من محطتين", "A two-stop discovery walk") + '</h3><p>' +
+    UI.t("ابدأ بأقرب نتيجة لوصفك، ثم زر مكانًا مرتبطًا بها في نفس المدينة.",
+         "Start with the closest match to your search, then visit a related place in the same city.") +
+    '</p><ol>' + stops.join("") + '</ol></aside>';
+}
 async function cards() {
   const request = ++searchRevision;
   const gallery = $("#cards");
+  const walkPanel = $("#discovery-walk");
+  walkPanel.replaceChildren();
   const query = $("#search").value.trim();
   const mode = $('input[name="search-mode"]:checked').value;
   let candidates = catalog.sites;
@@ -304,7 +326,10 @@ async function cards() {
       (!$("#city").value || s.city_id === $("#city").value) &&
       (!$("#tag").value || s.tags.includes($("#tag").value)),
   );
-  if (query && mode === "meaning") rows = rows.slice(0, 3);
+  if (query && mode === "meaning") {
+    rows = rows.filter((s) => !s.archived).slice(0, 3);
+    walkPanel.innerHTML = discoveryWalk(rows[0], candidates);
+  }
   $("#count").textContent = rows.length
     ? counted(
         rows.length,

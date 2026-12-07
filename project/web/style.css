@@ -7449,3 +7449,15 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
     grid-column: 1/-1;
   }
 }
+
+.discovery-walk {
+  margin-block: 1rem 2rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2.5rem);
+  border-inline-start: 3px solid #97634a;
+  background: #eee8db;
+  color: #34453c;
+}
+.discovery-walk h3 { margin: 0; }
+.discovery-walk p { margin-block: .4rem .8rem; }
+.discovery-walk ol { display: flex; flex-wrap: wrap; gap: .6rem 3rem; padding-inline-start: 1.6rem; margin: 0; }
+.discovery-walk li::marker { color: #77513e; }
