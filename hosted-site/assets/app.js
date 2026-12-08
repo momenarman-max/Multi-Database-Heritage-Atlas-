@@ -283,7 +283,7 @@ function discoveryWalk(start, ranked) {
     UI.t("مسار اكتشاف من محطتين", "A two-stop discovery walk") + '</h3><p>' +
     UI.t("ابدأ بأقرب نتيجة لوصفك، ثم زر مكانًا مرتبطًا بها في نفس المدينة.",
          "Start with the closest match to your search, then visit a related place in the same city.") +
-    '</p><ol>' + stops.join("") + '</ol></aside>';
+    '</p><ol>' + stops.join("") + '</ol>' + Journey.walkControls([start, next]) + '</aside>';
 }
 async function cards() {
   const request = ++searchRevision;
@@ -503,7 +503,7 @@ function itinerary(s) {
     walk.map((stop) => "<li>" + esc(stop) + "</li>").join("") +
     "</ol>" +
     Tatreez.walkMap(s._id, walk.length) +
-    "</div></section>"
+    "</div>" + Journey.walkControls([s]) + "</section>"
   );
 }
 /* Reads of each page in this visit, newest last, so the cache effect is visible. */
