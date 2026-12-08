@@ -91,10 +91,18 @@ class Integration(unittest.TestCase):
             service.request(v,"guesthouses",str(uuid4()))
         b = service.request(v,"guesthouses",uid("guesthouse",1))
         service.transition(b,"cancelled")
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "^Booking cannot transition to completed$"):
             service.transition(b,"completed")
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "^Complete the visit before reviewing$"):
             service.review(b,3,"Cancelled")
+        with stores.sql() as c:
+            result = c.execute("""
+                SELECT status,
+                       (SELECT count(*) FROM visit_events WHERE booking_id = bookings.id) AS visits,
+                       (SELECT count(*) FROM reviews WHERE booking_id = bookings.id) AS reviews
+                FROM bookings WHERE id = %s
+            """, (b,)).fetchone()
+        self.assertEqual(result, {"status": "cancelled", "visits": 0, "reviews": 0})
 
     def test_analytics(self):
         data = service.analytics()
