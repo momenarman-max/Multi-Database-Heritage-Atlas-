@@ -945,9 +945,30 @@ async function check(name, run) {
         await page.locator('.place-tools [data-journey="toggle"]').click();
         await go("#/plan");
         assert.equal(await page.locator(".route-stop").count(), 1);
+        const step = page.locator("[data-walk-step]");
+        assert.equal(await step.isDisabled(), true);
+        await page.locator('[data-endpoint="origin"]').fill("مدخل السوق");
+        await page.locator('[data-endpoint="destination"]').fill("ساحة السوق");
+        const mapUrl = async () => new URL(await page.locator(".walk-map-links a").getAttribute("href"));
+        const directions = await mapUrl();
+        assert.equal(directions.hostname, "www.google.com");
+        assert.equal(directions.searchParams.get("travelmode"), "walking");
+        assert.ok(directions.searchParams.get("origin").startsWith("مدخل السوق"));
+        assert.ok(directions.searchParams.get("destination").startsWith("ساحة السوق"));
+        await step.click();
+        await page.reload();
+        await page.locator(".walk-checkpoints").waitFor();
+        assert.equal(await step.textContent(), "وصلت إلى النهاية");
+        await step.click();
+        assert.equal(await page.locator(".walk-progress [role=status]").textContent(), "اكتمل المسار");
+
         await page.locator(`[data-journey="pick"][data-id="${second}"]`).check();
         assert.equal(await page.locator(".route-stop").count(), 2);
         assert.equal(await page.locator(".route-transfer").count(), 1);
+        assert.equal(await page.locator(".walk-progress [role=status]").textContent(), "");
+        assert.ok((await mapUrl()).searchParams.get("origin").startsWith(catalogue.sites[0].name_ar));
+        assert.ok((await mapUrl()).searchParams.get("destination").startsWith(catalogue.sites[3].name_ar));
+
         const offer = catalogue.tours.find((o) => o.site_ids.includes(second));
         await page
           .locator(`select[data-journey="tour"][data-id="${second}"]`)

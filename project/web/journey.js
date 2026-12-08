@@ -50,6 +50,81 @@ const Journey = (() => {
     const on = planned(id);
     return `<button type="button" class="plan-toggle" data-journey="toggle" data-id="${esc(id)}" aria-pressed="${on}">${on ? t("في مسارك", "On your route") : t("أضف إلى المسار", "Add to route")}</button>`;
   }
+
+  // Key progress by the ordered stops so changing a route starts a separate walk.
+  const walks = new Map();
+  function walkState(key) {
+    if (!walks.has(key)) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("atlas-walk:" + key)) || {}; } catch (_) {}
+      walks.set(key, {
+        status: ["active", "done"].includes(saved.status) ? saved.status : "ready",
+        origin: typeof saved.origin === "string" ? saved.origin : "",
+        destination: typeof saved.destination === "string" ? saved.destination : "",
+      });
+    }
+    return walks.get(key);
+  }
+  function walkControls(sites) {
+    if (!sites.length) return "";
+    const key = sites.map(s => s._id).join(",");
+    const state = walkState(key);
+    const names = sites.map(s => s.name_ar + ", " + city(s.city_id));
+    const single = sites.length === 1;
+    const ready = state.status === "ready";
+    const fields = [
+      ["origin", t("نقطة البداية", "Start point"), names[0]],
+      ["destination", t("نقطة النهاية", "End point"), names.at(-1)],
+    ];
+    const endpoints = fields.map(([field, label, place]) => {
+      if (!single) return `<p><strong>${label}</strong> · ${esc(place)}</p>`;
+      return `<label>${label}<input data-endpoint="${field}" maxlength="120" value="${esc(state[field])}" placeholder="${t("اسم المَعلم أو المدخل", "Landmark or entrance")}"${ready ? "" : " readonly"}></label>`;
+    }).join("");
+    const places = single
+      ? [state.origin, state.destination].map(value => value.trim() ? value.trim() + ", " + names[0] : "")
+      : names;
+    const valid = !single || (places.every(Boolean) && places[0] !== places[1]);
+    const links = [];
+    if (valid) {
+      // Google Maps on mobile supports three intermediate waypoints per link.
+      for (let i = 0; i < places.length - 1; i += 4) {
+        const leg = places.slice(i, i + 5);
+        const params = new URLSearchParams({api: "1", origin: leg[0], destination: leg.at(-1), travelmode: "walking"});
+        if (leg.length > 2) params.set("waypoints", leg.slice(1, -1).join("|"));
+        const label = places.length > 5 ? leg[0] + " → " + leg.at(-1) : t("اعرض المسار على خرائط Google", "View route on Google Maps");
+        links.push(`<a class="under" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?${esc(params.toString())}">${esc(label)}</a>`);
+      }
+    }
+    const status = state.status === "active" ? t("المسار جارٍ", "Walk in progress") : state.status === "done" ? t("اكتمل المسار", "Walk completed") : "";
+    const action = ready ? t("بدأت المسار", "Start walk") : state.status === "active" ? t("وصلت إلى النهاية", "Finish walk") : t("ابدأ من جديد", "Reset walk");
+    return `<section class="walk-checkpoints" data-walk="${esc(key)}"><h3>${t("تتبّع المسار", "Track your walk")}</h3>${single ? `<p>${t("حدّد مَعلمَين مختلفين داخل المكان لعرض اتجاهات المشي.", "Enter two different landmarks at this place for walking directions.")}</p>` : ""}<div class="walk-endpoints">${endpoints}</div><div class="walk-map-links">${links.join(" ")}</div><div class="walk-progress"><button type="button" class="button-olive" data-walk-step${valid ? "" : " disabled"}>${action}</button> <span role="status">${status}</span></div></section>`;
+  }
+  function updateWalk(box, step) {
+    const key = box.dataset.walk;
+    const state = walkState(key);
+    for (const input of box.querySelectorAll("[data-endpoint]")) state[input.dataset.endpoint] = input.value;
+    if (step) state.status = {ready: "active", active: "done", done: "ready"}[state.status];
+    try { localStorage.setItem("atlas-walk:" + key, JSON.stringify(state)); } catch (_) {}
+    const sites = key.split(",").map(id => item("sites", id));
+    const next = document.createElement("template");
+    next.innerHTML = walkControls(sites);
+    const updated = next.content.firstElementChild;
+    if (step) {
+      box.replaceWith(updated);
+      updated.querySelector("[data-walk-step]").focus();
+    } else {
+      box.querySelector(".walk-map-links").replaceChildren(...updated.querySelector(".walk-map-links").childNodes);
+      box.querySelector("[data-walk-step]").disabled = updated.querySelector("[data-walk-step]").disabled;
+    }
+  }
+  document.addEventListener("input", event => {
+    if (event.target.matches("[data-endpoint]")) updateWalk(event.target.closest("[data-walk]"), false);
+  });
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-walk-step]");
+    if (button && !button.disabled) updateWalk(button.closest("[data-walk]"), true);
+  });
+
   function clock(offset) {
     const [h, m] = plan.start.split(":").map(Number),
       time = new Date(2026, 0, 1, h, m + offset);
@@ -129,7 +204,7 @@ const Journey = (() => {
         `<option value="${n}"${n === plan.minutes ? " selected" : ""}>${duration(n)}</option>`,
     ).join("")}</select></label></div></header>${
       stops.length
-        ? `<ol class="route">${rows}</ol><dl class="route-total">${figure(t("الأماكن", "Places"), UI.number(stops.length))}${figure(t("المدن", "Cities"), UI.number(cities.size))}${figure(t("وقت الزيارة", "Visit time"), duration(stops.length * plan.minutes))}${figure(t("الجولات المختارة", "Chosen tours"), UI.number(total) + " شيكل")}</dl><footer><small>${t("المواعيد تقديرية ولا تشمل وقت الانتقال بين الأماكن.", "Times are estimates and exclude travel between places.")}</small><div><button type="button" class="button-olive" data-journey="print">${t("اطبع الورقة", "Print the sheet")}</button><button type="button" class="secondary" data-journey="empty">${t("ورقة جديدة", "New sheet")}</button></div></footer>`
+        ? `<ol class="route">${rows}</ol>${walkControls(stops.map(s => s.site))}<dl class="route-total">${figure(t("الأماكن", "Places"), UI.number(stops.length))}${figure(t("المدن", "Cities"), UI.number(cities.size))}${figure(t("وقت الزيارة", "Visit time"), duration(stops.length * plan.minutes))}${figure(t("الجولات المختارة", "Chosen tours"), UI.number(total) + " شيكل")}</dl><footer><small>${t("المواعيد تقديرية ولا تشمل وقت الانتقال بين الأماكن.", "Times are estimates and exclude travel between places.")}</small><div><button type="button" class="button-olive" data-journey="print">${t("اطبع الورقة", "Print the sheet")}</button><button type="button" class="secondary" data-journey="empty">${t("ورقة جديدة", "New sheet")}</button></div></footer>`
         : `<div class="empty-state"><h2>${t("مسارك يبدأ بمكان.", "A route begins with a place.")}</h2><p>${t("اختر مكانًا من القائمة ليظهر هنا.", "Choose a place from the list to see it here.")}</p></div>`
     }</div></div></section>`;
   }
@@ -344,5 +419,5 @@ const Journey = (() => {
       forward = (event.key === "ArrowLeft") === (UI.language === "ar");
     buttons[forward ? 1 : 0]?.click();
   });
-  return { page, compare, compareIds, tools, photoButton, mount };
+  return { walkControls, page, compare, compareIds, tools, photoButton, mount };
 })();

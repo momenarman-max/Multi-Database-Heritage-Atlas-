@@ -7461,3 +7461,9 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
 .discovery-walk p { margin-block: .4rem .8rem; }
 .discovery-walk ol { display: flex; flex-wrap: wrap; gap: .6rem 3rem; padding-inline-start: 1.6rem; margin: 0; }
 .discovery-walk li::marker { color: #77513e; }
+
+.walk-checkpoints { margin-block: 1.25rem; padding: 1rem; border: 1px solid currentColor; border-radius: .5rem; }
+.walk-endpoints, .walk-map-links, .walk-progress { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.walk-endpoints label { display: grid; gap: .25rem; max-width: 100%; }
+.walk-endpoints input { max-width: 100%; font: inherit; }
+.walk-map-links:not(:empty), .walk-progress { margin-block-start: .75rem; }
