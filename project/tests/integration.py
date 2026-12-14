@@ -143,6 +143,24 @@ class Integration(unittest.TestCase):
         self.assertEqual(result["cache_status"], "bypass")
         self.assertEqual(result["PostgreSQL"]["stats"],expected)
 
+    def test_stale_page_version_is_refused(self):
+        # A reader notes the page version, a writer invalidates the page, then the reader tries to store
+        # what it assembled. store.lua must refuse the old version and accept only the current one.
+        site = str(uuid4())
+        key, version_key = stores.page_key(site), stores.page_key(site)+":version"
+        self.addCleanup(stores.cache.delete, key, version_key)
+        store = stores.source("redis/store.lua")
+        stores.invalidate(site)
+        old = stores.cache.get(version_key)
+        stores.invalidate(site)
+        new = stores.cache.get(version_key)
+        self.assertEqual(int(new), int(old)+1)
+        self.assertEqual(stores.cache.eval(store, 2, key, version_key, old, '{"page": "stale"}'), 0)
+        self.assertIsNone(stores.cache.get(key))
+        self.assertTrue(stores.cache.eval(store, 2, key, version_key, new, '{"page": "current"}'))
+        self.assertEqual(stores.cache.get(key), '{"page": "current"}')
+        self.assertTrue(0 < stores.cache.ttl(key) <= 90)
+
     def test_required_database_outage(self):
         client = MongoClient("mongodb://127.0.0.1:1",serverSelectionTimeoutMS=200)
         self.addCleanup(client.close)
