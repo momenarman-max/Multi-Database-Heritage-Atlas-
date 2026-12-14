@@ -4,11 +4,14 @@ const UI = (() => {
   let language = "ar",
     galleryMode = "gallery";
   try {
-    language = localStorage.getItem("atlas-language") === "en" ? "en" : "ar";
+    const saved = localStorage.getItem("atlas-language");
+    language = ["ar", "en", "fr", "es", "de"].includes(saved) ? saved : "ar";
   } catch (_) {
     /* Storage is optional. */
   }
-  const t = (ar, en) => (language === "ar" ? ar : en);
+  const extra = {"Heritage Atlas": ["Atlas du patrimoine", "Atlas del patrimonio", "Kulturerbe-Atlas"], "Palestine Heritage Atlas": ["Atlas du patrimoine palestinien", "Atlas del patrimonio palestino", "Palästinensischer Kulturerbe-Atlas"], "PALESTINE, AS IT IS LIVED": ["LA PALESTINE VÉCUE", "PALESTINA, TAL COMO SE VIVE", "PALÄSTINA, WIE ES GELEBT WIRD"], "Discover places": ["Découvrir les lieux", "Descubrir lugares", "Orte entdecken"], "Tours & stays": ["Visites et séjours", "Tours y estancias", "Touren und Aufenthalte"], "Plan a visit": ["Planifier une visite", "Planificar una visita", "Besuch planen"], "My bookings": ["Mes réservations", "Mis reservas", "Meine Buchungen"], "Tourism insights": ["Statistiques touristiques", "Estadísticas turísticas", "Tourismusstatistiken"], "Visitor sign in": ["Connexion visiteur", "Acceso de visitantes", "Besucheranmeldung"], "My account": ["Mon compte", "Mi cuenta", "Mein Konto"], "Menu": ["Menu", "Menú", "Menü"], "Close": ["Fermer", "Cerrar", "Schließen"], "Main navigation": ["Navigation principale", "Navegación principal", "Hauptnavigation"], "Skip to content": ["Aller au contenu", "Ir al contenido", "Zum Inhalt springen"], "Name": ["Nom", "Nombre", "Name"], "Email address": ["Adresse e-mail", "Correo electrónico", "E-Mail-Adresse"], "Password": ["Mot de passe", "Contraseña", "Passwort"], "Sign in": ["Se connecter", "Iniciar sesión", "Anmelden"], "Create a visitor account": ["Créer un compte visiteur", "Crear una cuenta de visitante", "Besucherkonto erstellen"], "Your interests": ["Vos intérêts", "Tus intereses", "Ihre Interessen"], "Search": ["Rechercher", "Buscar", "Suchen"], "Book now": ["Réserver", "Reservar", "Jetzt buchen"], "Requested": ["Demandée", "Solicitada", "Angefragt"], "Confirmed": ["Confirmée", "Confirmada", "Bestätigt"], "Completed": ["Terminée", "Completada", "Abgeschlossen"], "Cancelled": ["Annulée", "Cancelada", "Storniert"], "Hebron": ["Hébron", "Hebrón", "Hebron"], "Bethlehem": ["Bethléem", "Belén", "Bethlehem"], "Nablus": ["Naplouse", "Nablus", "Nablus"], "Discover its places": ["Découvrir ses lieux", "Descubrir sus lugares", "Seine Orte entdecken"], "No data yet.": ["Aucune donnée pour le moment.", "Todavía no hay datos.", "Noch keine Daten."], "Your languages": ["Vos langues", "Tus idiomas", "Ihre Sprachen"]};
+  const local = en => extra[en]?.[["fr","es","de"].indexOf(language)] ?? en;
+  const t = (ar, en) => language === "ar" ? ar : local(en);
   const translations = {
     "استمع إلى شرح المرشد عن مغارة الميلاد.": "Listen to the guide explain the Grotto of the Nativity.",
     "تأمّل صفوف الأعمدة في الصحن.": "Observe the rows of columns in the nave.",
@@ -270,12 +273,12 @@ const UI = (() => {
   );
   function text(value) {
     let result = String(value ?? "").replace(/[←→↓]/g, "");
-    if (language === "en")
+    if (language !== "ar")
       for (const [ar, en] of dictionary) result = result.split(ar).join(en);
-    return result;
+    return local(result);
   }
   function translate(root) {
-    if (language === "en") {
+    if (language !== "ar") {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
@@ -302,14 +305,10 @@ const UI = (() => {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.title = t("أطلس التراث الفلسطيني", "Palestine Heritage Atlas");
     for (const el of document.querySelectorAll("[data-ar][data-en]"))
-      el.textContent = el.dataset[language];
+      el.textContent = t(el.dataset.ar, el.dataset.en);
     const toggle = document.getElementById("language");
-    toggle.textContent = t("EN", "عربي");
-    toggle.lang = t("en", "ar");
-    toggle.setAttribute(
-      "aria-label",
-      t("Switch to English", "التبديل إلى العربية"),
-    );
+    toggle.value = language;
+    toggle.setAttribute("aria-label", t("اللغة", "Language"));
     document
       .getElementById("mainNav")
       .setAttribute("aria-label", t("التنقل الرئيسي", "Main navigation"));
@@ -323,8 +322,9 @@ const UI = (() => {
       .getElementById("close")
       .setAttribute("aria-label", t("إغلاق", "Close"));
   }
-  function toggleLanguage() {
-    language = language === "ar" ? "en" : "ar";
+  function toggleLanguage(next) {
+    if (!["ar", "en", "fr", "es", "de"].includes(next)) return;
+    language = next;
     try {
       localStorage.setItem("atlas-language", language);
     } catch (_) {}
@@ -409,7 +409,7 @@ const UI = (() => {
     ]
       .map(
         ([n, ar, en]) =>
-          `<div><dt>${t(ar, en)}</dt><dd class="figure" data-value="${n}">${Number(n).toLocaleString(language === "ar" ? "ar-PS" : "en-GB")}</dd></div>`,
+          `<div><dt>${t(ar, en)}</dt><dd class="figure" data-value="${n}">${Number(n).toLocaleString(({ar:"ar-PS",en:"en-GB",fr:"fr-FR",es:"es-ES",de:"de-DE"})[language])}</dd></div>`,
       )
       .join("")}</dl>
     <section id="introduction" class="heritage-intro wrap chapter"><div class="intro-copy reveal"><p class="eyebrow">${t("ذاكرة المكان، حياة الناس", "THE LIVING HERITAGE")}</p><h2>${t("أكثر من مكان.<br>حياة تُروى.", "Not just places.<br><em>Ways of life.</em>")}</h2><p>${t("في الأزقة القديمة، خلف كل باب حكاية. في الزجاج المصنوع يدويًا، وفي تفاصيل الحجر، يبقى التراث جزءًا من الحياة اليومية.", "In the old streets, every doorway holds a story. In hand-worked glass and the details of stone, heritage remains part of everyday life.")}</p><p>${t("هذا الأطلس دعوة لتقترب: من المكان، ومن الناس الذين يعرفونه، ومن تجربة تترك فيك أثرًا.", "This atlas is an invitation to look closer: at a place, the people who know it, and the experiences that stay with you.")}</p>${interests}</div><div class="intro-mosaic"><figure class="intro-image reveal image-reveal">${image("hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي")}<figcaption>${t("من حرفة المدينة: الزجاج الخليلي", "The craft of the city: Hebron glass")}</figcaption></figure><figure class="mosaic-detail reveal">${image("aqaba.jpg", "حارة العقابة التاريخية · الخليل")}<figcaption>${t("حكايات في الحجر.", "Stories, set in stone.")}</figcaption></figure><span class="mosaic-word" aria-hidden="true">${t("أثر.", "Traces.")}</span></div></section>
@@ -818,7 +818,7 @@ const UI = (() => {
     box.classList.add("is-shown");
     toastTimer = setTimeout(() => box.classList.remove("is-shown"), 4200);
   }
-  const locale = () => (language === "ar" ? "ar-PS" : "en-GB");
+  const locale = () => (({ar:"ar-PS",en:"en-GB",fr:"fr-FR",es:"es-ES",de:"de-DE"})[language]);
   function scrollToSection(id) {
     const el = document.getElementById(id);
     if (el)
@@ -848,7 +848,7 @@ const UI = (() => {
       return language;
     },
     number: (value) =>
-      Number(value).toLocaleString(language === "ar" ? "ar-PS" : "en-GB", {
+      Number(value).toLocaleString(({ar:"ar-PS",en:"en-GB",fr:"fr-FR",es:"es-ES",de:"de-DE"})[language], {
         maximumFractionDigits: 2,
       }),
     date: (value) =>
