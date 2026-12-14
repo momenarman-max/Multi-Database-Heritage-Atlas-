@@ -181,6 +181,20 @@ class Integration(unittest.TestCase):
         values = stores.cache.eval(stores.source("redis/inspect.lua"),2,stores.page_key(SITE),"listing:"+SITE)
         self.assertGreater(values[1][1],0)
 
+    def test_listing_expiry_after_two_reads(self):
+        # A throwaway site gives the listing its own Redis key, so the demo site's cache is never touched.
+        site = str(uuid4())
+        key = "listing:"+site
+        stores.docs.sites.insert_one({"_id": site, "name_ar": "موقع اختبار", "city_id": uid("city",1),
+                                      "tags": [], "description_ar": "سجل مؤقت للاختبار"})
+        self.addCleanup(stores.docs.sites.delete_one, {"_id": site})
+        self.addCleanup(stores.cache.delete, key)
+        self.assertEqual(service.listings(site)["cache_status"], "miss")
+        self.assertEqual(service.listings(site)["cache_status"], "hit")
+        ttl = stores.cache.ttl(key)
+        self.assertGreater(ttl, 0)
+        self.assertLessEqual(ttl, 60)
+
     def test_reseed_preserves_counts(self):
         before = service.site(SITE)["PostgreSQL"]["stats"]["visits"]
         seed()
