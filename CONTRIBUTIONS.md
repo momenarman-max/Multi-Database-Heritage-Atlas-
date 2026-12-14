@@ -16,6 +16,8 @@
 - حدّث بمساعدة أداة ذكاء اصطناعي [مخطط المعمارية](project/docs/architecture.md) لشرح طلب صفحة الموقع وتحديث الوصف وإبطال نسخته في Redis. يعرض خلال خمس دقائق مستند الموقع وتجميع البحث ومسار الصفحة.
 - وثّق نموذج المستندات والبحث في [طلب السحب #1](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/1). وحّد الكتالوج على 12 موقعًا وحدّث سجل «ساحة المهد» إلى «كنيسة المهد» مع حفظ معرّفه في [تعديل الكتالوج #10](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/10).
 - أعاد تشغيل بحث عمارة الخليل بالعربية على عيّنة Docker في 5 ديسمبر 2026. ظهرت «البلدة القديمة في الخليل» بجولتين و«حارة العقابة» بصفر جولات، كما في [تجربة العرض #17](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/17#issuecomment-7353285284).
+- في [طلب السحب #24](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/24) وسّع فحص تكرار `seed` للتحقق من ثبات معرّفات المواقع، وأضاف فحصًا لترقية سجل ساحة المهد. وربط بحث التهجئة والبحث بالمعنى بصفحة «اكتشف الأماكن» ووثّق [نتيجة اختبار الفلاتر على الموقع المنشور](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/21#issuecomment-7494420964).
+- وسّع في [طلب السحب #30](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/30) تجربة MongoDB Replica Set لمقارنة مستندات الوجهات النشطة على الأعضاء الثلاثة، وقراءة التعديل من العضو الثانوي بعد انتخاب رئيس جديد وقبول الكتابة بتأكيد الأغلبية.
 
 ## معاذ (`m0athio`) — الحجز والتقييم في PostgreSQL
 
