@@ -76,7 +76,7 @@ function account() {
 /* Counted nouns: Arabic agreement needs several forms, English two. */
 function counted(n, ar, en) {
   n = Number(n);
-  if (UI.language === "en")
+  if (UI.language !== "ar")
     return (n === 0 ? "No" : arabic(n)) + " " + (n === 1 ? en[0] : en[1]);
   if (n === 0) return "لا " + ar[2];
   if (n === 1) return ar[0];
@@ -1505,8 +1505,8 @@ $("#menuToggle").onclick = () => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") UI.closeMenu();
 });
-$("#language").onclick = () => {
-  UI.toggleLanguage();
+$("#language").onchange = (event) => {
+  UI.toggleLanguage(event.target.value);
   account();
   sessionBanner();
   if (catalog) {
@@ -1706,7 +1706,7 @@ document.addEventListener("submit", async (event) => {
     if (f.id === "auth") {
       me = await api(button.value, {
         ...data,
-        language: UI.language,
+        language: UI.language === "ar" ? "ar" : "en",
         interests: new FormData(f).getAll("interest"),
       });
       account();
