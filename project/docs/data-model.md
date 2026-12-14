@@ -21,10 +21,22 @@
 
 في 27 نوفمبر 2026 شغّلنا الاستعلام التالي في `mongosh` على قاعدة العيّنة المحلية `heritage`. يختار المواقع بحسب المدينة والوسم واللغة، ثم يعدّ الجولات التي يشير حقل `site_ids` فيها إلى كل موقع.
 
-لتجربة الاستعلام من الصفر، نزّل [نسخة المشروع التي تحتوي على ملفات التشغيل](https://codeload.github.com/momenarman-max/Multi-Database-Heritage-Atlas-/zip/3b21dc72d24a7ad5eebfdf00f2e42580e0592dd0)، واتّبع [خطوات تجهيز بيانات العيّنة](../../README.md#تشغيل-واجهة-الويب-على-جهاز-جديد) من مجلد `compose.yaml` حتى ينجح أمر `docker compose run --rm app seed`. افتح جلسة MongoDB بالأمر `docker compose exec mongo mongosh heritage` ثم شغّل الاستعلام التالي.
+لتجربة الاستعلام من الصفر، نزّل [المشروع من فرع main بصيغة ZIP](https://codeload.github.com/momenarman-max/Multi-Database-Heritage-Atlas-/zip/refs/heads/main)، وفكّ الضغط، واتّبع [خطوات تجهيز بيانات العيّنة](../../README.md#تشغيل-واجهة-الويب-على-جهاز-جديد) من مجلد `compose.yaml` حتى ينجح أمر `docker compose run --rm app seed`.
+
+افتح `docker compose exec mongo mongosh heritage` واعرض الحقول التي تفسّر مطابقة البلدة القديمة لشروط البحث. يقبل MongoDB المطابقة على عنصر داخل مصفوفة، لذلك يكفي وجود «عمارة» في `tags` و`ar` في `languages`.
 
 ```javascript
 const atlas = db.getSiblingDB("heritage");
+printjson({sites: atlas.sites.countDocuments({}), tours: atlas.tours.countDocuments({})});
+printjson(atlas.sites.findOne(
+  {_id: "00000000-0000-0000-0000-0000001e8481"},
+  {name_ar: 1, city_id: 1, tags: 1, languages: 1}
+));
+```
+
+في الجلسة نفسها، شغّل التجميع واعرض خطة التنفيذ. يحتفظ `$lookup` بالموقع حتى إذا كانت مصفوفة الجولات فارغة. يحسب `$size` عدد عناصرها ويرتّب `$sort` المواقع من الأكثر جولات إلى الأقل.
+
+```javascript
 const pipeline = [
   {$match: {city_id: "00000000-0000-0000-0000-0000000f4241", tags: "عمارة", languages: "ar"}},
   {$lookup: {from: "tours", localField: "_id", foreignField: "site_ids", as: "offers"}},
@@ -41,3 +53,7 @@ printjson(atlas.sites.explain("executionStats").aggregate(pipeline).stages);
 | حارة العقابة | `00000000-0000-0000-0000-0000001e8483` | 0 |
 
 أظهرت خطة التنفيذ أن `IXSCAN` استخدم الفهرس المركّب `city_id_1_tags_1` وفحص مفتاحين. قرأت مرحلة `FETCH` وثيقتَي موقع للتحقق من اللغة وأعادت الموقعين. وفي مرحلة `$lookup` استُخدم فهرس `site_ids_1` وفُحصت وثيقتا جولة، مع `collectionScans: 0`. بقيت حارة العقابة في النتيجة لأن شروط البحث تنطبق عليها وعدد الجولات المطابقة لها صفر.
+
+**أيّ نسخة نعرض؟** في فحص 14 ديسمبر 2026 أعادت [عيّنة MongoDB المحلية](../app/sample.py) 12 موقعًا و10 جولات، ومنها نتيجة الجدول أعلاه. احتوى [كتالوج الموقع المنشور](../../hosted-site/catalog.json) على 12 موقعًا و13 جولة، بينها «مسار حارة العقابة مع سليم». لذلك تظهر للحارة جولة واحدة على الموقع العام وصفر في تجميع العيّنة المحلية.
+
+لشرح دور Redis، اخرج من `mongosh` بالأمر `exit` ثم اتّبع [خطوات قراءة صفحة الموقع مرتين](../../README.md#شاهد-أثر-redis). عند أول طلب بعد `seed` تجمع الخدمة بيانات الموقع من MongoDB والقرب والمرشدين من Neo4j والمراجعات والإحصاءات من PostgreSQL، وتحفظ الصفحة في Redis لمدة 90 ثانية (`miss`). إذا تكرر الطلب قبل انتهاء الصلاحية أو إبطال الصفحة تُعاد النسخة المخبأة (`hit`).
