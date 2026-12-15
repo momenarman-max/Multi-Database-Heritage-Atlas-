@@ -31,14 +31,25 @@ const linkSite = (id) => "#/site/" + encodeURIComponent(id);
  * by the meaning of the description with a small embedding model (semantic-search.js). Both run in the browser. */
 const searchIndexes = new Map();
 let searchRevision = 0;
-async function buildSearchIndex(mode) {
+async function buildSearchIndex(mode, multilingual) {
   const { localizeResponse } = await import("./i18n.js");
   const searchCatalog = localizeResponse("catalog", catalog);
   if (mode === "meaning") {
     const { loadSemanticIndex } = await import("./semantic-search.js");
+    if (multilingual) {
+      searchCatalog.sites.forEach((site, index) => {
+        site.semanticDescriptions.push(...UI.searchTranslations(catalog.sites[index].description_ar));
+      });
+    }
     return loadSemanticIndex(searchCatalog.sites.filter((site) => !site.archived));
   }
   const { createSiteSearch } = await import("./search.js");
+  // Index the displayed names in every language so a switch never leaves a stale index.
+  searchCatalog.sites.forEach((site, index) => {
+    const original = catalog.sites[index];
+    site.aliases.push(...[original.name_ar, city(original.city_id), ...original.tags]
+      .flatMap(UI.searchTranslations));
+  });
   const byName = await createSiteSearch(searchCatalog);
   return (query) => byName(query).map((site) => site._id);
 }
@@ -77,7 +88,7 @@ function account() {
 function counted(n, ar, en) {
   n = Number(n);
   if (UI.language !== "ar")
-    return (n === 0 ? "No" : arabic(n)) + " " + (n === 1 ? en[0] : en[1]);
+    return (n === 0 && UI.language === "en" ? "No" : arabic(n)) + " " + UI.text(n === 1 ? en[0] : en[1]);
   if (n === 0) return "لا " + ar[2];
   if (n === 1) return ar[0];
   if (n === 2) return ar[1];
@@ -299,16 +310,20 @@ async function cards() {
     gallery.replaceChildren();
     $("#toursPanel").replaceChildren();
     try {
-      if (!searchIndexes.has(mode)) {
+      // Preserve the original Arabic and English model rankings for the course demo.
+      const multilingual = mode === "meaning" && ["fr", "es", "de"].includes(UI.language)
+        && !/\p{Script=Arabic}/u.test(query);
+      const key = multilingual ? "meaning-multilingual" : mode;
+      if (!searchIndexes.has(key)) {
         searchIndexes.set(
-          mode,
-          buildSearchIndex(mode).catch((error) => {
-            searchIndexes.delete(mode);
+          key,
+          buildSearchIndex(mode, multilingual).catch((error) => {
+            searchIndexes.delete(key);
             throw error;
           }),
         );
       }
-      const search = await searchIndexes.get(mode);
+      const search = await searchIndexes.get(key);
       if (request !== searchRevision || !gallery.isConnected) return;
       candidates = search(query).map((id) => item("sites", id)).filter(Boolean);
     } catch {
@@ -329,6 +344,7 @@ async function cards() {
   if (query && mode === "meaning") {
     rows = rows.filter((s) => !s.archived).slice(0, 3);
     walkPanel.innerHTML = discoveryWalk(rows[0], candidates);
+    UI.translate(walkPanel);
   }
   $("#count").textContent = rows.length
     ? counted(
@@ -1158,7 +1174,7 @@ function reading(a, visits, share) {
   const peak = Math.max(0, ...months.values()),
     busiest = [...months].filter(([, n]) => n === peak).map(([m]) => m),
     place = esc(item("sites", top.site_id)?.name_ar),
-    list = new Intl.ListFormat(UI.language === "ar" ? "ar" : "en").format(
+    list = new Intl.ListFormat(UI.language).format(
       busiest.sort().map(UI.month),
     );
   return (
@@ -1171,9 +1187,9 @@ function reading(a, visits, share) {
         visitsCount(visits) +
         ".",
       place +
-        " leads with " +
+        UI.text(" leads with ") +
         arabic(top.visits) +
-        " of " +
+        UI.text(" of ") +
         visitsCount(visits) +
         ".",
     ) +
@@ -1181,7 +1197,7 @@ function reading(a, visits, share) {
       ? " " +
         UI.t(
           "أعلى النشاط في " + list + ".",
-          "Activity peaked in " + list + ".",
+          UI.text("Activity peaked in ") + list + ".",
         )
       : "") +
     " " +
@@ -1189,7 +1205,7 @@ function reading(a, visits, share) {
       "ونال " +
         arabic(Math.round(share)) +
         "٪ من التقييمات أربع نجوم أو أكثر.",
-      arabic(Math.round(share)) + "% of reviews gave four stars or more.",
+      arabic(Math.round(share)) + UI.text("% of reviews gave four stars or more."),
     ) +
     "</p>"
   );
@@ -1485,13 +1501,7 @@ $("#account").onclick = () =>
           "</dt><dd>" +
           esc(
             (me.languages || [])
-              .map((l) =>
-                l === "ar"
-                  ? UI.t("العربية", "Arabic")
-                  : l === "en"
-                    ? UI.t("الإنجليزية", "English")
-                    : l,
-              )
+              .map((code) => UI.languageName(code))
               .join(" · "),
           ) +
           '</dd></dl><button class="primary" data-act="logout">تسجيل الخروج</button>',
@@ -1706,7 +1716,7 @@ document.addEventListener("submit", async (event) => {
     if (f.id === "auth") {
       me = await api(button.value, {
         ...data,
-        language: UI.language === "ar" ? "ar" : "en",
+        language: UI.language,
         interests: new FormData(f).getAll("interest"),
       });
       account();

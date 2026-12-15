@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
             name=data.get("name","").strip()
             interests=data.get("interests",[])
             language=data.get("language","ar")
-            if not 1<=len(name)<=80 or language not in ("ar","en") or not isinstance(interests,list) or not set(interests)<= {"عمارة","حرف","آثار"}:
+            if not 1<=len(name)<=80 or language not in ("ar","en","fr","es","de") or not isinstance(interests,list) or not set(interests)<= {"عمارة","حرف","آثار"}:
                 raise ValueError("تحقق من الاسم والاهتمامات واللغة.")
             visitor=str(uuid4())
             salt=secrets.token_bytes(16)

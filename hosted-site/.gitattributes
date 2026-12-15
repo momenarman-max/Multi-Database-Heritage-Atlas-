@@ -1,11 +1,12 @@
 # Preserve the published release bytes, including the original line endings.
-assets/** -text
+assets/** -text whitespace=cr-at-eol
+vendor/** text eol=lf
 bonus/** -text
 drizzle/** -text
 .openai/** -text
 build.mjs -text
 demo-proxy.mjs -text
 *.pdf binary
-handler.mjs -text
+handler.mjs -text whitespace=cr-at-eol
 catalog.json -text
 .gitignore -text

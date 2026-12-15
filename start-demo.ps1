@@ -1,10 +1,8 @@
-param([string]$Runtime = $env:ATLAS_RUNTIME, [switch]$NoBrowser)
+param([string]$Runtime = $env:ATLAS_RUNTIME, [switch]$NoBrowser, [switch]$Docker)
 $ErrorActionPreference = 'Stop'
 $local = 'http://127.0.0.1:8766'
 $stateDir = Join-Path $env:LOCALAPPDATA 'HeritageAtlas'
 $repo = $PSScriptRoot
-$env:ATLAS_WEB_PORT = '8766'
-$env:ATLAS_RUNTIME = $Runtime
 $ProgressPreference = 'SilentlyContinue'
 
 function Test-Atlas($origin) {
@@ -14,13 +12,43 @@ function Test-Atlas($origin) {
     } catch { return $false }
 }
 
+function Start-AtlasCompose {
+    if (!(Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw 'Install Docker Desktop or provide the prepared native runtime with -Runtime.'
+    }
+    Push-Location -LiteralPath $repo
+    try {
+        if (!(Test-Path -LiteralPath '.env')) {
+            Copy-Item -LiteralPath '.env.example' -Destination '.env'
+        }
+        docker compose up -d --wait redis web
+        if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop and check docker compose logs.' }
+        $catalog = Invoke-RestMethod "$local/api/catalog" -TimeoutSec 15
+        if ($null -eq $catalog.sites) { throw 'Missing sites field in the Atlas catalogue.' }
+        if ($catalog.sites.Count -eq 0) {
+            docker compose run --rm --no-deps app seed
+            if ($LASTEXITCODE -ne 0) { throw 'Could not load the initial Atlas sample data.' }
+        }
+    } finally {
+        Pop-Location
+    }
+}
+
 New-Item -ItemType Directory -Force $stateDir | Out-Null
 $lock = [Threading.Mutex]::new($false, 'Local\HeritageAtlasDemoStartup')
 $held = $false
 try {
     try { $held = $lock.WaitOne(240000) } catch [Threading.AbandonedMutexException] { $held = $true }
     if (!$held) { throw 'Another Atlas startup is still in progress.' }
-    if (!(Test-Atlas $local)) {
+    $portable = if ($Runtime) { $Runtime } else { Join-Path $repo '../../work' }
+    $nativeReady = !$Docker -and (Test-Atlas $local)
+    $nativeInstalled = Test-Path -LiteralPath (Join-Path $portable 'venv/Scripts/python.exe')
+    if ($Docker -or (!$nativeReady -and !$nativeInstalled)) {
+        $local = 'http://127.0.0.1:8765'
+        if ($Docker -or !(Test-Atlas $local)) { Start-AtlasCompose }
+    } elseif (!$nativeReady) {
+        $env:ATLAS_WEB_PORT = '8766'
+        $env:ATLAS_RUNTIME = $Runtime
         $web = Start-Process (Get-Process -Id $PID).Path -ArgumentList '-NoProfile','-File','local.ps1','web' -WorkingDirectory $repo -WindowStyle Hidden -PassThru
         $until = (Get-Date).AddMinutes(3)
         while (!(Test-Atlas $local)) {
@@ -32,7 +60,8 @@ try {
     do {
         try {
             $catalog = Invoke-RestMethod "$local/api/catalog" -TimeoutSec 10
-            $id = $catalog.sites[0]._id
+            # Leave the first site (Hebron) cold for the presenter's Redis demonstration.
+            $id = $catalog.sites[-1]._id
             $page = Invoke-RestMethod "$local/api/sites/$id" -TimeoutSec 10
             if ($page.MongoDB.site -and $page.Neo4j -and $page.PostgreSQL -and $page.cache_status -in @('miss','hit')) { break }
         } catch {

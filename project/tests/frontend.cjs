@@ -389,10 +389,27 @@ async function check(name, run) {
         );
       },
     );
+    await check("French, Spanish and German keep the selected language and find translated names", async () => {
+      for (const [language, name] of [
+        ["fr", "Basilique de la Nativité"],
+        ["es", "Iglesia de la Natividad"],
+        ["de", "Geburtskirche"],
+      ]) {
+        await page.locator("#language").selectOption(language);
+        await page.reload();
+        await page.locator(".heritage-piece").first().waitFor();
+        assert.equal(await page.locator("#language").inputValue(), language);
+        assert.equal(await page.locator("html").getAttribute("lang"), language);
+        assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
+        await page.locator("#search").fill(name);
+        await page.locator("#cards").getByRole("heading", { name, exact: true }).waitFor();
+        assert.equal(await page.locator("#cards .heritage-piece h3").first().textContent(), name);
+      }
+    });
     await check(
       "English switch persists and allows English searches",
       async () => {
-        await page.locator("#language").click();
+        await page.locator("#language").selectOption("en");
         await page.getByRole("radio", { name: "Name or spelling" }).waitFor();
         await page.locator("#search").fill("Nativity");
         await page.locator("#cards").getByRole("heading", { name: "Church of the Nativity", exact: true }).waitFor();
@@ -560,7 +577,7 @@ async function check(name, run) {
     );
     const setLanguage = async (lang) => {
       if ((await page.locator("html").getAttribute("lang")) !== lang) {
-        await page.locator("#language").click();
+        await page.locator("#language").selectOption(lang);
         await page.waitForFunction(
           () =>
             document.getElementById("view").getAttribute("aria-busy") ===

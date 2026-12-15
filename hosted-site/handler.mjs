@@ -68,7 +68,7 @@ async function handle(req,env){
     if(path.endsWith('register')){
       const name=String(data.name||'').trim();
       const tags=data.interests ?? [], language=data.language ?? 'ar';
-      if(!name||name.length>80||!Array.isArray(tags)||!tags.every(t=>['عمارة','حرف','آثار'].includes(t))||!['ar','en'].includes(language))return fail();
+      if(!name||name.length>80||!Array.isArray(tags)||!tags.every(t=>['عمارة','حرف','آثار'].includes(t))||!['ar','en','fr','es','de'].includes(language))return fail();
       const interests=JSON.stringify([...new Set(tags)]),languages=JSON.stringify([language]);
       const salt=b64(crypto.getRandomValues(new Uint8Array(16))),id=crypto.randomUUID();
       const saved=await stmt('INSERT INTO users(id,email,name,salt,verifier,interests,languages) VALUES(?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING',id,email,name,salt,await verifier(pw,salt),interests,languages).run();
