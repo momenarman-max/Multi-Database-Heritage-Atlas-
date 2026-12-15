@@ -73,22 +73,46 @@ async function main() {
       console.log("PASS city and heritage filters:", label);
     }
 
+    await tag.selectOption("");
     if (!bonusLayout) {
-      await tag.selectOption("");
       const search = page.locator("#search");
-      for (const query of ["غير زجاج", "بدون الزجاج", "حرف غير الزجاج", "الخليل بدون زجاج"]) {
-        await search.fill(query);
-        const places = await results();
-        assert.ok(places.length > 0 && places.every(row => row.name !== market), query);
-        const stops = await page.locator("#discovery-walk ol a").allTextContents();
-        assert.ok(!stops.includes(market), query);
-        if (query.startsWith("الخليل")) assert.ok(places.every(row => row.city === "الخليل"));
-        if (query.startsWith("حرف")) assert.ok(places.every(row => row.tag.includes("حرف")));
+      const marketLink = "#/site/00000000-0000-0000-0000-0000001e8482";
+      const marketTour = "00000000-0000-0000-0000-0000004c4b43";
+      const links = () => cards.evaluateAll(items => items.map(item => item.getAttribute("href")));
+      for (const [lang, word, negative, without, region, craft] of [
+        ["ar", "زجاج", "ما بدي زجاج", "بدون الزجاج", "الخليل", "حرف"],
+        ["en", "glass", "I don't want glass", "without glass", "Hebron", "Crafts"],
+        ["fr", "verre", "Je ne veux pas de verre", "sans verre", "Hébron", "Artisanat"],
+        ["es", "vidrio", "No quiero vidrio", "sin vidrio", "Hebrón", "Artesanía"],
+        ["de", "Glas", "Ich möchte kein Glas", "ohne Glas", "Hebron", "Handwerk"],
+      ]) {
+        await page.selectOption("#language", lang);
+        await search.fill("");
+        const others = (await links()).filter(link => link !== marketLink);
+        assert.ok(others.length);
+        for (const mode of ["name", "meaning"]) {
+          await page.locator('input[name="search-mode"][value="' + mode + '"]').check();
+          for (const query of [negative, without, region + " " + without, craft + " " + without]) {
+            await search.fill(query);
+            const matches = await links();
+            assert.ok(matches.length && !matches.includes(marketLink), query);
+            if (query === negative || query === without) assert.deepEqual(matches, others, query);
+            if (query.startsWith(region)) assert.ok((await results()).every(row => row.city === region), query);
+            if (query.startsWith(craft)) assert.ok((await results()).every(row => row.tag.includes(craft)), query);
+            const stops = page.locator("#discovery-walk ol a");
+            const stopLinks = await stops.evaluateAll(items => items.map(a => a.hash));
+            assert.ok(!stopLinks.includes(marketLink), query);
+            assert.equal(await page.locator('#toursPanel [data-id="' + marketTour + '"]').count(), 0, query);
+            if (query.startsWith(region) && mode === "meaning") assert.equal(await stops.count(), 2, query);
+          }
+        }
+        await search.fill(word);
+        await results();
+        assert.equal((await links())[0], marketLink, word);
+        console.log("PASS exclusions and restored positive search:", lang);
       }
-      await search.fill("زجاج");
-      assert.equal((await results())[0]?.name, market);
+      await page.selectOption("#language", "ar");
     }
-
     await page.setViewportSize({ width: 390, height: 844 });
     await tag.selectOption("");
     await chooseMode("بالاسم أو التهجئة");

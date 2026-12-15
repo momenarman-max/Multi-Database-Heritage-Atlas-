@@ -281,21 +281,36 @@ function searchWords(text) {
     .match(/[\p{L}\p{N}]+/gu)?.map(word => word.replace(/^و?ال(?=.{2})/u, "")) || [];
 }
 
+// Match the whole negative expression before ranking the remaining query.
+const exclusionPatterns = [
+  /(?:غير|بدون|باستثناء|ما\s+بدي|من\s+دون)/,
+  /(?:sin|excepto|salvo|excluyendo|no\s+quiero)(?:\s+(?:el|la|los|las))?/,
+  /(?:without|except(?:\s+for)?|excluding|not|no|(?:i\s+)?(?:don['’]t|do\s+not)\s+want)(?:\s+(?:the|any))?/,
+  /(?:sans|sauf|hors|(?:je\s+)?(?:ne\s+)?veux\s+pas|pas)(?:\s+(?:de|du|des|le|la|les))?/,
+  /(?:ohne|außer|ausser|kein(?:e|en|em|er|es)?|nicht|ich\s+(?:will|möchte)\s+kein(?:e|en|em|er|es)?)(?:\s+(?:das|die|den|dem|der))?/,
+];
+const negativeTerm = new RegExp(
+  String.raw`(^|[\s،,])(?:${exclusionPatterns.map(pattern => pattern.source).join("|")})(?:\s+)(?:[dl]['’])?([\p{L}\p{M}\p{N}]+)`,
+  "giu",
+);
+
 function searchTerms(input) {
   const excluded = [];
-  const positive = input.replace(
-    /(^|[\s،,])(?:غير|بدون|باستثناء|ما\s+بدي|من\s+دون)\s+([\p{L}\p{M}\p{N}]+)/gu,
-    (_, space, word) => {
-      excluded.push(...searchWords(word));
-      return space;
-    },
-  ).trim();
+  const positive = input.replace(negativeTerm, (_, space, word) => {
+    excluded.push(...searchWords(word));
+    return space;
+  }).trim();
   return { positive, excluded };
 }
 
+function translatedTerms(fields) {
+  return fields.flatMap(field => [field, ...UI.searchTranslations(field)]);
+}
+
 function matchesTerm(site, term) {
-  const fields = [site.name_ar, site.description_ar, city(site.city_id), ...site.tags, ...(site.aliases || [])];
-  return searchWords(fields.join(" ")).includes(term);
+  const fields = [site.name_ar, site.description_ar, city(site.city_id), ...site.tags];
+  const phrases = [...translatedTerms(fields), ...(site.aliases || [])];
+  return phrases.some(phrase => searchWords(phrase).includes(term));
 }
 
 function discoveryWalk(start, ranked, excludedIds) {
@@ -333,13 +348,18 @@ async function cards() {
   const mode = $('input[name="search-mode"]:checked').value;
   let candidates = catalog.sites;
   activeFilters();
-  const terms = searchWords(query);
-  const exactFilter = excluded.length && terms.length === 1 && (
-    catalog.cities.some(c => searchWords(c.name).join(" ") === terms[0]) ||
-    catalog.sites.some(s => searchWords(s.tags.join(" ")).includes(terms[0]))
-  );
+  // City and heritage filters may be written in any supported language.
+  const filterText = searchWords(query).join(" ");
+  const exactMatches = excluded.length && filterText
+    ? catalog.sites.filter(site =>
+        translatedTerms([city(site.city_id), ...site.tags]).some(
+          label => searchWords(label).join(" ") === filterText,
+        ),
+      )
+    : [];
+  const exactFilter = exactMatches.length > 0;
   if (exactFilter) {
-    candidates = catalog.sites.filter(s => searchWords([city(s.city_id), ...s.tags].join(" ")).includes(terms[0]));
+    candidates = exactMatches;
   } else if (query) {
     $("#count").textContent = UI.t("جارٍ البحث…", "Searching…");
     gallery.replaceChildren();
