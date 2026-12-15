@@ -73,6 +73,22 @@ async function main() {
       console.log("PASS city and heritage filters:", label);
     }
 
+    if (!bonusLayout) {
+      await tag.selectOption("");
+      const search = page.locator("#search");
+      for (const query of ["غير زجاج", "بدون الزجاج", "حرف غير الزجاج", "الخليل بدون زجاج"]) {
+        await search.fill(query);
+        const places = await results();
+        assert.ok(places.length > 0 && places.every(row => row.name !== market), query);
+        const stops = await page.locator("#discovery-walk ol a").allTextContents();
+        assert.ok(!stops.includes(market), query);
+        if (query.startsWith("الخليل")) assert.ok(places.every(row => row.city === "الخليل"));
+        if (query.startsWith("حرف")) assert.ok(places.every(row => row.tag.includes("حرف")));
+      }
+      await search.fill("زجاج");
+      assert.equal((await results())[0]?.name, market);
+    }
+
     await page.setViewportSize({ width: 390, height: 844 });
     await tag.selectOption("");
     await chooseMode("بالاسم أو التهجئة");

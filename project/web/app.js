@@ -276,7 +276,29 @@ function home() {
   }
   cards();
 }
-function discoveryWalk(start, ranked) {
+function searchWords(text) {
+  return text.normalize("NFD").replace(/[\p{M}ـ]/gu, "").toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu)?.map(word => word.replace(/^و?ال(?=.{2})/u, "")) || [];
+}
+
+function searchTerms(input) {
+  const excluded = [];
+  const positive = input.replace(
+    /(^|[\s،,])(?:غير|بدون|باستثناء|ما\s+بدي|من\s+دون)\s+([\p{L}\p{M}\p{N}]+)/gu,
+    (_, space, word) => {
+      excluded.push(...searchWords(word));
+      return space;
+    },
+  ).trim();
+  return { positive, excluded };
+}
+
+function matchesTerm(site, term) {
+  const fields = [site.name_ar, site.description_ar, city(site.city_id), ...site.tags, ...(site.aliases || [])];
+  return searchWords(fields.join(" ")).includes(term);
+}
+
+function discoveryWalk(start, ranked, excludedIds) {
   if (!start) return "";
   const neighbors = new Set();
   for (const [a, b] of catalog.near || []) {
@@ -284,7 +306,7 @@ function discoveryWalk(start, ranked) {
     if (b === start._id) neighbors.add(a);
   }
   const next = [...ranked, ...catalog.sites].find(
-    (s) => s._id !== start._id && !s.archived && s.city_id === start.city_id && neighbors.has(s._id),
+    (s) => s._id !== start._id && !excludedIds.has(s._id) && !s.archived && s.city_id === start.city_id && neighbors.has(s._id),
   );
   if (!next) return "";
   const stops = [start, next].map((s) =>
@@ -301,11 +323,24 @@ async function cards() {
   const gallery = $("#cards");
   const walkPanel = $("#discovery-walk");
   walkPanel.replaceChildren();
-  const query = $("#search").value.trim();
+  const { positive: query, excluded } = searchTerms($("#search").value.trim());
+  const excludedIds = new Set();
+  if (excluded.length) {
+    for (const site of catalog.sites) {
+      if (excluded.some(term => matchesTerm(site, term))) excludedIds.add(site._id);
+    }
+  }
   const mode = $('input[name="search-mode"]:checked').value;
   let candidates = catalog.sites;
   activeFilters();
-  if (query) {
+  const terms = searchWords(query);
+  const exactFilter = excluded.length && terms.length === 1 && (
+    catalog.cities.some(c => searchWords(c.name).join(" ") === terms[0]) ||
+    catalog.sites.some(s => searchWords(s.tags.join(" ")).includes(terms[0]))
+  );
+  if (exactFilter) {
+    candidates = catalog.sites.filter(s => searchWords([city(s.city_id), ...s.tags].join(" ")).includes(terms[0]));
+  } else if (query) {
     $("#count").textContent = UI.t("جارٍ البحث…", "Searching…");
     gallery.replaceChildren();
     $("#toursPanel").replaceChildren();
@@ -338,12 +373,13 @@ async function cards() {
   }
   let rows = candidates.filter(
     (s) =>
+      !excludedIds.has(s._id) && !s.archived &&
       (!$("#city").value || s.city_id === $("#city").value) &&
       (!$("#tag").value || s.tags.includes($("#tag").value)),
   );
   if (query && mode === "meaning") {
-    rows = rows.filter((s) => !s.archived).slice(0, 3);
-    walkPanel.innerHTML = discoveryWalk(rows[0], candidates);
+    if (!exactFilter) rows = rows.slice(0, 3);
+    walkPanel.innerHTML = discoveryWalk(rows[0], candidates, excludedIds);
     UI.translate(walkPanel);
   }
   $("#count").textContent = rows.length
@@ -363,7 +399,9 @@ async function cards() {
   /* The guided walks follow the places on show, grouped by city. */
   const tourGroups = catalog.cities.map((c) => {
     const sites = new Set(rows.filter((s) => s.city_id === c.id).map((s) => s._id));
-    const tours = catalog.tours.filter((o) => o.site_ids.some((id) => sites.has(id)));
+    const tours = catalog.tours.filter((o) =>
+      o.site_ids.some((id) => sites.has(id)) && !o.site_ids.some((id) => excludedIds.has(id)),
+    );
     return tours.length
       ? "<section><h3>" + esc(UI.text(c.name)) + "</h3>" + offers(tours, "tours") + "</section>"
       : "";
