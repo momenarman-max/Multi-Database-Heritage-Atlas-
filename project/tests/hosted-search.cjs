@@ -1,4 +1,4 @@
-// Run against a preview of hosted-site or the deployed main site. Only reads public pages.
+// Read-only checks for the local gallery, the main site and the older bonus site.
 // ATLAS_TEST_URL sets the origin. The browser settings match frontend.cjs.
 const assert = require("node:assert/strict");
 const { chromium } = require(process.env.ATLAS_PLAYWRIGHT || "playwright");
@@ -12,13 +12,23 @@ async function main() {
     const city = page.locator("#city");
     const tag = page.locator("#tag");
     const market = "سوق القزازين";
+    await page.locator("#search").waitFor();
+    const dropdown = page.locator("select#search-mode");
+    const bonusLayout = (await dropdown.count()) > 0;
+    const chooseMode = (label) => bonusLayout
+      ? dropdown.selectOption({ label })
+      : page.getByRole("radio", { name: label }).check();
+    const cards = page.locator(bonusLayout ? "#cards > a.card" : "#cards .heritage-piece");
     const results = async () => {
-      await page.locator("#cards > *").first().waitFor({ state: "attached" });
-      return page.locator("#cards .heritage-piece").evaluateAll((cards) => cards.map((card) => ({
-        name: card.querySelector("h3").textContent,
-        city: card.querySelector(".piece-meta span:first-child").textContent,
-        tag: card.querySelector(".piece-meta span:last-child").textContent,
-      })));
+      // The bonus page renders an empty result as plain text without a child element.
+      const empty = page.locator("#count").filter({ hasText: /^(?:لا وجهات مطابقة|[٠0] وجهات مطابقة)/ });
+      await cards.first().or(empty).first().waitFor({ state: "attached" });
+      return cards.evaluateAll((items, bonus) => items.map((card) => {
+        const [city, tag] = bonus
+          ? card.querySelector("small").textContent.split("·")
+          : [...card.querySelectorAll(".piece-meta span")].map((el) => el.textContent);
+        return { name: card.querySelector("h3").textContent.trim(), city: city.trim(), tag: tag.trim() };
+      }), bonusLayout);
     };
 
     for (const [label, query] of [
@@ -27,14 +37,19 @@ async function main() {
     ]) {
       await city.selectOption("");
       await tag.selectOption("");
-      await page.getByRole("radio", { name: label }).check();
+      await chooseMode(label);
       await page.locator("#search").fill(query);
       const matches = await results();
       assert.equal(matches[0]?.name, market);
       console.log(label, query, "→", matches.map((row) => row.name).join("، "));
 
+      if (label === "بمعنى الوصف") {
+        const walk = page.locator("#discovery-walk ol a");
+        await walk.nth(1).waitFor();
+        assert.deepEqual(await walk.allTextContents(), [market, "البلدة القديمة في الخليل"]);
+      }
       if (label === "بمعنى الوصف" && process.env.ATLAS_SEARCH_SCREENSHOT) {
-        await page.locator('[data-act="gallery-view"][data-mode="index"]').click();
+        if (!bonusLayout) await page.locator('[data-act="gallery-view"][data-mode="index"]').click();
         await results();
         await page.evaluate(async () => {
           await document.fonts.ready;
@@ -60,10 +75,10 @@ async function main() {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await tag.selectOption("");
-    await page.getByRole("radio", { name: "بالاسم أو التهجئة" }).check();
+    await chooseMode("بالاسم أو التهجئة");
     await page.locator("#search").fill("سوق القزازن");
     assert.equal((await results())[0]?.name, market);
-    await page.getByRole("radio", { name: "بمعنى الوصف" }).check();
+    await chooseMode("بمعنى الوصف");
     await page.locator("#search").fill("بدي أتفرّج على شغل الزجاج اليدوي");
     assert.equal((await results())[0]?.name, market);
     assert.ok(await page.locator(".filters").evaluate((el) => el.scrollWidth <= el.clientWidth));

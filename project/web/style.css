@@ -250,14 +250,46 @@ small {
   align-items: center;
   gap: 18px;
 }
-.language {
-  border: 0;
-  border-inline-end: 1px solid currentColor;
-  background: none;
-  font-family: "Atlas Sans", sans-serif;
-  padding: 4px 0;
-  padding-inline-end: 18px;
-  font-size: 0.875rem;
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 500 0.9rem "Atlas Sans", sans-serif;
+  cursor: pointer;
+}
+.language-picker::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+.language-picker:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.language-picker .language {
+  appearance: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.language option {
+  background: var(--ivory);
+  color: var(--ink);
+}
+#languageCode {
+  display: none;
 }
 .account {
   border: 1px solid currentColor;
@@ -278,7 +310,7 @@ small {
   display: none;
 }
 .home-page .site-header:not(.is-scrolled) {
-  background: transparent;
+  background: linear-gradient(to bottom, #101e19a8, #101e194d);
   color: var(--ivory);
   border-bottom-color: #f3ede23d;
 }
@@ -406,8 +438,8 @@ main {
   background: linear-gradient(90deg, #15231c2b, #15231c9e);
   z-index: -1;
 }
-.cinema-hero:lang(en):before {
-  background: linear-gradient(90deg, #15231c9e, #15231c12);
+.cinema-hero:dir(ltr):before {
+  background: linear-gradient(90deg, #101d18bd, #15231c21);
 }
 .hero-content {
   height: 100%;
@@ -1240,9 +1272,6 @@ form > .secondary {
   .header-actions {
     gap: 12px;
   }
-  .language {
-    padding-inline-end: 12px;
-  }
   .brand-title {
     font-size: 1rem;
   }
@@ -1260,7 +1289,12 @@ form > .secondary {
     height: 800px;
   }
 }
-@media (max-width: 940px) {
+@media (min-width: 1351px) and (max-width: 1580px) {
+  .bar { gap: 20px; }
+  .bar nav { gap: 18px; }
+  .bar .account { max-width: 155px; }
+}
+@media (max-width: 1350px) {
   .bar nav {
     display: none;
     position: absolute;
@@ -1288,6 +1322,8 @@ form > .secondary {
     padding: 6px 0;
     font-size: 0.875rem;
   }
+}
+@media (max-width: 940px) {
   .brand-caption {
     display: block;
   }
@@ -1355,10 +1391,6 @@ form > .secondary {
   }
   .header-actions {
     gap: 12px;
-  }
-  .language {
-    font-size: 0.75rem;
-    padding-inline-end: 12px;
   }
   .menu-toggle {
     font-size: 0.75rem;
@@ -1617,9 +1649,6 @@ form > .secondary {
   .account {
     max-width: 88px;
     padding: 7px;
-  }
-  .language {
-    padding-inline-end: 9px;
   }
   .bar {
     gap: 9px;
@@ -4769,7 +4798,7 @@ dialog.is-wide {
   text-align: center;
   text-wrap: balance;
 }
-.manifesto:lang(en) p {
+.manifesto:dir(ltr) p {
   line-height: 1.3;
 }
 .motion-ready .manifesto {
@@ -6797,33 +6826,34 @@ body:has(.site-header.is-tucked) .section-nav {
 /* ==========================================================================
    The English edition: Against Perfection for display, swashes in place of italics
    ========================================================================== */
-html[lang="en"] {
+html[dir="ltr"] {
   --font-display: "Against Perfection", "Atlas Editorial", Georgia, serif;
 }
-html[lang="en"] :is(h1, h2, h3, .hero-title, .section-title, .brand-title, .opening-title) {
+html[dir="ltr"] :is(h1, h2, h3, .hero-title, .section-title, .brand-title, .opening-title) {
   letter-spacing: -0.005em;
   font-feature-settings: "liga" 1;
 }
-html[lang="en"] .hero-title {
+html[dir="ltr"] .hero-title {
+  max-width: 100%;
   /* The English face stands taller than the Arabic one; a little less size keeps the action clear of the caption. */
   font-size: clamp(58px, 7.6vw, 112px);
   line-height: 1;
   letter-spacing: -0.012em;
 }
 /* The face has no italic: emphasis takes its swash letters and a colour instead of a slanted fake. */
-html[lang="en"] :is(h1, h2, h3, .manifesto-lead) em {
+html[dir="ltr"] :is(h1, h2, h3, .manifesto-lead) em {
   font-style: normal;
   font-feature-settings: "swsh" 1, "liga" 1;
   color: var(--terracotta);
 }
-html[lang="en"] :is(.hero-title, .destinations-section h2, .closing-content h2, .site-hero h1) em {
+html[dir="ltr"] :is(.hero-title, .destinations-section h2, .closing-content h2, .site-hero h1) em {
   color: var(--sand);
 }
-html[lang="en"] .destination-chapter .city-en {
+html[dir="ltr"] .destination-chapter .city-en {
   font-style: normal;
 }
 /* An opening initial for the first paragraph of the introduction, as in a printed guide. */
-html[lang="en"] .intro-copy > p:not(.eyebrow):first-of-type::first-letter {
+html[dir="ltr"] .intro-copy > p:not(.eyebrow):first-of-type::first-letter {
   float: left;
   margin: 0.06em 0.12em 0 0;
   font-family: var(--font-display);
@@ -6831,10 +6861,10 @@ html[lang="en"] .intro-copy > p:not(.eyebrow):first-of-type::first-letter {
   line-height: 0.82;
   color: var(--terracotta);
 }
-html[lang="en"] .brand-title {
+html[dir="ltr"] .brand-title {
   font-size: 1.2em;
 }
-html[lang="en"] .eyebrow {
+html[dir="ltr"] .eyebrow {
   letter-spacing: 0.22em;
 }
 
@@ -7467,3 +7497,40 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
 .walk-endpoints label { display: grid; gap: .25rem; max-width: 100%; }
 .walk-endpoints input { max-width: 100%; font: inherit; }
 .walk-map-links:not(:empty), .walk-progress { margin-block-start: .75rem; }
+
+/* Compact language control keeps the complete list of native names in the menu. */
+@media (max-width: 650px) {
+  .language-picker .language {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+  #languageCode { display: inline; }
+  .language-picker { min-width: 40px; justify-content: center; }
+  .bar .brand { flex-shrink: 1; min-width: 0; }
+  .bar .brand-title { white-space: normal; line-height: 1.1; }
+  .bar .brand-caption { display: none; }
+  .header-actions { flex-shrink: 0; }
+  html[dir="ltr"] .brand-title { font-size: 1rem; }
+  html[dir="ltr"] .hero-title { font-size: clamp(43px, 12vw, 66px); }
+}
+@media (max-width: 390px) {
+  .header-actions { gap: 6px; }
+  .bar .account { max-width: 86px; line-height: 1.3; }
+  html[dir="ltr"] .bar .brand-title { font-size: .9rem; overflow-wrap: anywhere; }
+  .bar .account { padding-inline: 5px; }
+}
+#footerIndex section, .insights :is(h1, h2, dt, dd, .panel) {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.content > *, .facts dt, .facts dd {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .facts dl div { flex-wrap: wrap; }
+}

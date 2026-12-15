@@ -85,8 +85,17 @@
           >
         </nav>
         <div class="header-actions">
-          <select class="language" id="language" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option></select
-          ><button class="account" id="account" type="button">
+          <label class="language-picker">
+            <span id="languageCode" aria-hidden="true">AR</span>
+            <select class="language" id="language" aria-label="Language">
+              <option value="ar" lang="ar">العربية</option>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="es" lang="es">Español</option>
+              <option value="de" lang="de">Deutsch</option>
+            </select>
+          </label>
+          <button class="account" id="account" type="button">
             دخول الزوار</button
           ><button
             class="menu-toggle"

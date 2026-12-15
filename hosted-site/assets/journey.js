@@ -110,6 +110,7 @@ const Journey = (() => {
     next.innerHTML = walkControls(sites);
     const updated = next.content.firstElementChild;
     if (step) {
+      UI.translate(updated);
       box.replaceWith(updated);
       updated.querySelector("[data-walk-step]").focus();
     } else {
@@ -128,7 +129,7 @@ const Journey = (() => {
   function clock(offset) {
     const [h, m] = plan.start.split(":").map(Number),
       time = new Date(2026, 0, 1, h, m + offset);
-    return time.toLocaleTimeString(UI.language === "ar" ? "ar-PS" : "en-GB", {
+    return time.toLocaleTimeString(UI.locale(), {
       hour: "numeric",
       minute: "2-digit",
     });
