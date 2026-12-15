@@ -19,6 +19,7 @@ const catalogue = JSON.parse(
     { cwd: repo, encoding: "utf8" },
   ),
 );
+const activeSites = catalogue.sites.filter(site => !site.archived);
 const screenshots = process.env.ATLAS_QA_OUTPUT;
 let passed = 0;
 async function check(name, run) {
@@ -205,7 +206,7 @@ async function check(name, run) {
     await check(
       "six home sections use the seeded site catalogue",
       async () => {
-        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
         for (const selector of [
           ".cinema-hero",
           "#introduction",
@@ -227,7 +228,7 @@ async function check(name, run) {
             await Promise.all(images.map((image) => image.decode()));
             return images.map((image) => image.naturalWidth > 0);
           });
-        assert.equal(images.length, catalogue.sites.length);
+        assert.equal(images.length, activeSites.length);
         assert.ok(images.every(Boolean));
       },
     );
@@ -310,7 +311,7 @@ async function check(name, run) {
         assert.equal(await page.locator("#tag").inputValue(), "حرف");
         assert.equal(
           await page.locator(".heritage-piece").count(),
-          catalogue.sites.filter((s) => s.tags.includes("حرف")).length,
+          activeSites.filter((s) => s.tags.includes("حرف")).length,
         );
         await page.locator("#tag").selectOption("");
       },
@@ -332,7 +333,7 @@ async function check(name, run) {
         await page.locator("#search").fill("no-such-place");
         assert.equal(await page.locator(".heritage-piece").count(), 0);
         await page.locator("#search").fill("");
-        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
       },
     );
     await check(
@@ -366,7 +367,7 @@ async function check(name, run) {
         await page
           .locator('[data-act="gallery-view"][data-mode="gallery"]')
           .click();
-        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
       },
     );
     await check(
@@ -385,7 +386,7 @@ async function check(name, run) {
         assert.equal(await page.locator("#city").inputValue(), id);
         assert.equal(
           await page.locator(".heritage-piece").count(),
-          catalogue.sites.filter((s) => s.city_id === id).length,
+          activeSites.filter((s) => s.city_id === id).length,
         );
       },
     );
@@ -844,7 +845,7 @@ async function check(name, run) {
           .click();
         assert.equal(await page.locator(".heritage-piece").count(), 3);
         await page.locator("#activeFilters .clear-all").click();
-        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
         assert.equal(await page.locator("#activeFilters").isHidden(), true);
       },
     );
@@ -883,7 +884,7 @@ async function check(name, run) {
         await go("#/");
         await page.reload();
         await page.locator(".heritage-piece").first().waitFor();
-        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
         assert.equal(await page.locator("#notice").isVisible(), true);
         failSession = false;
         await page.locator('#notice [data-act="retry-session"]').click();
@@ -943,7 +944,7 @@ async function check(name, run) {
           await page.locator("#cards").getAttribute("data-layout"),
           "index",
         );
-        assert.equal(await page.locator(".heritage-piece:visible").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece:visible").count(), activeSites.length);
         await page.locator(".heritage-piece").nth(4).focus();
         await page.keyboard.press("Enter");
         await page.locator(".facts").waitFor();
@@ -1095,7 +1096,7 @@ async function check(name, run) {
         failCatalogue = false;
         await page.locator('[data-act="retry"]').click();
         await page.locator(".heritage-piece").first().waitFor();
-        assert.equal(await page.locator(".heritage-piece").count(), catalogue.sites.length);
+        assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
       },
     );
     if (screenshots) {
