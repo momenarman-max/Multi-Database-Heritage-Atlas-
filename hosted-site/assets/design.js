@@ -13,6 +13,38 @@ const UI = (() => {
   }
   // English copy is the fallback. Each row holds French, Spanish and German.
   const extra = {
+    "Jerusalem": ["Jérusalem", "Jerusalén", "Jerusalem"],
+    "Salma": ["Salma", "Salma", "Salma"],
+    "Jasmine House": ["Maison du Jasmin", "Casa del Jazmín", "Jasminhaus"],
+    "Dome of the Rock": ["Dôme du Rocher", "Cúpula de la Roca", "Felsendom"],
+    "Old City of Jerusalem": ["Vieille ville de Jérusalem", "Ciudad Vieja de Jerusalén", "Altstadt von Jerusalem"],
+    "Damascus Gate": ["Porte de Damas", "Puerta de Damasco", "Damaskustor"],
+    "Palestine Archaeological Museum": ["Musée archéologique de Palestine", "Museo Arqueológico de Palestina", "Palästinensisches Archäologisches Museum"],
+    "From the steps of Damascus Gate to the Old City markets, discover the tiles of the Dome of the Rock and the archaeology of Palestine at the Rockefeller Museum.": ["Des marches de la porte de Damas aux souks, découvrez les carreaux du Dôme du Rocher et les antiquités du musée Rockefeller.", "Desde los escalones de la Puerta de Damasco hasta los mercados, descubre los azulejos de la Cúpula de la Roca y las antigüedades del Museo Rockefeller.", "Von den Stufen des Damaskustors bis zu den Märkten der Altstadt erwarten Sie die Fliesen des Felsendoms und die Funde im Rockefeller-Museum."],
+    "A golden dome crowns an octagonal building in the Al-Aqsa compound. Blue tiles and inscriptions frame its windows.": ["Un dôme doré couronne un octogone sur l’esplanade d’Al-Aqsa. Des carreaux bleus et des inscriptions encadrent les fenêtres.", "Una cúpula dorada corona un edificio octogonal en la explanada de Al-Aqsa. Azulejos azules e inscripciones rodean las ventanas.", "Eine goldene Kuppel krönt den achteckigen Bau auf dem Gelände der Al-Aqsa-Moschee. Blaue Fliesen und Inschriften rahmen die Fenster ein."],
+    "Behind Jerusalem’s walls, stone lanes lead to covered markets. In the spice market, the scent of spices and coffee mingles with vendors’ calls.": ["Dans les ruelles de Jérusalem, les marchés couverts résonnent des appels des marchands, entre parfums de café et d’épices.", "Dentro de las murallas de Jerusalén, los callejones llevan a mercados cubiertos donde huele a especias y café y se oyen los vendedores.", "Hinter Jerusalems Mauern führen Gassen zu überdachten Märkten. Auf dem Gewürzmarkt mischen sich Kaffeeduft und die Rufe der Händler."],
+    "Stone steps lead to Damascus Gate in the northern wall of Jerusalem. Between two towers, a passage branches into the Old City markets.": ["Des marches en pierre mènent à la porte de Damas au nord de Jérusalem. Entre ses tours, un passage mène aux marchés.", "Escalones de piedra llevan a la Puerta de Damasco en la muralla norte de Jerusalén. Entre dos torres se abren caminos hacia los mercados.", "Steinstufen führen zum Damaskustor in Jerusalems Nordmauer. Zwischen den Türmen verzweigen sich die Wege zu den Märkten."],
+    "The Palestine Archaeological Museum, also known as the Rockefeller Museum, holds artefacts from different eras of Palestinian history. Stone arcades surround a courtyard pool.": ["Le musée archéologique de Palestine, ou musée Rockefeller, présente des objets de différentes époques. Des arcades entourent le bassin de la cour.", "El Museo Arqueológico de Palestina, también llamado Museo Rockefeller, reúne piezas de distintas épocas. Arcadas de piedra rodean el estanque del patio.", "Das Palästinensische Archäologische Museum, auch Rockefeller-Museum genannt, zeigt Funde aus verschiedenen Epochen. Arkaden umgeben das Wasserbecken im Hof."],
+    "View the dome from the courtyard.": ["Admirez le dôme depuis la cour.", "Observa la cúpula desde el patio.", "Betrachten Sie die Kuppel vom Hof aus."],
+    "Trace the eight sides of the building.": ["Suivez les huit côtés de l’édifice.", "Recorre los ocho lados del edificio.", "Folgen Sie den acht Seiten des Baus."],
+    "Notice the blue patterns around the windows.": ["Observez les motifs bleus autour des fenêtres.", "Observa los adornos azules de las ventanas.", "Beachten Sie die blauen Muster um die Fenster."],
+    "Start at the market entrance.": ["Commencez à l’entrée du marché.", "Empieza en la entrada del mercado.", "Beginnen Sie am Markteingang."],
+    "Look at the arches above the shops.": ["Observez les arcs au-dessus des boutiques.", "Mira los arcos sobre las tiendas.", "Betrachten Sie die Bögen über den Läden."],
+    "Discover the spice trade.": ["Découvrez le commerce des épices.", "Conoce el comercio de especias.", "Entdecken Sie den Gewürzhandel."],
+    "View the gate from the top of the steps.": ["Regardez la porte depuis le haut des marches.", "Mira la puerta desde arriba de la escalera.", "Betrachten Sie das Tor von der obersten Stufe."],
+    "Compare the two towers flanking the gate.": ["Comparez les tours de chaque côté.", "Compara las dos torres de la entrada.", "Vergleichen Sie die beiden Türme am Eingang."],
+    "Follow the paths to the markets.": ["Suivez les chemins vers les marchés.", "Sigue los caminos hacia los mercados.", "Folgen Sie den Wegen zu den Märkten."],
+    "Study the stone façade of the museum.": ["Observez la façade en pierre du musée.", "Observa la fachada de piedra del museo.", "Betrachten Sie die Steinfassade des Museums."],
+    "Follow the arcades around the pool.": ["Suivez les arcades autour du bassin.", "Recorre las arcadas del estanque.", "Folgen Sie den Arkaden um das Becken."],
+    "Compare artefacts from different periods.": ["Comparez les objets de différentes époques.", "Compara piezas de distintas épocas.", "Vergleichen Sie Funde verschiedener Epochen."],
+    "Dome of the Rock · Jerusalem": ["Dôme du Rocher · Jérusalem", "Cúpula de la Roca · Jerusalén", "Felsendom · Jerusalem"],
+    "Dome of the Rock with Salma": ["Dôme du Rocher avec Salma", "Cúpula de la Roca con Salma", "Felsendom mit Salma"],
+    "Old City of Jerusalem · Jerusalem": ["Vieille ville de Jérusalem · Jérusalem", "Ciudad Vieja de Jerusalén · Jerusalén", "Altstadt von Jerusalem · Jerusalem"],
+    "Old City of Jerusalem with Salma": ["Vieille ville de Jérusalem avec Salma", "Ciudad Vieja de Jerusalén con Salma", "Altstadt von Jerusalem mit Salma"],
+    "Damascus Gate · Jerusalem": ["Porte de Damas · Jérusalem", "Puerta de Damasco · Jerusalén", "Damaskustor · Jerusalem"],
+    "Damascus Gate with Salma": ["Porte de Damas avec Salma", "Puerta de Damasco con Salma", "Damaskustor mit Salma"],
+    "Palestine Archaeological Museum · Jerusalem": ["Musée archéologique de Palestine · Jérusalem", "Museo Arqueológico de Palestina · Jerusalén", "Palästinensisches Archäologisches Museum · Jerusalem"],
+    "Palestine Archaeological Museum with Salma": ["Musée archéologique de Palestine avec Salma", "Museo Arqueológico de Palestina con Salma", "Palästinensisches Archäologisches Museum mit Salma"],
     "Check the request details.": ["Vérifiez les informations saisies.", "Revisa los datos de la solicitud.", "Prüfen Sie Ihre Eingaben."],
     "Could not create an account with this email.": ["Impossible de créer un compte avec cet e-mail.", "No se pudo crear una cuenta con este correo.", "Konto konnte mit dieser E-Mail nicht erstellt werden."],
     "Please sign in first.": ["Connectez-vous d’abord.", "Inicia sesión primero.", "Bitte zuerst anmelden."],
@@ -99,7 +131,7 @@ const UI = (() => {
     "Field notes": ["Carnet de terrain","Notas de campo","Notizbuch"],
     "Index": ["Index","Índice","Verzeichnis"],
     "TAKE THE LONG WAY": ["PRENEZ VOTRE TEMPS","SIN PRISA","MIT ZEIT ENTDECKEN"],
-    "Three cities.<br><em>Many worlds.</em>": ["Trois villes.<br><em>Mille univers.</em>","Tres ciudades.<br><em>Mil mundos.</em>","Drei Städte.<br><em>Viele Welten.</em>"],
+    "Four cities.<br><em>Many worlds.</em>": ["Quatre villes.<br><em>Mille univers.</em>","Cuatro ciudades.<br><em>Mil mundos.</em>","Vier Städte.<br><em>Viele Welten.</em>"],
     "A different rhythm in every city. Follow your curiosity from one street to the next.": ["Chaque ville a son rythme. Laissez votre curiosité vous guider de rue en rue.","Cada ciudad tiene su ritmo. Sigue tu curiosidad de calle en calle.","Jede Stadt hat ihren eigenen Rhythmus. Folgen Sie Ihrer Neugier von Straße zu Straße."],
     "A LOCAL PERSPECTIVE": ["REGARDS D’HABITANTS","UNA MIRADA LOCAL","AUS LOKALER SICHT"],
     "Walk its stories.<br><em>Stay a little longer.</em>": ["Au fil des rues.<br><em>Prolongez le séjour.</em>","Recorre sus calles.<br><em>Quédate un poco más.</em>","Zu Fuß erleben.<br><em>Länger bleiben.</em>"],
@@ -291,11 +323,11 @@ const UI = (() => {
     "Map of Palestine": ["Carte de Palestine","Mapa de Palestina","Karte von Palästina"],
     "MEDITERRANEAN SEA": ["MER MÉDITERRANÉE","MAR MEDITERRÁNEO","MITTELMEER"],
     "HERITAGE ATLAS": ["ATLAS DU PATRIMOINE","ATLAS DEL PATRIMONIO","KULTURERBE-ATLAS"],
-    "The twelve places on the map of Palestine. Choose a city to see its places.": ["Douze lieux sur la carte de Palestine. Choisissez une ville pour voir ses lieux.","Doce lugares en el mapa de Palestina. Elige una ciudad para ver sus lugares.","Zwölf Orte auf der Karte Palästinas. Wählen Sie eine Stadt, um ihre Orte zu sehen."],
-    "THREE CITIES, ONE MAP": ["TROIS VILLES, UNE CARTE","TRES CIUDADES, UN MAPA","DREI STÄDTE, EINE KARTE"],
+    "The sixteen places on the map of Palestine. Choose a city to see its places.": ["Seize lieux sur la carte de Palestine. Choisissez une ville pour voir ses lieux.","Dieciséis lugares en el mapa de Palestina. Elige una ciudad para ver sus lugares.","Sechzehn Orte auf der Karte Palästinas. Wählen Sie eine Stadt, um ihre Orte zu sehen."],
+    "FOUR CITIES, ONE MAP": ["QUATRE VILLES, UNE CARTE","CUATRO CIUDADES, UN MAPA","VIER STÄDTE, EINE KARTE"],
     "On this earth is what makes life worth living.": ["Sur cette terre, il y a ce qui mérite la vie.","En esta tierra hay algo por lo que vale la pena vivir.","Auf dieser Erde gibt es, was das Leben lebenswert macht."],
     "Mahmoud Darwish": ["Mahmoud Darwich","Mahmud Darwish","Mahmud Darwisch"],
-    "From Nablus in the north to Bethlehem and then Hebron in the south, one road runs past the twelve places in the atlas. Choose a city to see its places.": ["De Naplouse au nord à Hébron au sud en passant par Bethléem, une route relie les douze lieux de l’atlas. Choisissez une ville pour les découvrir.","Desde Nablus al norte, pasando por Belén hasta Hebrón al sur, un camino une los doce lugares del atlas. Elige una ciudad para descubrirlos.","Von Nablus im Norden über Bethlehem bis nach Hebron im Süden verbindet eine Straße die zwölf Orte des Atlas. Wählen Sie eine Stadt aus."],
+    "From Nablus in the north to Jerusalem, Bethlehem and then Hebron in the south, one road runs past the sixteen places in the atlas. Choose a city to see its places.": ["De Naplouse au nord à Hébron au sud en passant par Jérusalem et Bethléem, une route relie les seize lieux de l’atlas. Choisissez une ville pour les découvrir.","Desde Nablus al norte, pasando por Jerusalén y Belén hasta Hebrón al sur, un camino une los dieciséis lugares del atlas. Elige una ciudad para descubrirlos.","Von Nablus im Norden über Jerusalem und Bethlehem bis nach Hebron im Süden verbindet eine Straße die sechzehn Orte des Atlas. Wählen Sie eine Stadt aus."],
     "A city in the atlas": ["Ville de l’atlas","Ciudad del atlas","Stadt im Atlas"],
     "The road between them": ["Route entre les villes","Camino entre ciudades","Verbindungsweg"],
     "Cities of the atlas": ["Villes de l’atlas","Ciudades del atlas","Städte im Atlas"],
@@ -528,6 +560,38 @@ const UI = (() => {
   const local = (en) => extra[en]?.[languageIndex[language]] ?? en;
   const t = (ar, en) => language === "ar" ? ar : local(en);
   const translations = {
+    "القدس": "Jerusalem",
+    "سلمى": "Salma",
+    "دار الياسمين": "Jasmine House",
+    "قبة الصخرة": "Dome of the Rock",
+    "البلدة القديمة في القدس": "Old City of Jerusalem",
+    "باب العامود": "Damascus Gate",
+    "متحف الآثار الفلسطيني": "Palestine Archaeological Museum",
+    "من درجات باب العامود إلى أسواق البلدة القديمة، تأمّل زخارف قبة الصخرة واكتشف آثار فلسطين في متحف روكفلر.": "From the steps of Damascus Gate to the Old City markets, discover the tiles of the Dome of the Rock and the archaeology of Palestine at the Rockefeller Museum.",
+    "تعلو القبة الذهبية بناءً مثمّنًا في ساحات المسجد الأقصى. تزيّن واجهاته بلاطات زرقاء وكتابات تحيط بالنوافذ.": "A golden dome crowns an octagonal building in the Al-Aqsa compound. Blue tiles and inscriptions frame its windows.",
+    "خلف أسوار القدس تتفرّع أزقة حجرية بين الأسواق المسقوفة. في سوق العطارين تختلط رائحة التوابل والقهوة بأصوات الباعة.": "Behind Jerusalem’s walls, stone lanes lead to covered markets. In the spice market, the scent of spices and coffee mingles with vendors’ calls.",
+    "درجات حجرية تقود إلى باب العامود في السور الشمالي للقدس. بين البرجين مدخل تتفرّع منه الطرق نحو أسواق البلدة القديمة.": "Stone steps lead to Damascus Gate in the northern wall of Jerusalem. Between two towers, a passage branches into the Old City markets.",
+    "يضم متحف الآثار الفلسطيني، المعروف بمتحف روكفلر، قطعًا أثرية من فترات مختلفة من تاريخ فلسطين. تحيط أروقة حجرية ببركة في فناء المتحف.": "The Palestine Archaeological Museum, also known as the Rockefeller Museum, holds artefacts from different eras of Palestinian history. Stone arcades surround a courtyard pool.",
+    "تأمّل القبة من الساحة.": "View the dome from the courtyard.",
+    "تتبّع أضلاع المبنى الثمانية.": "Trace the eight sides of the building.",
+    "لاحظ الزخارف الزرقاء حول النوافذ.": "Notice the blue patterns around the windows.",
+    "ابدأ من مدخل السوق.": "Start at the market entrance.",
+    "تأمّل الأقواس فوق الدكاكين.": "Look at the arches above the shops.",
+    "تعرّف إلى العطارة في السوق.": "Discover the spice trade.",
+    "انظر إلى البوابة من أعلى الدرج.": "View the gate from the top of the steps.",
+    "قارن بين البرجين على جانبي المدخل.": "Compare the two towers flanking the gate.",
+    "تتبّع تفرّع الطرق نحو الأسواق.": "Follow the paths to the markets.",
+    "تأمّل الواجهة الحجرية للمتحف.": "Study the stone façade of the museum.",
+    "تتبّع الأروقة حول البركة.": "Follow the arcades around the pool.",
+    "قارن بين القطع الأثرية من عصور مختلفة.": "Compare artefacts from different periods.",
+    "قبة الصخرة · القدس": "Dome of the Rock · Jerusalem",
+    "مسار قبة الصخرة مع سلمى": "Dome of the Rock with Salma",
+    "البلدة القديمة في القدس · القدس": "Old City of Jerusalem · Jerusalem",
+    "مسار البلدة القديمة في القدس مع سلمى": "Old City of Jerusalem with Salma",
+    "باب العامود · القدس": "Damascus Gate · Jerusalem",
+    "مسار باب العامود مع سلمى": "Damascus Gate with Salma",
+    "متحف الآثار الفلسطيني · القدس": "Palestine Archaeological Museum · Jerusalem",
+    "مسار متحف الآثار الفلسطيني مع سلمى": "Palestine Archaeological Museum with Salma",
     "تحقّق من بيانات الطلب.": "Check the request details.",
     "تعذّر إنشاء الحساب بهذا البريد.": "Could not create an account with this email.",
     "تحقق من البريد وكلمة المرور.": "The email or password is incorrect.",
@@ -861,6 +925,12 @@ const UI = (() => {
     return `<img class="${className}" src="/${file}" alt="${esc(text(alt))}" width="960" height="720" loading="lazy" decoding="async">`;
   }
   const cityContent = {
+    القدس: {
+      en: "Jerusalem",
+      place: "قبة الصخرة",
+      ar: "من درجات باب العامود إلى أسواق البلدة القديمة، تأمّل زخارف قبة الصخرة واكتشف آثار فلسطين في متحف روكفلر.",
+      description: "From the steps of Damascus Gate to the Old City markets, discover the tiles of the Dome of the Rock and the archaeology of Palestine at the Rockefeller Museum.",
+    },
     الخليل: {
       en: "Hebron",
       place: "حارة العقابة",
@@ -891,7 +961,7 @@ const UI = (() => {
     }
     const nativity = photos["كنيسة المهد"];
     const cities = catalogue.cities.filter((c) => cityContent[c.name]);
-    const sceneNames = ["الخليل", "بيت لحم", "نابلس"].filter((name) =>
+    const sceneNames = ["الخليل", "القدس", "بيت لحم", "نابلس"].filter((name) =>
       catalogue.cities.some((c) => c.name === name),
     );
     const sceneNavigation = `<div class="hero-scenes" role="group" aria-label="${t("مشاهد من فلسطين", "Scenes from Palestine")}"><p class="scene-heading">${t("نافذة على المكان", "A WINDOW INTO THE PLACE")}</p><div class="scene-options">${sceneNames
@@ -944,7 +1014,7 @@ const UI = (() => {
     ${marquee(catalogue)}
     <section id="explore" class="explore-section wrap chapter"><p class="eyebrow reveal">${t("اقترب من التفاصيل", "LOOK A LITTLE CLOSER")}</p><div class="section-label reveal"><h2 class="section-title">${t("لكل مكان حكاية.", "Every place,<br><em>a story.</em>")}</h2><p>${t("أسواق، حارات، وآثار. اختر ما يلفتك، وتعرّف إلى تفاصيله ومرشديه وخدماته القريبة.", "Markets, lanes and archaeology. Find your place, meet its guides and discover what is nearby.")}</p></div><div class="filters"><label>${t("ابحث عن موقع", "Find a place")}<input id="search" type="search" placeholder="${t("اسم الموقع أو وصفه", "A place, a craft, a story…")}"></label><fieldset class="search-method"><legend>${t("طريقة البحث", "Search method")}</legend><div class="search-method-options"><label><input type="radio" name="search-mode" value="name" checked> ${t("بالاسم أو التهجئة", "Name or spelling")}</label><label><input type="radio" name="search-mode" value="meaning"> ${t("بمعنى الوصف", "Meaning of the description")}</label></div></fieldset><label>${t("المدينة", "City")}<select id="city"><option value="">${t("كل المدن", "All cities")}</option>${catalogue.cities.map((c) => `<option value="${esc(c.id)}">${esc(text(c.name))}</option>`).join("")}</select></label><label>${t("التراث", "Your interest")}<select id="tag"><option value="">${t("كل الأنواع", "All interests")}</option>${["آثار", "حرف", "عمارة"].map((tag) => `<option value="${tag}">${text(tag)}</option>`).join("")}</select></label></div><div class="active-filters" id="activeFilters" hidden></div><div class="gallery-toolbar"><p id="count" role="status" aria-live="polite"></p><div class="gallery-view-options" role="group" aria-label="${t("طريقة عرض الأماكن", "Browse places as")}"><button type="button" data-act="gallery-view" data-mode="gallery" aria-controls="cards" aria-pressed="${galleryMode === "gallery"}"><span class="view-glyph glyph-gallery" aria-hidden="true"></span>${t("معرض الصور", "Photo gallery")}</button><button type="button" data-act="gallery-view" data-mode="notebook" aria-controls="cards" aria-pressed="${galleryMode === "notebook"}"><span class="view-glyph glyph-notebook" aria-hidden="true"></span>${t("دفتر الأماكن", "Field notes")}</button><button type="button" data-act="gallery-view" data-mode="index" aria-controls="cards" aria-pressed="${galleryMode === "index"}"><span class="view-glyph glyph-index" aria-hidden="true"></span>${t("الفهرس", "Index")}</button></div></div><div id="discovery-walk"></div><div class="editorial-gallery" id="cards" data-layout="${galleryMode}"></div></section>
     ${Tatreez.band()}
-    <section id="cities" class="destinations-section chapter"><div class="wrap"><p class="eyebrow reveal">${t("مدن تُكتشف على مهل", "TAKE THE LONG WAY")}</p><div class="section-label reveal"><h2 class="section-title">${t("ثلاث مدن.<br>عوالم من الحكايات.", "Three cities.<br><em>Many worlds.</em>")}</h2><p>${t("تتغيّر المدينة، ويبقى فضول الاكتشاف. اتبع ما يلفتك من حارة إلى أخرى.", "A different rhythm in every city. Follow your curiosity from one street to the next.")}</p></div><div class="destination-story"><div class="destination-visual" aria-hidden="true">${cities
+    <section id="cities" class="destinations-section chapter"><div class="wrap"><p class="eyebrow reveal">${t("مدن تُكتشف على مهل", "TAKE THE LONG WAY")}</p><div class="section-label reveal"><h2 class="section-title">${t("أربع مدن.<br>عوالم من الحكايات.", "Four cities.<br><em>Many worlds.</em>")}</h2><p>${t("تتغيّر المدينة، ويبقى فضول الاكتشاف. اتبع ما يلفتك من حارة إلى أخرى.", "A different rhythm in every city. Follow your curiosity from one street to the next.")}</p></div><div class="destination-story"><div class="destination-visual" aria-hidden="true">${cities
       .map((c, i) => {
         const d = cityScene(c.name);
         return `<figure data-city-image="${esc(c.id)}" class="${i === 0 ? "is-active" : ""}">${image(d.photo, "")}<figcaption>${esc(text(d.caption))}</figcaption></figure>`;

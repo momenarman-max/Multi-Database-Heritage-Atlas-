@@ -34,6 +34,7 @@ ASSETS.update(('hebron-historic-view.jpg', 'i18n.js', 'jacobs-well.jpg', 'market
 ASSETS.update({'Nablus_Great_Mosque.jpg', 'nativity-card.jpg', 'rumeida.jpg', 'sahour.jpg', 'star.jpg',
                'FONT-LICENSE-AGAINST-PERFECTION.txt', 'FONT-LICENSE-CORMORANT.txt',
                'FONT-LICENSE-IBM.txt', 'FONT-LICENSE-INTER.txt'})
+ASSETS.update(['dome-rock.jpg', 'jerusalem-old.jpg', 'damascus-gate.jpg', 'rockefeller-museum.jpg'])
 mimetypes.add_type('text/javascript', '.js')
 mimetypes.add_type('application/octet-stream', '.bin')
 mimetypes.add_type('font/ttf', '.ttf')

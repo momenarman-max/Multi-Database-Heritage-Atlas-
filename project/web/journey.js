@@ -52,11 +52,20 @@ const Journey = (() => {
   }
 
   // Key progress by the ordered stops so changing a route starts a separate walk.
+  // Star Street, Bethlehem: OSM way 339905696 and node 6082738485.
+  const starStreet = "00000000-0000-0000-0000-0000001e8485";
+  const starPoints = new Map([
+    ["دوار العمل الكاثوليكي", "31.7091353,35.2044513"],
+    ["قوس الزرارة", "31.7055553,35.2041782"],
+  ]);
   const walks = new Map();
   function walkState(key) {
     if (!walks.has(key)) {
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem("atlas-walk:" + key)) || {}; } catch (_) {}
+      if (key === starStreet && !saved.origin && !saved.destination) {
+        [saved.origin, saved.destination] = starPoints.keys();
+      }
       walks.set(key, {
         status: ["active", "done"].includes(saved.status) ? saved.status : "ready",
         origin: typeof saved.origin === "string" ? saved.origin : "",
@@ -65,6 +74,18 @@ const Journey = (() => {
     }
     return walks.get(key);
   }
+  // Walking points along Hebron's Qazzazin St (OpenStreetMap way 37159358).
+  // Text-only directions can resolve to a mosque and the Old City in Tira.
+  const walkPins = new Map([
+    ["00000000-0000-0000-0000-0000001e848d", "31.7780,35.2354"], // Dome of the Rock
+    ["00000000-0000-0000-0000-0000001e848e", "31.7775,35.2306"], // Old City of Jerusalem
+    ["00000000-0000-0000-0000-0000001e848f", "31.781639,35.230500"], // Damascus Gate
+    ["00000000-0000-0000-0000-0000001e8490", "31.78417,35.23611"], // Palestine Archaeological Museum
+    [starStreet, starPoints.get("دوار العمل الكاثوليكي")],
+    ["00000000-0000-0000-0000-0000001e8484", "31.7043034,35.2075288"], // Nativity
+    ["00000000-0000-0000-0000-0000001e8482", "31.525172,35.1061831"], // market area
+    ["00000000-0000-0000-0000-0000001e8481", "31.5246969,35.108797"], // inside the Old City
+  ]);
   function walkControls(sites) {
     if (!sites.length) return "";
     const key = sites.map(s => s._id).join(",");
@@ -81,8 +102,12 @@ const Journey = (() => {
       return `<label>${label}<input data-endpoint="${field}" maxlength="120" value="${esc(state[field])}" placeholder="${t("اسم المَعلم أو المدخل", "Landmark or entrance")}"${ready ? "" : " readonly"}></label>`;
     }).join("");
     const places = single
-      ? [state.origin, state.destination].map(value => value.trim() ? value.trim() + ", " + names[0] : "")
-      : names;
+      ? [state.origin, state.destination].map(value => {
+          const place = value.trim();
+          if (key === starStreet && starPoints.has(place)) return starPoints.get(place);
+          return place ? place + ", " + names[0] : "";
+        })
+      : sites.map((site, i) => walkPins.get(site._id) ?? names[i]);
     const valid = !single || (places.every(Boolean) && places[0] !== places[1]);
     const links = [];
     if (valid) {
@@ -91,7 +116,7 @@ const Journey = (() => {
         const leg = places.slice(i, i + 5);
         const params = new URLSearchParams({api: "1", origin: leg[0], destination: leg.at(-1), travelmode: "walking"});
         if (leg.length > 2) params.set("waypoints", leg.slice(1, -1).join("|"));
-        const label = places.length > 5 ? leg[0] + " → " + leg.at(-1) : t("اعرض المسار على خرائط Google", "View route on Google Maps");
+        const label = places.length > 5 ? names[i] + " → " + names[i + leg.length - 1] : t("اعرض المسار على خرائط Google", "View route on Google Maps");
         links.push(`<a class="under" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?${esc(params.toString())}">${esc(label)}</a>`);
       }
     }
@@ -288,6 +313,10 @@ const Journey = (() => {
   const commons = "https://commons.wikimedia.org/wiki/File:";
   const by4 = ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"];
   const records = {
+    "dome-rock.jpg": ["Ludvig14", by4, "Jerusalem_DomeoftheRock_J65_%28cropped%29.JPG"],
+    "jerusalem-old.jpg": ["Edmund Gall", ["CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0/"], "2014-06_East_Jerusalem_090_%2814936890061%29.jpg"],
+    "damascus-gate.jpg": ["Berthold Werner", ["CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"], "Jerusalem_Damaskustor_BW_1.jpg"],
+    "rockefeller-museum.jpg": ["Zachary Ka-Tsun Wong", by4, "Rockefeller_Museum_Courtyard.jpg"],
     "sebastia-theatre-4k.jpg": ["Bukvoed", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "Sebastia-2-068.jpg"],
     "nativity.jpg": ["Bukvoed", ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"], "Bethlehem-Nativity-140.jpg"],
     "star-street.jpg": ["Omar Alamor", by4, encodeURIComponent("شارع_النجمة_في_بيت_لحم_بعد_إعادة_تأهيل_البلدة_القديمة.jpg")],

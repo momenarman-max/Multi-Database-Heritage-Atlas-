@@ -16,7 +16,7 @@ import service
 import stores
 from audit import audit
 from seed import seed, seed_catalog
-from sample import uid
+from sample import SITES, uid
 
 SITE = uid("site", 1)
 
@@ -200,10 +200,10 @@ class Integration(unittest.TestCase):
         before = service.site(SITE)["PostgreSQL"]["stats"]["visits"]
         seed()
         first_ids = set(stores.docs.sites.distinct("_id"))
-        self.assertEqual(len(first_ids), 12)
+        self.assertEqual(first_ids, {site["_id"] for site in SITES})
         seed()
         self.assertEqual(set(stores.docs.sites.distinct("_id")), first_ids)
-        self.assertEqual(audit()["sites"],12)
+        self.assertEqual(audit()["sites"], len(SITES))
         self.assertEqual(service.site(SITE)["PostgreSQL"]["stats"]["visits"],before)
 
     def test_catalog_matches_hosted_release(self):
