@@ -10,3 +10,5 @@ demo-proxy.mjs -text
 handler.mjs -text whitespace=cr-at-eol
 catalog.json -text
 .gitignore -text
+package.json -text
+pnpm-lock.yaml -text

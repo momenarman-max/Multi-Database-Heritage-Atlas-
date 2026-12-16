@@ -13,7 +13,7 @@ def release_files():
     paths = subprocess.check_output([
         "git", "ls-files", "-z", "--", ".gitignore", ".openai/hosting.json",
         "assets", "bonus", "drizzle", "vendor", "build.mjs", "catalog.json",
-        "demo-proxy.mjs", "handler.mjs",
+        "demo-proxy.mjs", "handler.mjs", "package.json", "pnpm-lock.yaml",
     ], cwd=SITE).decode().split("\0")
     for name in filter(None, paths):
         data = (SITE / name).read_bytes()
