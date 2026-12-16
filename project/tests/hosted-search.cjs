@@ -112,6 +112,17 @@ async function main() {
         console.log("PASS exclusions and restored positive search:", lang);
       }
       await page.selectOption("#language", "ar");
+      const jerusalem = ["قبة الصخرة", "البلدة القديمة في القدس", "باب العامود", "متحف الآثار الفلسطيني"];
+      for (const mode of ["name", "meaning"]) {
+        await page.locator('input[name="search-mode"][value="' + mode + '"]').check();
+        await search.fill("القدس");
+        assert.deepEqual((await results()).map(r => r.name).sort(), [...jerusalem].sort());
+        for (const landmark of jerusalem) {
+          await search.fill(landmark);
+          assert.equal((await results())[0]?.name, landmark);
+        }
+      }
+      console.log("PASS Jerusalem and all four landmarks in both search modes");
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await tag.selectOption("");

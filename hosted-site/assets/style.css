@@ -7534,3 +7534,21 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
 @media (max-width: 480px) {
   .facts dl div { flex-wrap: wrap; }
 }
+
+/* Four scene thumbnails share the available width, including on mobile. */
+.hero-scenes .scene-options { gap: 8px; }
+.hero-scenes .scene-option { min-width: 0; flex: 1; }
+.hero-scenes .scene-option img { width: 100%; }
+.map-city[data-city="jerusalem"] {
+  left: 63.97%;
+  top: 40.16%;
+  flex-direction: row-reverse;
+  padding: 4px 0 4px 6px;
+  text-align: right;
+  translate: calc(-100% + 11px) -50%;
+  transform-origin: calc(100% - 11px) 50%;
+}
+.map-city[data-city="jerusalem"] .map-pin { margin-inline: 0 4px; }
+.map-city[data-city="jerusalem"] .map-label { translate: -6px -10px; }
+.map-city[data-city="bethlehem"] .map-label { translate: 4px 6px; }
+.manifesto:has(.verse-city[data-city="jerusalem"]:is(:hover, :focus-visible)) .map-city[data-city="jerusalem"] .map-pin { background: var(--ink); }

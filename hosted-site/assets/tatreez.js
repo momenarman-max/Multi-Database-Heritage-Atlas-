@@ -160,6 +160,7 @@ const Tatreez = (() => {
     "M54.1 321.2L64.9 311.4L67.6 306.6L73.8 301.9L76.4 297.2L86.5 286.8L91.2 280.0L108.6 250.7L119.8 225.6L122.3 221.7L126.4 207.9L126.4 204.7L128.3 203.7L139.0 170.3L152.9 101.0L153.7 87.0L154.7 83.9L156.7 82.8L161.1 85.0L164.3 85.1L169.0 80.1L171.3 72.7L171.0 70.9L169.4 70.0L171.1 58.2L173.5 50.2L172.9 47.5L174.8 45.4L173.9 44.4L185.3 44.9L188.3 43.2L191.9 43.8L198.4 42.2L201.4 44.1L204.9 49.1L206.6 49.4L220.5 44.7L224.6 44.4L228.9 35.0L229.9 23.4L233.9 14.2L235.4 14.0L238.6 18.7L241.0 20.5L243.0 18.1L243.3 16.0L244.3 15.4L243.3 58.0L245.9 107.9L242.2 107.8L235.3 114.1L235.8 116.5L236.9 117.2L236.0 119.3L237.9 126.7L237.2 127.6L236.8 126.8L236.0 128.9L235.3 128.1L236.0 132.1L234.3 132.1L234.2 133.0L235.5 133.1L237.9 137.4L235.4 139.7L235.2 140.7L236.9 141.7L236.9 142.8L235.3 143.8L236.0 144.9L234.3 146.0L235.2 147.1L234.2 147.2L235.2 149.5L233.3 150.3L236.0 156.7L234.2 155.7L234.8 162.9L236.0 165.2L235.4 170.0L236.9 174.8L235.2 176.9L236.9 177.1L234.6 186.9L235.2 189.9L233.5 191.2L234.2 193.0L232.0 196.9L231.9 198.7L233.3 200.6L231.1 202.4L230.3 205.1L230.6 212.3L233.4 222.8L233.3 224.0L231.0 225.5L230.6 226.8L233.8 239.2L232.4 242.3L235.2 250.8L230.9 255.5L224.6 270.2L222.5 281.5L221.0 307.7L216.2 318.4L217.1 319.6L216.9 322.9L213.4 330.0L215.4 338.3L218.8 345.3L219.7 349.6L219.1 354.0L212.8 366.5L212.0 376.0L210.5 378.8L205.3 383.9L203.6 387.4L202.8 397.9L197.9 404.5L195.8 414.0L188.0 430.0L179.3 459.2L179.3 462.9L182.3 469.9L179.5 477.3L177.3 488.2L177.3 492.6L180.0 502.2L180.0 507.1L177.8 512.3L172.1 521.0L167.9 538.3L167.2 551.0L161.0 568.0L159.3 580.7L156.2 587.5L154.2 597.3L148.8 606.0L145.6 605.9L141.4 597.3L140.4 593.5L140.7 582.7L137.2 566.7L126.2 535.7L125.1 524.4L107.3 472.6L97.6 462.4L97.5 457.9L98.8 451.1L95.4 446.2L94.6 443.6L94.3 437.1L91.4 424.7L71.3 371.1L57.3 327.2L54.1 321.2Z";
   /* Atlas cities carry places; the other towns orient the reader. Label side is physical, not logical. */
   const mapCities = {
+    القدس: { key: "jerusalem", x: 191.9, y: 249 },
     نابلس: { key: "nablus", x: 195.3, y: 179.7 },
     "بيت لحم": { key: "bethlehem", x: 188.3, y: 260.3 },
     الخليل: { key: "hebron", x: 175.3, y: 288.3 },
@@ -168,7 +169,7 @@ const Tatreez = (() => {
     ["عكا", "Akka", 170, 69.7, "end"],
     ["حيفا", "Haifa", 159.2, 90.2, "end"],
     ["يافا", "Jaffa", 127.6, 205.9, "end"],
-    ["القدس", "Jerusalem", 191.9, 249, "end"],
+
     ["غزة", "Gaza", 89.6, 291.9, "end"],
   ];
   /* The land as a polygon, for deciding which marks fall inside it. */
@@ -275,19 +276,19 @@ const Tatreez = (() => {
       nablus = mapCities["نابلس"],
       bethlehem = mapCities["بيت لحم"],
       hebron = mapCities["الخليل"],
-      route = `M${nablus.x} ${nablus.y}Q206 225 ${bethlehem.x} ${bethlehem.y}T${hebron.x} ${hebron.y}`;
+      route = `M${nablus.x} ${nablus.y}Q206 225 ${mapCities.القدس.x} ${mapCities.القدس.y}L${bethlehem.x} ${bethlehem.y}L${hebron.x} ${hebron.y}`;
     return `<figure class="atlas-map"><div class="atlas-map-canvas"><svg viewBox="0 0 300 620" role="img" aria-label="${t("خريطة فلسطين", "Map of Palestine")}" focusable="false"><defs><mask id="routeReveal" maskUnits="userSpaceOnUse"><path class="map-route-reveal" pathLength="1" d="${route}"/></mask></defs>${inkMap()}<text class="map-sea" transform="translate(66 236) rotate(-66)">${t("البحر الأبيض المتوسط", "MEDITERRANEAN SEA")}</text><path class="map-route" d="${route}" mask="url(#routeReveal)"/>${towns
       .map(
         ([ar, en, x, y]) =>
           `<g class="map-town"><circle cx="${x}" cy="${y}" r="2.6"/><text x="${x - 7}" y="${y + 3.4}" text-anchor="end">${esc(t(ar, en))}</text></g>`,
       )
-      .join("")}<g class="map-cartouche" transform="translate(18 548)"><text class="map-cartouche-title">${t("فلسطين", "Palestine")}</text><path class="map-cartouche-line" d="M0 9C30 5 60 13 92 8"/><text class="map-cartouche-sub" y="23">${t("أطلس التراث", "HERITAGE ATLAS")}</text></g></svg>${pins}</div><figcaption>${t("الأماكن الاثنا عشر على خريطة فلسطين. اختر مدينة لترى أماكنها.", "The twelve places on the map of Palestine. Choose a city to see its places.")}</figcaption></figure>`;
+      .join("")}<g class="map-cartouche" transform="translate(18 548)"><text class="map-cartouche-title">${t("فلسطين", "Palestine")}</text><path class="map-cartouche-line" d="M0 9C30 5 60 13 92 8"/><text class="map-cartouche-sub" y="23">${t("أطلس التراث", "HERITAGE ATLAS")}</text></g></svg>${pins}</div><figcaption>${t("الأماكن الستة عشر على خريطة فلسطين. اختر مدينة لترى أماكنها.", "The sixteen places on the map of Palestine. Choose a city to see its places.")}</figcaption></figure>`;
   }
   /* The words beside the map. */
   function atlasVerse(catalogue) {
     const t = UI.t,
       swatch = (cls) => `<span class="legend-swatch ${cls}" aria-hidden="true"></span>`,
-      cities = ["نابلس", "بيت لحم", "الخليل"]
+      cities = ["نابلس", "القدس", "بيت لحم", "الخليل"]
         .map((name) => catalogue.cities.find((c) => c.name === name))
         .filter(Boolean)
         .map((c) => {
@@ -295,7 +296,7 @@ const Tatreez = (() => {
           return `<button type="button" class="verse-city" data-act="city-focus" data-id="${esc(c.id)}" data-city="${mapCities[c.name].key}"><strong>${esc(UI.text(c.name))}</strong><small>${UI.number(count)} ${count > 2 && count < 11 && UI.language === "ar" ? "أماكن" : t("مكان", "places")}</small></button>`;
         })
         .join("");
-    return `<div class="manifesto-copy"><p class="manifesto-kicker">${t("ثلاث مدن على خريطة واحدة", "THREE CITIES, ONE MAP")}</p><blockquote class="manifesto-verse"><p class="manifesto-lead">${t("على هذه الأرض ما يستحق الحياة.", "On this earth is what makes life worth living.")}</p><cite>${t("محمود درويش", "Mahmoud Darwish")}</cite></blockquote><p class="manifesto-note">${t("من نابلس شمالًا إلى بيت لحم ثم الخليل جنوبًا، طريقٌ واحد يمرّ بالأماكن الاثني عشر في الأطلس. اختر مدينة لترى أماكنها.", "From Nablus in the north to Bethlehem and then Hebron in the south, one road runs past the twelve places in the atlas. Choose a city to see its places.")}</p><ul class="map-legend"><li>${swatch("sw-city")}${t("مدينة في الأطلس", "A city in the atlas")}</li><li>${swatch("sw-road")}${t("الطريق بين المدن", "The road between them")}</li></ul><div class="verse-cities" role="group" aria-label="${t("مدن الأطلس", "Cities of the atlas")}">${cities}</div></div>`;
+    return `<div class="manifesto-copy"><p class="manifesto-kicker">${t("أربع مدن على خريطة واحدة", "FOUR CITIES, ONE MAP")}</p><blockquote class="manifesto-verse"><p class="manifesto-lead">${t("على هذه الأرض ما يستحق الحياة.", "On this earth is what makes life worth living.")}</p><cite>${t("محمود درويش", "Mahmoud Darwish")}</cite></blockquote><p class="manifesto-note">${t("من نابلس شمالًا إلى القدس وبيت لحم ثم الخليل جنوبًا، طريقٌ واحد يمرّ بالأماكن الستة عشر في الأطلس. اختر مدينة لترى أماكنها.", "From Nablus in the north to Jerusalem, Bethlehem and then Hebron in the south, one road runs past the sixteen places in the atlas. Choose a city to see its places.")}</p><ul class="map-legend"><li>${swatch("sw-city")}${t("مدينة في الأطلس", "A city in the atlas")}</li><li>${swatch("sw-road")}${t("الطريق بين المدن", "The road between them")}</li></ul><div class="verse-cities" role="group" aria-label="${t("مدن الأطلس", "Cities of the atlas")}">${cities}</div></div>`;
   }
   /* The network draws catalogue links: a place in its city, a guide on their tours. */
   function network(catalogue) {

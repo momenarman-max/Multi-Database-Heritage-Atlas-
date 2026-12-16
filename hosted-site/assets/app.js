@@ -228,6 +228,10 @@ async function loadVisitor() {
   sessionBanner();
 }
 const destinationPhotos = {
+  "قبة الصخرة": ["dome-rock.jpg", "قبة الصخرة · القدس"],
+  "البلدة القديمة في القدس": ["jerusalem-old.jpg", "البلدة القديمة في القدس · القدس"],
+  "باب العامود": ["damascus-gate.jpg", "باب العامود · القدس"],
+  "متحف الآثار الفلسطيني": ["rockefeller-museum.jpg", "متحف الآثار الفلسطيني · القدس"],
   "سبسطية": ["sebastia-theatre-4k.jpg", "المسرح الروماني في سبسطية · نابلس"],
   "البلدة القديمة في الخليل": ["hebron.jpg", "الحرم الإبراهيمي · الخليل"],
   "سوق القزازين": ["hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي"],
@@ -350,11 +354,15 @@ async function cards() {
   activeFilters();
   // City and heritage filters may be written in any supported language.
   const filterText = searchWords(query).join(" ");
-  const exactMatches = excluded.length && filterText
+  // A named city or landmark should not disappear behind the top three vector hits.
+  const matchesQuery = labels => translatedTerms(labels).some(
+    label => searchWords(label).join(" ") === filterText,
+  );
+  const exactMatches = filterText && (excluded.length || mode === "meaning")
     ? catalog.sites.filter(site =>
-        translatedTerms([city(site.city_id), ...site.tags]).some(
-          label => searchWords(label).join(" ") === filterText,
-        ),
+        matchesQuery([city(site.city_id)]) ||
+        (excluded.length && matchesQuery(site.tags)) ||
+        (mode === "meaning" && matchesQuery([site.name_ar, ...(site.aliases || [])])),
       )
     : [];
   const exactFilter = exactMatches.length > 0;
@@ -525,6 +533,10 @@ function offers(rows, kind) {
 }
 function itinerary(s) {
   const stops = {
+    "قبة الصخرة": ["تأمّل القبة من الساحة.", "تتبّع أضلاع المبنى الثمانية.", "لاحظ الزخارف الزرقاء حول النوافذ."],
+    "البلدة القديمة في القدس": ["ابدأ من مدخل السوق.", "تأمّل الأقواس فوق الدكاكين.", "تعرّف إلى العطارة في السوق."],
+    "باب العامود": ["انظر إلى البوابة من أعلى الدرج.", "قارن بين البرجين على جانبي المدخل.", "تتبّع تفرّع الطرق نحو الأسواق."],
+    "متحف الآثار الفلسطيني": ["تأمّل الواجهة الحجرية للمتحف.", "تتبّع الأروقة حول البركة.", "قارن بين القطع الأثرية من عصور مختلفة."],
     "البلدة القديمة في الخليل": [
       "ابدأ عند مدخل السوق واقرأ شكل القوس الحجري.",
       "تتبّع مع المرشد كيف تتفرع الحارات عن طريق السوق.",
