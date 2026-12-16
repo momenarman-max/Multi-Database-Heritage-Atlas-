@@ -123,6 +123,27 @@ async function main() {
         }
       }
       console.log("PASS Jerusalem and all four landmarks in both search modes");
+      const mosques = ["قبة الصخرة", "المسجد الصلاحي الكبير"];
+      const churches = ["كنيسة المهد", "بئر يعقوب"];
+      const religious = [...mosques, ...churches];
+      for (const [query, expected] of [
+        ...["ديني", "معلم ديني", "معالم دينية", "مكان مقدس", "دور العبادة",
+          "religious sites", "lieux religieux", "lugares religiosos", "religiöse Orte"].map(q => [q, religious]),
+        ["كنائس", churches], ["مساجد", mosques], ["ديني بدون كنائس", mosques],
+        ["ديني بدون مساجد", churches], ["بدي أزور مكان ديني بالقدس", ["قبة الصخرة"]],
+        ["بدي أزور كنيسة المهد", ["كنيسة المهد"]], ["موقع ديني في الخليل", []],
+      ]) {
+        await search.fill(query);
+        assert.deepEqual((await cards.locator("h3").allTextContents()).sort(), [...expected].sort(), query);
+      }
+      await search.fill("ما بدي معلم ديني");
+      const remaining = await results();
+      assert.ok(remaining.length && remaining.every(r => !religious.includes(r.name)));
+      await search.fill("ديني");
+      await city.selectOption({ label: "بيت لحم" });
+      assert.deepEqual((await results()).map(r => r.name), ["كنيسة المهد"]);
+      await city.selectOption("");
+      console.log("PASS religious places, city filters and exclusions");
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await tag.selectOption("");

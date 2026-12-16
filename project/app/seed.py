@@ -31,7 +31,7 @@ def seed_catalog(database):
     )
     # Backfill missing release fields without replacing operator-provided values.
     for site in SITES:
-        for field in ("aliases", "archived"):
+        for field in ("aliases", "archived", "worship_type"):
             if field in site:
                 database.sites.update_one(
                     {"_id": site["_id"], field: {"$exists": False}},

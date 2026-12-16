@@ -214,6 +214,7 @@ class Integration(unittest.TestCase):
         expected = json.loads(path.read_text(encoding="utf-8"))["catalog"]
         seed_catalog(database)
         database.sites.update_one({"_id": uid("site", 4)}, {"$unset": {"aliases": ""}})
+        database.sites.update_one({"_id": uid("site", 13)}, {"$unset": {"worship_type": ""}})
         database.sites.update_one({"_id": uid("site", 8)}, {"$unset": {"archived": ""}})
         seed_catalog(database)
         for collection in ("sites", "tours", "guides", "guesthouses"):

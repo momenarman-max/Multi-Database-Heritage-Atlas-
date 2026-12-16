@@ -300,7 +300,11 @@ const negativeTerm = new RegExp(
 
 function searchTerms(input) {
   const excluded = [];
-  const positive = input.replace(negativeTerm, (_, space, word) => {
+  const normalized = input.replace(
+    /((?:غير|بدون|باستثناء|ما\s+بدي|من\s+دون)\s+)(?:ال)?(?:معلم|معالم|مكان|أماكن|موقع|مواقع|وجهة|وجهات)\s+(?=(?:ال)?(?:ديني|مقدس|إسلامي|مسيحي))/gu,
+    "$1",
+  );
+  const positive = normalized.replace(negativeTerm, (_, space, word) => {
     excluded.push(...searchWords(word));
     return space;
   }).trim();
@@ -311,20 +315,64 @@ function translatedTerms(fields) {
   return fields.flatMap(field => [field, ...UI.searchTranslations(field)]);
 }
 
+// The vector vocabulary misses short category queries such as "ديني".
+// Keep architecture/archaeology tags separate from the place of worship.
+const worshipTerms = {
+  religious: new Set([
+    "ديني", "دينية", "دينيه", "دينى", "دين", "مقدس", "مقدسة", "مقدسه", "مقدسات",
+    "روحاني", "روحانية", "روحي", "روحية", "عبادة", "عباده", "للعبادة", "للعباده", "صلاة", "للصلاة",
+    "religious", "sacred", "holy", "worship", "spiritual", "religieux", "religieuse", "religieuses",
+    "sacre", "sacree", "culte", "religioso", "religiosa", "religiosos", "religiosas",
+    "sagrado", "sagrada", "religios", "religiose", "religioser", "heilig", "heilige", "gotteshaus",
+  ]),
+  mosque: new Set([
+    "مسجد", "مساجد", "جامع", "جوامع", "اسلامي", "اسلامية", "اسلاميه",
+    "mosque", "mosques", "mosquee", "mosquees", "mezquita", "mezquitas", "moschee", "moscheen",
+  ]),
+  church: new Set([
+    "كنيسة", "كنيسه", "كنائس", "كنايس", "مسيحي", "مسيحية", "مسيحيه",
+    "church", "churches", "eglise", "eglises", "iglesia", "iglesias", "kirche", "kirchen",
+  ]),
+};
+
+function worshipTypes(words) {
+  const types = ["church", "mosque"].filter(type => words.some(w => worshipTerms[type].has(w)));
+  if (types.length) return types;
+  return words.some(w => worshipTerms.religious.has(w)) ? ["church", "mosque"] : [];
+}
+
+function worshipMatches(query) {
+  const types = worshipTypes(searchWords(query));
+  if (!types.length) return null;
+  // Match a city inside the question, including Arabic forms such as بالقدس.
+  const phrase = " " + searchWords(query).map(w => w.replace(/^[بوف]ال/u, "")).join(" ") + " ";
+  const cities = catalog.cities.filter(c => translatedTerms([c.name]).some(label =>
+    phrase.includes(" " + searchWords(label).join(" ") + " "),
+  ));
+  const matches = catalog.sites.filter(site => types.includes(site.worship_type) &&
+    (!cities.length || cities.some(c => c.id === site.city_id)));
+  const named = matches.filter(site => translatedTerms([site.name_ar, ...(site.aliases || [])]).some(label => {
+    const words = searchWords(label);
+    return words.length > 1 && phrase.includes(" " + words.join(" ") + " ");
+  }));
+  return named.length ? named : matches;
+}
+
 function matchesTerm(site, term) {
+  if (worshipTypes([term]).includes(site.worship_type)) return true;
   const fields = [site.name_ar, site.description_ar, city(site.city_id), ...site.tags];
   const phrases = [...translatedTerms(fields), ...(site.aliases || [])];
   return phrases.some(phrase => searchWords(phrase).includes(term));
 }
 
-function discoveryWalk(start, ranked, excludedIds) {
+function discoveryWalk(start, ranked, excludedIds, allowFallback = true) {
   if (!start) return "";
   const neighbors = new Set();
   for (const [a, b] of catalog.near || []) {
     if (a === start._id) neighbors.add(b);
     if (b === start._id) neighbors.add(a);
   }
-  const next = [...ranked, ...catalog.sites].find(
+  const next = (allowFallback ? [...ranked, ...catalog.sites] : ranked).find(
     (s) => s._id !== start._id && !excludedIds.has(s._id) && !s.archived && s.city_id === start.city_id && neighbors.has(s._id),
   );
   if (!next) return "";
@@ -366,7 +414,10 @@ async function cards() {
       )
     : [];
   const exactFilter = exactMatches.length > 0;
-  if (exactFilter) {
+  const worship = mode === "meaning" && !exactFilter ? worshipMatches(query) : null;
+  if (worship !== null) {
+    candidates = worship;
+  } else if (exactFilter) {
     candidates = exactMatches;
   } else if (query) {
     $("#count").textContent = UI.t("جارٍ البحث…", "Searching…");
@@ -406,8 +457,8 @@ async function cards() {
       (!$("#tag").value || s.tags.includes($("#tag").value)),
   );
   if (query && mode === "meaning") {
-    if (!exactFilter) rows = rows.slice(0, 3);
-    walkPanel.innerHTML = discoveryWalk(rows[0], candidates, excludedIds);
+    if (!exactFilter && worship === null) rows = rows.slice(0, 3);
+    walkPanel.innerHTML = discoveryWalk(rows[0], worship === null ? candidates : rows, excludedIds, worship === null);
     UI.translate(walkPanel);
   }
   $("#count").textContent = rows.length
