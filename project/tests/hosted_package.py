@@ -29,6 +29,10 @@ def main():
     files = dict(release_files())
     if not {"assets/index.html", "handler.mjs", "catalog.json"} <= files.keys():
         raise SystemExit("Run this from a Git checkout of the Atlas project.")
+    local = SITE.parent / "project" / "web"
+    for name, data in files.items():
+        if name.startswith("assets/") and (local / Path(name).name).read_bytes() != data:
+            raise SystemExit(f"Local and hosted assets differ: {name}")
     if args.update:
         with ZipFile(ARCHIVE, "w") as archive:
             for name, data in sorted(files.items()):

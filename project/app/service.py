@@ -107,7 +107,9 @@ def site(key):
     version = cached("get", page_key(key)+":version") or "0"
     profile = one("sites", key)
     nearby = cypher("""MATCH (s:Site {id:$id}) OPTIONAL MATCH (s)-[:NEAR]-(n:Site)
-                       RETURN s.id AS id, collect(DISTINCT n{.id,.name}) AS nearby""", id=key)
+                       WHERE NOT coalesce(n.archived, false)
+                       WITH DISTINCT s,n ORDER BY n.id
+                       RETURN s.id AS id, collect(n{.id,.name}) AS nearby""", id=key)
     if not nearby:
         raise ValueError("Site missing from graph")
     with sql() as c:

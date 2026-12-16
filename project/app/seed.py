@@ -29,6 +29,20 @@ def seed_catalog(database):
         {"_id": uid("site", 4), "photo_metadata.caption_ar": "ساحة المهد"},
         {"$set": {"photo_metadata.$.caption_ar": SITES[3]['name_ar']}},
     )
+    # Backfill missing release fields without replacing operator-provided values.
+    for site in SITES:
+        for field in ("aliases", "archived"):
+            if field in site:
+                database.sites.update_one(
+                    {"_id": site["_id"], field: {"$exists": False}},
+                    {"$set": {field: site[field]}},
+                )
+    database.sites.update_one(
+        {"_id": uid("site", 4), "photo_metadata": [
+            {"caption_ar": SITES[3]["name_ar"], "kind": "وصف صورة مقترحة"}
+        ]},
+        {"$set": {"photo_metadata": SITES[3]["photo_metadata"]}},
+    )
     database.tours.update_one(
         {"_id": uid("tour", 4), "name_ar": "مسار ساحة المهد مع ليلى"},
         {"$set": {"name_ar": f"مسار {SITES[3]['name_ar']} مع ليلى"}},
@@ -37,6 +51,11 @@ def seed_catalog(database):
     database.tours.create_index("site_ids")
     database.guesthouses.create_index("site_id")
     database.guides.create_index("languages")
+
+
+def sync_archived_sites():
+    archived = docs.sites.distinct("_id", {"archived": True})
+    cypher("MATCH (s:Site) SET s.archived = s.id IN $archived", archived=archived)
 
 
 def seed():
@@ -49,6 +68,7 @@ def seed():
     for site in SITES:
         node("Site", site["_id"], site["name_ar"])
         edge("Site", "LOCATED_IN", "City", site["_id"], site["city_id"])
+    sync_archived_sites()
     for i, (name, sites) in enumerate(GUIDES, 1):
         node("Guide", uid("guide", i), name)
         for s in sites:

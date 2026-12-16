@@ -1,0 +1,11 @@
+# Match the bytes served by hosted-site/assets on Windows and Linux.
+*.js text eol=crlf
+*.css text eol=crlf
+FONT-LICENSE-*.txt text eol=crlf
+app.js text eol=lf
+design.js text eol=lf
+index.html text eol=lf
+orama.js text eol=lf
+orama-license.txt text eol=lf
+semantic-model-LICENSE.txt text eol=lf
+nablus-photo-credit.txt -text whitespace=cr-at-eol

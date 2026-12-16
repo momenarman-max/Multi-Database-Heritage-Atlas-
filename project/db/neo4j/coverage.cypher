@@ -1,5 +1,6 @@
 MATCH (s:Site {id:$id})
 OPTIONAL MATCH (s)-[:NEAR]-(n:Site)
+WHERE NOT coalesce(n.archived, false)
 WITH s, collect(DISTINCT n) AS nearby
 UNWIND [s]+nearby AS candidate
 MATCH (g:Guide)-[:COVERS]->(candidate)

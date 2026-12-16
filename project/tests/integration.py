@@ -1,4 +1,5 @@
 """Run against a seeded classroom database. Fixtures are removed after each test."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -123,7 +124,7 @@ class Integration(unittest.TestCase):
         self.assertEqual([r["id"] for r in results],[uid("site",2)])
         self.assertEqual(stores.cypher(stores.source("neo4j/recommend.cypher"),id=uid("visitor",2)),[])
         matches = service.search(uid("city",1),"عمارة","ar")
-        self.assertEqual([(r["_id"],r["tours"]) for r in matches], [(SITE,2),(uid("site",3),0)])
+        self.assertEqual([(r["_id"],r["tours"]) for r in matches], [(SITE,2),(uid("site",3),1)])
 
     def test_missing_reference(self):
         key = str(uuid4())
@@ -204,6 +205,19 @@ class Integration(unittest.TestCase):
         self.assertEqual(set(stores.docs.sites.distinct("_id")), first_ids)
         self.assertEqual(audit()["sites"],12)
         self.assertEqual(service.site(SITE)["PostgreSQL"]["stats"]["visits"],before)
+
+    def test_catalog_matches_hosted_release(self):
+        client = stores.docs.client
+        database = client["atlas_test_catalog_" + uuid4().hex]
+        self.addCleanup(client.drop_database, database.name)
+        path = Path(__file__).resolve().parents[2] / "hosted-site" / "catalog.json"
+        expected = json.loads(path.read_text(encoding="utf-8"))["catalog"]
+        seed_catalog(database)
+        database.sites.update_one({"_id": uid("site", 4)}, {"$unset": {"aliases": ""}})
+        database.sites.update_one({"_id": uid("site", 8)}, {"$unset": {"archived": ""}})
+        seed_catalog(database)
+        for collection in ("sites", "tours", "guides", "guesthouses"):
+            self.assertEqual(list(database[collection].find().sort("_id", 1)), expected[collection])
 
     def test_legacy_manger_square_is_renamed_in_place(self):
         client = stores.docs.client
