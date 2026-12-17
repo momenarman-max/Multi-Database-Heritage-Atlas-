@@ -275,31 +275,21 @@ async function check(name, run) {
     await check(
       "hero scenes change the photograph and its accessible caption",
       async () => {
-        await page.locator('[data-act="hero-scene"]').nth(1).click();
-        await page.waitForFunction(
-          () =>
-            document
-              .querySelector(".hero-visual .is-active")
-              .getAttribute("src") === "/nativity.jpg",
-        );
-        assert.ok(
-          (await page.locator(".hero-caption").textContent()).includes(
-            "بيت لحم",
-          ),
-        );
-        assert.equal(
-          await page
-            .locator('[data-act="hero-scene"][aria-pressed="true"]')
-            .count(),
-          1,
-        );
-        await page.locator('[data-act="hero-scene"]').nth(0).click();
-        await page.waitForFunction(
-          () =>
-            document
-              .querySelector(".hero-visual .is-active")
-              .getAttribute("src") === "/aqaba.jpg",
-        );
+        for (const [city, file] of [
+          ["القدس", "dome-rock.jpg"],
+          ["بيت لحم", "nativity.jpg"],
+          ["الخليل", "aqaba.jpg"],
+        ]) {
+          const button = page.getByRole("button", { name: "اعرض مشهدًا من " + city, exact: true });
+          await button.click();
+          const image = page.locator(`.hero-visual .is-active[src="/${file}"]`);
+          await image.waitFor();
+          const caption = await page.locator(".hero-caption").textContent();
+          assert.ok(caption.includes(city));
+          assert.equal(await image.getAttribute("alt"), caption);
+          assert.equal(await button.getAttribute("aria-pressed"), "true");
+          assert.equal(await page.locator('[data-act="hero-scene"][aria-pressed="true"]').count(), 1);
+        }
       },
     );
     await check(
@@ -984,8 +974,10 @@ async function check(name, run) {
         assert.equal(await page.locator(".route-stop").count(), 2);
         assert.equal(await page.locator(".route-transfer").count(), 1);
         assert.equal(await page.locator(".walk-progress [role=status]").textContent(), "");
-        assert.ok((await mapUrl()).searchParams.get("origin").startsWith(catalogue.sites[0].name_ar));
-        assert.ok((await mapUrl()).searchParams.get("destination").startsWith(catalogue.sites[3].name_ar));
+        // The Old City of Hebron and the Church of the Nativity have explicit walking pins.
+        const pinned = (await mapUrl()).searchParams;
+        assert.equal(pinned.get("origin"), "31.5246969,35.108797");
+        assert.equal(pinned.get("destination"), "31.7043034,35.2075288");
 
         const offer = catalogue.tours.find((o) => o.site_ids.includes(second));
         await page
@@ -1004,6 +996,9 @@ async function check(name, run) {
         await page.reload();
         await page.locator(".route-stop").first().waitFor();
         assert.equal(await page.locator(".route-stop").count(), 2);
+        const reordered = (await mapUrl()).searchParams;
+        assert.equal(reordered.get("origin"), pinned.get("destination"));
+        assert.equal(reordered.get("destination"), pinned.get("origin"));
         assert.equal(
           (await page.locator('#mainNav a[href="#/plan"]').getAttribute(
             "data-count",

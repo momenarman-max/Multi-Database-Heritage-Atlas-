@@ -1,0 +1,36 @@
+name: Atlas release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test the hosted atlas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Compare the website, local assets and downloadable archive
+        run: python3 project/tests/hosted_package.py
+      - name: Build the Sites Worker and check the Vercel entry point
+        working-directory: hosted-site
+        run: |
+          node build.mjs
+          node --check dist/server/index.js
+          test -s assets/index.html
+      - name: Check semantic search
+        run: node hosted-site/bonus/check-search.mjs
+      - name: Test sign-in, booking and request origins with an in-memory database
+        run: node --test project/tests/hosted-origins.mjs

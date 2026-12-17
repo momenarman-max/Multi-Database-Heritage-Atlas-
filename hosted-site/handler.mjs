@@ -19,7 +19,15 @@ async function handle(req,env){
     const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',ttf:'font/ttf',woff2:'font/woff2',jpg:'image/jpeg',bin:'application/octet-stream',txt:'text/plain; charset=utf-8'};
     return new Response(req.method==='HEAD'?null:bytes(assets[file]),{headers:{'Content-Type':mime[file.split('.').pop()],'X-Content-Type-Options':'nosniff'}});
   }
-  if(post && (req.headers.get('Origin')!==url.origin || !req.headers.get('Content-Type')?.startsWith('application/json')))return fail('',403);
+  if(post){
+    const origin = req.headers.get('Origin');
+    // The Vercel rewrite forwards the browser's original Origin to the Sites Worker.
+    const vercelForm = url.origin === 'https://palestine-heritage-atlas-main.wael2yasser3.chatgpt.site'
+      && origin === 'https://multi-database-heritage-atlas.vercel.app'
+      && req.headers.get('Sec-Fetch-Site') === 'same-origin';
+    const type = req.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+    if ((origin !== url.origin && !vercelForm) || type !== 'application/json') return fail('',403);
+  }
   let data={};
   if(post){const raw=await req.text();if(raw.length>8192)return fail();try{data=JSON.parse(raw);}catch{return fail();}if(!data||typeof data!=='object')return fail();}
   const db=env.DB;
