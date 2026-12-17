@@ -819,6 +819,77 @@ function placeCard(id, name) {
     "</strong></span></a>"
   );
 }
+// Historic photographs already published with the atlas, shown beside today's view of the same spot.
+// Hebron's plate reads "Hebron. Showing the mosque…": the print opens close on the Haram, with a pin.
+// The Jacob's Well plate reads "Puits de la Samaritaine": the well in the open, before the church rose over it.
+const thenAndNow = {
+  "البلدة القديمة في الخليل": {
+    key: "hebron",
+    file: "hebron-historic-view.jpg",
+    date: ["صورة تاريخية", "Historic photograph"],
+    pin: ["الحرم الإبراهيمي", "Ibrahimi Mosque"],
+    zoom: ["قرّب على الحرم", "Close in on the mosque"],
+    note: [
+      "المبنى الطويل ذو المئذنتين في قلب الصورة القديمة هو الحرم الإبراهيمي نفسه: المئذنتان والسور ذاتها التي تراها اليوم من درجه الكبير.",
+      "The long building with two minarets at the heart of the old view is the Ibrahimi Mosque itself: the same minarets and walls you see today from its wide stairway.",
+    ],
+    credit: [
+      "البلدة القديمة في الخليل والحرم الإبراهيمي · صورة تاريخية من مكتبة الكونغرس",
+      "Hebron Old City and the Ibrahimi Mosque · historical photograph, Library of Congress",
+    ],
+  },
+  "بئر يعقوب": {
+    key: "well",
+    file: "jacobs-well.jpg",
+    date: ["نحو ١٨٩٠–١٩٠٠", "Around 1890–1900"],
+    note: [
+      "كانت البئر في العراء بين الحجارة، يستقي منها أهل بلاطة بجرارهم. بُنيت الكنيسة فوقها لاحقًا، ففوهتها اليوم في سرداب الكنيسة.",
+      "The well once lay in the open among the stones, where Balata's women came with their jars. A church was later built over it, and its mouth now lies in the crypt.",
+    ],
+    credit: ["بئر يعقوب نحو ١٨٩٠–١٩٠٠ · مكتبة الكونغرس", "Jacob’s Well, circa 1890–1900 · Library of Congress"],
+  },
+};
+function thenNow(s, photo) {
+  const old = thenAndNow[s.name_ar];
+  if (!old || !photo) return "";
+  const t = (pair) => UI.t(pair[0], pair[1]),
+    print = (file, alt, label, stamp, kind, extra) =>
+      '<div class="then-now-photo ' +
+      kind +
+      '"><div class="then-now-window"><img src="/' +
+      file +
+      '" alt="' +
+      esc(alt) +
+      '" loading="lazy" decoding="async">' +
+      extra +
+      '</div><p class="then-now-label"><b>' +
+      label +
+      "</b><span>" +
+      stamp +
+      "</span></p></div>";
+  const pin = old.pin ? '<span class="then-pin" aria-hidden="true"><i></i><b>' + t(old.pin) + "</b></span>" : "",
+    zoom = old.zoom
+      ? '<button type="button" class="then-zoom" data-act="then-zoom" aria-pressed="true">' + t(old.zoom) + "</button>"
+      : "";
+  return (
+    '<figure class="then-now" data-place="' +
+    old.key +
+    '"><div class="then-now-head"><p class="eyebrow">' +
+    UI.t("زمان واليوم", "Then and now") +
+    "</p><h3>" +
+    UI.t("المكان نفسه بين زمنين", "One place, two times") +
+    "</h3></div>" +
+    '<div class="then-now-pair">' +
+    print(old.file, t(old.credit), UI.t("زمان", "Then"), t(old.date), "is-then is-zoomed", pin + zoom) +
+    '<span class="then-now-seam" aria-hidden="true"></span>' +
+    print(photo[0], photo[1], UI.t("اليوم", "Today"), esc(s.name_ar === "بئر يعقوب" ? UI.t("سرداب الكنيسة", "The church crypt") : UI.t("الحرم من درجه", "From the stairway")), "is-now", "") +
+    '</div><p class="then-now-note"><span aria-hidden="true">✦</span>' +
+    t(old.note) +
+    "</p><figcaption>" +
+    esc(t(old.credit)) +
+    "</figcaption></figure>"
+  );
+}
 function site(data) {
   const { site: s, tours, guesthouses } = data.MongoDB,
     { stats, reviews } = data.PostgreSQL,
@@ -868,6 +939,7 @@ function site(data) {
     (s._id === catalog.sites[0]._id
       ? '<p>تحتفظ البلدة القديمة بنسيج عمراني تشكّل في العصر المملوكي، وتكشف أسواقها وحاراتها علاقة التجارة بالحياة اليومية حول الحرم الإبراهيمي. أُدرجت على قائمة التراث العالمي عام ٢٠١٧. <a class="under" href="https://whc.unesco.org/en/list/1565/">صفحة الموقع لدى اليونسكو</a></p>'
       : "") +
+    thenNow(s, photo) +
     "</section>" +
     itinerary(s) +
     '<section id="tours"><h2>جولات مع المرشدين</h2><div class="experience-list">' +
@@ -1687,6 +1759,12 @@ document.addEventListener("click", async (event) => {
     id = b.dataset.id;
   if (act === "retry") return catalog ? route() : start();
   if (act === "hero-scene") return UI.selectScene(b);
+  if (act === "then-zoom") {
+    const zoomed = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(zoomed));
+    b.closest(".then-now-photo").classList.toggle("is-zoomed", zoomed);
+    return;
+  }
   if (act === "gallery-view") return UI.setGalleryMode(b.dataset.mode);
   if (act === "interest-focus") {
     $("#city").value = "";

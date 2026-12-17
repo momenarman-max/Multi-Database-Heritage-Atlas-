@@ -7878,6 +7878,384 @@ html[dir="rtl"] .filters select {
 
 
 /* ==========================================================================
+   Place page: the photograph settles into a frame, then and now, notes from visitors
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .motion-ready .site-hero {
+      animation: site-hero-frame linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75vh;
+    }
+  }
+}
+@keyframes site-hero-frame {
+  to {
+    clip-path: inset(0 2.6vw 0 round 0 0 34px 34px);
+  }
+}
+.then-now {
+  position: relative;
+  margin: 56px 0 14px;
+  padding: 30px clamp(18px, 3vw, 34px) 26px;
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fffaf0 0%, transparent 70%),
+    #efe6d6;
+  box-shadow:
+    inset 0 0 0 1px #d9c7a6,
+    inset 0 0 0 7px #efe6d6,
+    inset 0 0 0 8px #d9c7a680;
+}
+.then-now-head {
+  text-align: center;
+}
+.then-now-head .eyebrow {
+  margin: 0 0 4px;
+  color: var(--terracotta);
+}
+.then-now-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 400;
+}
+.then-now-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 34px;
+  margin-top: 26px;
+  padding-inline: 4px;
+}
+.then-now-photo {
+  position: relative;
+  margin: 0;
+  padding: 11px 11px 0;
+  background: #fffdf8;
+  box-shadow:
+    0 1px 0 #00000010,
+    0 22px 34px -24px #191919b3;
+  transition:
+    rotate 0.5s var(--ease),
+    translate 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+/* Paper photo corners, as in a family album. */
+.then-now-window:before,
+.then-now-window:after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, #b89a6c 50%, transparent 50%);
+  filter: drop-shadow(1px 1px 1px #0000002e);
+  pointer-events: none;
+}
+.then-now-window:before {
+  top: 0;
+  left: 0;
+}
+.then-now-window:after {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+.then-now-photo.is-then {
+  rotate: -1.8deg;
+}
+.then-now-photo.is-now {
+  rotate: 1.4deg;
+  translate: 0 16px;
+}
+.then-now-photo:hover {
+  rotate: 0deg;
+  translate: 0 -4px;
+  z-index: 3;
+  box-shadow:
+    0 1px 0 #00000010,
+    0 30px 44px -26px #191919c7;
+}
+.then-now-window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #ebe3d5;
+}
+.then-now[data-place="well"] .then-now-window {
+  aspect-ratio: 3 / 4;
+}
+.then-now-window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.9s cubic-bezier(0.6, 0, 0.25, 1);
+}
+.then-now-photo.is-then img {
+  filter: sepia(0.4) contrast(1.06) brightness(1.02);
+}
+/* Hebron: the mosque sits small in the middle of a wide view, so the print opens close on it. */
+.then-now[data-place="hebron"] .is-then img {
+  transform-origin: 46.4% 37.4%;
+}
+.then-now[data-place="hebron"] .is-then.is-zoomed img {
+  scale: 2.6;
+}
+.then-pin {
+  position: absolute;
+  left: 46.4%;
+  top: 37.4%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  translate: -50% -100%;
+  pointer-events: none;
+}
+.then-pin b {
+  order: -1;
+  margin-bottom: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--terracotta);
+  color: #fffaf0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -6px #000000a0;
+}
+.then-pin i {
+  position: relative;
+  width: 2px;
+  height: 22px;
+  background: var(--terracotta);
+}
+.then-pin i:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fffaf0;
+  border-radius: 50%;
+  background: var(--terracotta);
+  translate: -50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .then-pin i:after {
+    animation: then-pin-pulse 2.4s ease-out infinite;
+  }
+}
+@keyframes then-pin-pulse {
+  0% {
+    box-shadow: 0 0 0 0 #b85c38a6;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px #b85c3800;
+  }
+}
+.then-zoom {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-start: 10px;
+  z-index: 2;
+  min-height: 34px;
+  padding: 5px 13px;
+  border: 1px solid #fffaf080;
+  border-radius: 999px;
+  background: #191919b0;
+  color: #fffaf0;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s;
+}
+.then-zoom:hover {
+  background: var(--terracotta);
+}
+.then-zoom[aria-pressed="false"]:before {
+  content: "＋ ";
+}
+.then-zoom[aria-pressed="true"]:before {
+  content: "－ ";
+}
+.then-now-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 4px 12px;
+}
+.then-now-label b {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+.is-then .then-now-label b {
+  color: #7a5a35;
+}
+.is-now .then-now-label b {
+  color: var(--terracotta);
+}
+.then-now-label span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+/* A running stitch joins the two prints. */
+.then-now-seam {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--paper, #fbf7ef);
+  box-shadow:
+    0 0 0 1px #d9c7a6,
+    0 8px 18px -10px #0000007a;
+  translate: -50% 0;
+}
+.then-now-seam:before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='%23b85c38' stroke-width='1.4'%3E%3Crect x='4.5' y='4.5' width='11' height='11'/%3E%3Crect x='4.5' y='4.5' width='11' height='11' transform='rotate(45 10 10)'/%3E%3C/g%3E%3Ccircle cx='10' cy='10' r='2' fill='%2334453c'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.then-now-note {
+  display: flex;
+  gap: 12px;
+  max-width: 62ch;
+  margin: 40px auto 0;
+  padding: 16px 20px;
+  border-inline-start: 2px solid var(--terracotta);
+  background: #fffdf8b3;
+  font-size: 1rem;
+  line-height: 1.85;
+}
+.then-now-note > span {
+  color: var(--terracotta);
+}
+.then-now figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .then-now-pair {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .then-now[data-place="well"] .then-now-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .then-now[data-place="well"] .then-now-photo {
+    padding: 7px 7px 0;
+  }
+  .then-now[data-place="well"] .then-now-label {
+    flex-direction: column;
+    gap: 0;
+  }
+  .then-now[data-place="well"] .then-now-label span {
+    font-size: 0.75rem;
+  }
+  .then-now-photo.is-now {
+    translate: 0 0;
+  }
+  .then-now-seam {
+    display: none;
+  }
+}
+/* Reviews read like notes left at the guesthouse desk: paper, a stitched edge, a quotation mark. */
+.review-grid {
+  gap: 26px;
+  padding-top: 6px;
+}
+.review {
+  position: relative;
+  padding: 30px 28px 24px;
+  border: 0;
+  border-radius: 3px;
+  background: #fffdf8;
+  box-shadow: 0 16px 30px -24px #34453c80;
+  rotate: -0.7deg;
+  transition:
+    rotate 0.4s var(--ease),
+    translate 0.4s var(--ease);
+}
+.review:nth-child(even) {
+  rotate: 0.8deg;
+}
+.review:hover {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+.review::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed #c8ad83;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.review::after {
+  content: "”";
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 20px;
+  color: var(--terracotta);
+  font-family: Georgia, serif;
+  font-size: 4.2rem;
+  line-height: 1;
+  opacity: 0.28;
+}
+html[dir="ltr"] .review::after {
+  content: "“";
+}
+.review p {
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+.review-summary strong {
+  color: var(--terracotta);
+}
+/* While a photograph is still on its way, a faint keffiyeh net fills its place. */
+.gallery-frame,
+.then-now-window {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M0 13 13 0 26 13 13 26z' fill='none' stroke='%2334453c' stroke-opacity='.16' stroke-width='1.2'/%3E%3Ccircle cx='13' cy='13' r='1.7' fill='%2334453c' fill-opacity='.18'/%3E%3C/svg%3E");
+  background-color: #ebe3d5;
+  background-size: 26px 26px;
+}
+.site-hero {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M0 15 15 0 30 15 15 30z' fill='none' stroke='%23f3ede2' stroke-opacity='.12' stroke-width='1.2'/%3E%3Ccircle cx='15' cy='15' r='1.8' fill='%23f3ede2' fill-opacity='.14'/%3E%3C/svg%3E");
+  background-size: 30px 30px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-frame {
+    animation: keffiyeh-drift 14s linear infinite;
+  }
+}
+@keyframes keffiyeh-drift {
+  to {
+    background-position: 260px 0;
+  }
+}
+
+
+/* ==========================================================================
    The opening, dressed: a stitched frame with tatreez stars in its corners, a warm
    light behind the map, a gilded name with a thread sewn under it, and a window
    that opens from the middle onto the page.
@@ -8054,6 +8432,29 @@ html[lang="ar"] .opening-cities {
 /* The page's scroll bar in the atlas's own colours. */
 html {
   scrollbar-color: #8c6f4a #efe6d6;
+}
+/* The two prints are laid down on the album page as it comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .then-now-photo {
+      animation: print-laid linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 32%;
+    }
+    .then-now-photo.is-now {
+      animation-range: entry 15% cover 40%;
+    }
+  }
+}
+@keyframes print-laid {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotate(-5deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 
