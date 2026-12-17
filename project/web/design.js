@@ -964,7 +964,7 @@ const UI = (() => {
     const sceneNames = ["الخليل", "القدس", "بيت لحم", "نابلس"].filter((name) =>
       catalogue.cities.some((c) => c.name === name),
     );
-    const sceneNavigation = `<div class="hero-scenes" role="group" aria-label="${t("مشاهد من فلسطين", "Scenes from Palestine")}"><p class="scene-heading">${t("نافذة على المكان", "A WINDOW INTO THE PLACE")}</p><div class="scene-options">${sceneNames
+    const sceneNavigation = `<div class="hero-scenes" role="group" aria-label="${t("مشاهد من فلسطين", "Scenes from Palestine")}"><div class="scene-head"><p class="scene-heading">${t("نافذة على المكان", "A WINDOW INTO THE PLACE")}</p><button type="button" class="scene-pause" aria-pressed="false" data-pause="${t("إيقاف التنقل", "Pause")}" data-play="${t("تابع التنقل", "Play")}">${t("إيقاف التنقل", "Pause")}</button></div><div class="scene-options">${sceneNames
       .map((name, i) => {
         const d = cityScene(name);
         return `<button type="button" class="scene-option" data-act="hero-scene" data-file="${d.photo}" data-caption="${esc(text(d.caption))}" aria-pressed="${i === 0}" aria-label="${esc(t("اعرض مشهدًا من ", "View a scene from ") + text(name))}">${image(d.photo, "")}<span>${esc(text(name))}</span></button>`;
@@ -982,7 +982,10 @@ const UI = (() => {
       .join("")}</div></div>`;
     return `<div class="hero-stage"><section class="cinema-hero" aria-labelledby="heroTitle"><div class="hero-words" aria-hidden="true"><span>${t("مكان", "Place")}</span><span>${t("وناس", "People")}</span></div>
       <figure class="hero-visual"><img class="hero-scene-image is-active" src="/aqaba.jpg" alt="${t("حارة العقابة التاريخية في الخليل", "Al Aqaba Quarter in Hebron")}" width="960" height="540" fetchpriority="high" decoding="async"><img class="hero-scene-image" src="/aqaba.jpg" alt="" width="960" height="540" aria-hidden="true" decoding="async"></figure>
-      <div class="hero-content"><p class="eyebrow">${t("فلسطين، كما تُعاش", "PALESTINE, AS IT IS LIVED")}</p><h1 id="heroTitle" class="hero-title">${t("هنا، تستمرّ<br>الحكاية.", "A place.<br>A thousand<br><em>stories.</em>")}</h1><p>${t("حارات تحمل الذاكرة، وحرف يرويها أهلها. اكتشف التراث الحي، وخذ وقتك في التعرّف إليه.", "Walk its old streets. Meet the people who keep its crafts alive. Discover the living heritage of Palestine, at your own pace.")}</p><button class="button-light" data-act="explore">${t("استكشف فلسطين", "Explore Palestine")}</button></div>
+      <div class="hero-content"><p class="eyebrow">${t("فلسطين، كما تُعاش", "PALESTINE, AS IT IS LIVED")}</p><h1 id="heroTitle" class="hero-title">${t("هنا، تستمرّ<br>الحكاية.", "A place.<br>A thousand<br><em>stories.</em>")
+        .split("<br>")
+        .map((line) => `<span class="title-line">${line}</span>`)
+        .join("")}</h1><p>${t("حارات تحمل الذاكرة، وحرف يرويها أهلها. اكتشف التراث الحي، وخذ وقتك في التعرّف إليه.", "Walk its old streets. Meet the people who keep its crafts alive. Discover the living heritage of Palestine, at your own pace.")}</p><button class="button-light" data-act="explore">${t("استكشف فلسطين", "Explore Palestine")}</button></div>
       ${sceneNavigation}
       <div class="hero-bottom"><span class="hero-caption" aria-live="polite">${t("حارة العقابة · الخليل، فلسطين", "Al Aqaba Quarter · Hebron, Palestine")}</span><button class="text-link" data-act="introduction"><span class="hero-scroll-line" aria-hidden="true"></span>${t("للحكاية بقية", "There is more to the story")}</button></div>
     </section></div>
@@ -1106,6 +1109,10 @@ const UI = (() => {
     }
     if (motion.matches || !root) return;
     const hero = root.querySelector(".cinema-hero");
+    // No city changes while the hero is out of sight.
+    hero
+      ?.querySelector(".hero-scenes")
+      ?.classList.toggle("is-away", window.scrollY > hero.offsetHeight * 0.8);
     if (hero && window.scrollY < hero.offsetHeight + 100) {
       const progress = Math.max(
         0,
@@ -1224,6 +1231,7 @@ const UI = (() => {
       }
     }
     setGalleryMode(galleryMode);
+    playScenes(scope);
     scrollFrame();
   }
   window.addEventListener(
@@ -1257,6 +1265,52 @@ const UI = (() => {
     document
       .getElementById("menuToggle")
       .setAttribute("aria-expanded", "false");
+  }
+  /* The hero walks through the four cities by itself. The progress line under the
+   * chosen city is a CSS animation, so hovering or focusing the hero simply pauses it,
+   * and its end moves on to the next city. Choosing a city or pausing stops the walk. */
+  function playScenes(scope) {
+    const box = scope.querySelector(".hero-scenes"),
+      hero = scope.querySelector(".cinema-hero"),
+      pause = box?.querySelector(".scene-pause");
+    if (!box || !hero || !pause) return;
+    const signal = interactionController.signal,
+      caption = hero.querySelector(".hero-caption");
+    const setPlaying = (on) => {
+      box.classList.toggle("is-playing", on);
+      pause.setAttribute("aria-pressed", String(!on));
+      pause.textContent = on ? pause.dataset.pause : pause.dataset.play;
+      // A caption read aloud every seven seconds would talk over the page.
+      caption?.setAttribute("aria-live", on ? "off" : "polite");
+    };
+    const hold = () =>
+      box.classList.toggle(
+        "is-held",
+        document.hidden || hero.matches(":hover, :focus-within"),
+      );
+    pause.hidden = motion.matches;
+    setPlaying(!motion.matches);
+    pause.addEventListener("click", () => setPlaying(!box.classList.contains("is-playing")), { signal });
+    box.addEventListener(
+      "click",
+      (event) => {
+        if (event.target.closest('[data-act="hero-scene"]')) setPlaying(false);
+      },
+      { signal },
+    );
+    box.addEventListener(
+      "animationend",
+      (event) => {
+        if (event.animationName !== "scene-progress" || !box.classList.contains("is-playing")) return;
+        const options = Array.from(box.querySelectorAll('[data-act="hero-scene"]')),
+          current = options.findIndex((o) => o.getAttribute("aria-pressed") === "true");
+        selectScene(options[(current + 1) % options.length]);
+      },
+      { signal },
+    );
+    for (const type of ["pointerenter", "pointerleave", "focusin", "focusout"])
+      hero.addEventListener(type, () => requestAnimationFrame(hold), { signal });
+    document.addEventListener("visibilitychange", hold, { signal });
   }
   async function selectScene(button) {
     if (!root) return;
