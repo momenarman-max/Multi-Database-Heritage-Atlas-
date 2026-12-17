@@ -1015,7 +1015,17 @@ const UI = (() => {
     <section id="introduction" class="heritage-intro wrap chapter"><div class="intro-copy reveal"><p class="eyebrow">${t("ذاكرة المكان، حياة الناس", "THE LIVING HERITAGE")}</p><h2>${t("أكثر من مكان.<br>حياة تُروى.", "Not just places.<br><em>Ways of life.</em>")}</h2><p>${t("في الأزقة القديمة، خلف كل باب حكاية. في الزجاج المصنوع يدويًا، وفي تفاصيل الحجر، يبقى التراث جزءًا من الحياة اليومية.", "In the old streets, every doorway holds a story. In hand-worked glass and the details of stone, heritage remains part of everyday life.")}</p><p>${t("هذا الأطلس دعوة لتقترب: من المكان، ومن الناس الذين يعرفونه، ومن تجربة تترك فيك أثرًا.", "This atlas is an invitation to look closer: at a place, the people who know it, and the experiences that stay with you.")}</p>${interests}</div><div class="intro-mosaic"><figure class="intro-image reveal image-reveal">${image("hebron-glass.jpg", "من حرفة المدينة: الزجاج الخليلي")}<figcaption>${t("من حرفة المدينة: الزجاج الخليلي", "The craft of the city: Hebron glass")}</figcaption></figure><figure class="mosaic-detail reveal">${image("aqaba.jpg", "حارة العقابة التاريخية · الخليل")}<figcaption>${t("حكايات في الحجر.", "Stories, set in stone.")}</figcaption></figure><span class="mosaic-word" aria-hidden="true">${t("أثر.", "Traces.")}</span></div></section>
     <section class="manifesto wrap" aria-label="${t("عن الأطلس", "About the atlas")}"><div>${Tatreez.atlasVerse(catalogue)}${Tatreez.atlasMap(catalogue)}</div></section>
     ${marquee(catalogue)}
-    <section id="explore" class="explore-section wrap chapter"><p class="eyebrow reveal">${t("اقترب من التفاصيل", "LOOK A LITTLE CLOSER")}</p><div class="section-label reveal"><h2 class="section-title">${t("لكل مكان حكاية.", "Every place,<br><em>a story.</em>")}</h2><p>${t("أسواق، حارات، وآثار. اختر ما يلفتك، وتعرّف إلى تفاصيله ومرشديه وخدماته القريبة.", "Markets, lanes and archaeology. Find your place, meet its guides and discover what is nearby.")}</p></div><div class="filters"><label>${t("ابحث عن موقع", "Find a place")}<input id="search" type="search" placeholder="${t("اسم الموقع أو وصفه", "A place, a craft, a story…")}"></label><fieldset class="search-method"><legend>${t("طريقة البحث", "Search method")}</legend><div class="search-method-options"><label><input type="radio" name="search-mode" value="name" checked> ${t("بالاسم أو التهجئة", "Name or spelling")}</label><label><input type="radio" name="search-mode" value="meaning"> ${t("بمعنى الوصف", "Meaning of the description")}</label></div></fieldset><label>${t("المدينة", "City")}<select id="city"><option value="">${t("كل المدن", "All cities")}</option>${catalogue.cities.map((c) => `<option value="${esc(c.id)}">${esc(text(c.name))}</option>`).join("")}</select></label><label>${t("التراث", "Your interest")}<select id="tag"><option value="">${t("كل الأنواع", "All interests")}</option>${["آثار", "حرف", "عمارة"].map((tag) => `<option value="${tag}">${text(tag)}</option>`).join("")}</select></label></div><div class="active-filters" id="activeFilters" hidden></div><div class="gallery-toolbar"><p id="count" role="status" aria-live="polite"></p><div class="gallery-view-options" role="group" aria-label="${t("طريقة عرض الأماكن", "Browse places as")}"><button type="button" data-act="gallery-view" data-mode="gallery" aria-controls="cards" aria-pressed="${galleryMode === "gallery"}"><span class="view-glyph glyph-gallery" aria-hidden="true"></span>${t("معرض الصور", "Photo gallery")}</button><button type="button" data-act="gallery-view" data-mode="notebook" aria-controls="cards" aria-pressed="${galleryMode === "notebook"}"><span class="view-glyph glyph-notebook" aria-hidden="true"></span>${t("دفتر الأماكن", "Field notes")}</button><button type="button" data-act="gallery-view" data-mode="index" aria-controls="cards" aria-pressed="${galleryMode === "index"}"><span class="view-glyph glyph-index" aria-hidden="true"></span>${t("الفهرس", "Index")}</button></div></div><div id="discovery-walk"></div><div class="editorial-gallery" id="cards" data-layout="${galleryMode}"></div></section>
+    <section id="explore" class="explore-section wrap chapter"><p class="eyebrow reveal">${t("اقترب من التفاصيل", "LOOK A LITTLE CLOSER")}</p><div class="section-label reveal"><h2 class="section-title">${t("لكل مكان حكاية.", "Every place,<br><em>a story.</em>")}</h2><p>${t("أسواق، حارات، وآثار. اختر ما يلفتك، وتعرّف إلى تفاصيله ومرشديه وخدماته القريبة.", "Markets, lanes and archaeology. Find your place, meet its guides and discover what is nearby.")}</p></div><div class="filters"><label class="search-box">${t("ابحث عن موقع", "Find a place")}<span class="search-field"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="search" type="search" placeholder="${t("اسم الموقع أو وصفه", "A place, a craft, a story…")}"></span></label><fieldset class="search-method" hidden><legend>${t("طريقة البحث", "Search method")}</legend><div class="search-method-options"><label><input type="radio" name="search-mode" value="name" checked> ${t("بالاسم أو التهجئة", "Name or spelling")}</label><label><input type="radio" name="search-mode" value="meaning"> ${t("بمعنى الوصف", "Meaning of the description")}</label></div></fieldset><label>${t("المدينة", "City")}<select id="city"><option value="">${t("كل المدن", "All cities")}</option>${catalogue.cities.map((c) => `<option value="${esc(c.id)}">${esc(text(c.name))}</option>`).join("")}</select></label><label>${t("التراث", "Your interest")}<select id="tag"><option value="">${t("كل الأنواع", "All interests")}</option>${["آثار", "حرف", "عمارة"].map((tag) => `<option value="${tag}">${text(tag)}</option>`).join("")}</select></label><div class="search-suggest" role="group" aria-label="${t("اقتراحات للبحث", "Search ideas")}"><span aria-hidden="true">${t("جرّب:", "Try:")}</span>${[
+      ["شغل الزجاج اليدوي", "Hand-blown glass"],
+      ["كنيسة تاريخية", "A historic church"],
+      ["مكان ديني بالقدس", "A sacred place in Jerusalem"],
+      ["سوق قديم", "An old market"],
+    ]
+      .map(([ar, en]) => {
+        const query = t(ar, en);
+        return `<button type="button" data-suggest="${esc(query)}">${esc(query)}</button>`;
+      })
+      .join("")}</div></div><div class="active-filters" id="activeFilters" hidden></div><div class="gallery-toolbar"><p id="count" role="status" aria-live="polite"></p><div class="gallery-view-options" role="group" aria-label="${t("طريقة عرض الأماكن", "Browse places as")}"><span class="view-label" aria-hidden="true">${t("اعرضها كـ", "View as")}</span><button type="button" data-act="gallery-view" data-mode="gallery" aria-controls="cards" aria-pressed="${galleryMode === "gallery"}"><span class="view-glyph glyph-gallery" aria-hidden="true"></span>${t("معرض الصور", "Photo gallery")}</button><button type="button" data-act="gallery-view" data-mode="notebook" aria-controls="cards" aria-pressed="${galleryMode === "notebook"}"><span class="view-glyph glyph-notebook" aria-hidden="true"></span>${t("دفتر الأماكن", "Field notes")}</button><button type="button" data-act="gallery-view" data-mode="index" aria-controls="cards" aria-pressed="${galleryMode === "index"}"><span class="view-glyph glyph-index" aria-hidden="true"></span>${t("الفهرس", "Index")}</button></div></div><div id="discovery-walk"></div><div class="editorial-gallery" id="cards" data-layout="${galleryMode}"></div></section>
     ${Tatreez.band()}
     <section id="cities" class="destinations-section chapter"><div class="wrap"><p class="eyebrow reveal">${t("مدن تُكتشف على مهل", "TAKE THE LONG WAY")}</p><div class="section-label reveal"><h2 class="section-title">${t("أربع مدن.<br>عوالم من الحكايات.", "Four cities.<br><em>Many worlds.</em>")}</h2><p>${t("تتغيّر المدينة، ويبقى فضول الاكتشاف. اتبع ما يلفتك من حارة إلى أخرى.", "A different rhythm in every city. Follow your curiosity from one street to the next.")}</p></div><div class="destination-story"><div class="destination-visual" aria-hidden="true">${cities
       .map((c, i) => {
@@ -1230,8 +1240,24 @@ const UI = (() => {
         if (section) sectionObserver.observe(section);
       }
     }
+    // A suggested search fills the field and asks for the meaning of the words.
+    scope.addEventListener(
+      "click",
+      (event) => {
+        const idea = event.target.closest("[data-suggest]"),
+          field = scope.querySelector("#search"),
+          meaning = scope.querySelector('input[name="search-mode"][value="meaning"]');
+        if (!idea || !field || !meaning) return;
+        meaning.checked = true;
+        field.value = idea.dataset.suggest;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.focus({ preventScroll: true });
+      },
+      { signal: interactionController.signal },
+    );
     setGalleryMode(galleryMode);
     playScenes(scope);
+    typeIdeas(scope);
     scrollFrame();
   }
   window.addEventListener(
@@ -1311,6 +1337,53 @@ const UI = (() => {
     for (const type of ["pointerenter", "pointerleave", "focusin", "focusout"])
       hero.addEventListener(type, () => requestAnimationFrame(hold), { signal });
     document.addEventListener("visibilitychange", hold, { signal });
+  }
+  /* While the search field is empty and in view, its placeholder types out a few ideas, one after
+   * another, so a visitor sees what can be asked. It stops for good once they focus the field. */
+  function typeIdeas(scope) {
+    const field = scope.querySelector("#search");
+    if (!field || motion.matches || !("IntersectionObserver" in window)) return;
+    const signal = interactionController.signal,
+      resting = field.placeholder,
+      ideas = [
+        t("مكان ديني بالقدس", "A sacred place in Jerusalem"),
+        t("شغل الزجاج اليدوي", "Hand-blown glass"),
+        t("كنيسة تاريخية", "A historic church"),
+        t("سوق قديم", "An old market"),
+      ],
+      wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    let seen = false,
+      stopped = false;
+    const stop = () => {
+      stopped = true;
+      field.placeholder = resting;
+    };
+    for (const type of ["focus", "pointerdown", "input"]) field.addEventListener(type, stop, { signal, once: true });
+    signal.addEventListener("abort", () => (stopped = true));
+    const watcher = new IntersectionObserver(([entry]) => (seen = entry.isIntersecting));
+    watcher.observe(field);
+    signal.addEventListener("abort", () => watcher.disconnect());
+    (async () => {
+      await wait(2500);
+      for (let i = 0; !stopped; i = (i + 1) % ideas.length) {
+        if (!seen || field.value || document.hidden) {
+          await wait(800);
+          continue;
+        }
+        const idea = ideas[i];
+        for (let n = 1; n <= idea.length && !stopped; n++) {
+          field.placeholder = idea.slice(0, n);
+          await wait(70);
+        }
+        await wait(1900);
+        for (let n = idea.length; n >= 0 && !stopped; n--) {
+          field.placeholder = idea.slice(0, n);
+          await wait(28);
+        }
+        await wait(400);
+      }
+      field.placeholder = resting;
+    })();
   }
   async function selectScene(button) {
     if (!root) return;

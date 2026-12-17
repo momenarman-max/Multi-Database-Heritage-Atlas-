@@ -252,7 +252,15 @@ function home() {
     offers(catalog.guesthouses, "guesthouses"),
     destinationPhotos,
   );
-  $("#explore .filters").oninput = cards;
+  // The method switch is not shown. A name or two is looked up by spelling; a sentence
+  // ("I want to see hand-blown glass") by its meaning. A suggested search asks for the meaning.
+  $("#explore .filters").oninput = (event) => {
+    if (event.isTrusted && event.target.id === "search") {
+      const words = searchWords(event.target.value).length;
+      $('input[name="search-mode"][value="' + (words >= 3 ? "meaning" : "name") + '"]').checked = true;
+    }
+    cards();
+  };
   const tabs = Array.from(view.querySelectorAll('[role="tab"]'));
   function selectTab(tab) {
     for (const b of tabs) {
@@ -456,6 +464,11 @@ async function cards() {
       (!$("#city").value || s.city_id === $("#city").value) &&
       (!$("#tag").value || s.tags.includes($("#tag").value)),
   );
+  // No place by that name: try the meaning of the words instead.
+  if (mode === "name" && query && !rows.length) {
+    $('input[name="search-mode"][value="meaning"]').checked = true;
+    return cards();
+  }
   if (query && mode === "meaning") {
     if (!exactFilter && worship === null) rows = rows.slice(0, 3);
     walkPanel.innerHTML = discoveryWalk(rows[0], worship === null ? candidates : rows, excludedIds, worship === null);
