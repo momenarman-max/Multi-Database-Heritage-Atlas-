@@ -423,7 +423,10 @@ async function cards() {
     : [];
   const exactFilter = exactMatches.length > 0;
   const worship = mode === "meaning" && !exactFilter ? worshipMatches(query) : null;
-  if (worship !== null) {
+  // Punctuation alone otherwise turns into an unfiltered name search.
+  if (query && !filterText) {
+    candidates = [];
+  } else if (worship !== null) {
     candidates = worship;
   } else if (exactFilter) {
     candidates = exactMatches;
@@ -451,8 +454,8 @@ async function cards() {
     } catch {
       if (request === searchRevision && gallery.isConnected) {
         $("#count").textContent = UI.t(
-          "تعذّر تحميل البحث. أعد المحاولة أو اختر الطريقة الأخرى.",
-          "Search could not load. Try again or choose the other search method.",
+          "تعذّر تحميل البحث. عدّل العبارة أو اضغط على اقتراح لإعادة المحاولة.",
+          "Search could not load. Edit your query or select a suggestion to retry.",
         );
       }
       return;
@@ -465,7 +468,7 @@ async function cards() {
       (!$("#tag").value || s.tags.includes($("#tag").value)),
   );
   // No place by that name: try the meaning of the words instead.
-  if (mode === "name" && query && !rows.length) {
+  if (mode === "name" && filterText && !rows.length) {
     $('input[name="search-mode"][value="meaning"]').checked = true;
     return cards();
   }

@@ -12,6 +12,21 @@ function Test-Atlas($origin) {
     } catch { return $false }
 }
 
+function Test-AtlasSampleUpgrade($Catalog, $Sample) {
+    # Recognise an older classroom catalogue by its IDs. Leave custom catalogues alone.
+    $missing = $false
+    foreach ($name in 'sites','tours','guides','guesthouses') {
+        $expected = @($Sample.$name._id)
+        $stored = @($Catalog.$name._id)
+        if ($stored.Count -eq 0 -or $null -eq $stored[0] -or $null -eq $expected[0]) { return $false }
+        foreach ($id in $stored) {
+            if ($id -notin $expected) { return $false }
+        }
+        if ($stored.Count -lt $expected.Count) { $missing = $true }
+    }
+    return $missing
+}
+
 function Start-AtlasCompose {
     if (!(Get-Command docker -ErrorAction SilentlyContinue)) {
         throw 'Install Docker Desktop or provide the prepared native runtime with -Runtime.'
@@ -25,9 +40,15 @@ function Start-AtlasCompose {
         if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop and check docker compose logs.' }
         $catalog = Invoke-RestMethod "$local/api/catalog" -TimeoutSec 15
         if ($null -eq $catalog.sites) { throw 'Missing sites field in the Atlas catalogue.' }
-        if ($catalog.sites.Count -eq 0) {
+        $sample = (Get-Content -LiteralPath 'hosted-site/catalog.json' -Raw -Encoding UTF8 | ConvertFrom-Json).catalog
+        if ($catalog.sites.Count -eq 0 -or (Test-AtlasSampleUpgrade $catalog $sample)) {
+            Write-Output 'Loading missing Atlas sample records.'
             docker compose run --rm --no-deps app seed
-            if ($LASTEXITCODE -ne 0) { throw 'Could not load the initial Atlas sample data.' }
+            if ($LASTEXITCODE -ne 0) { throw 'Could not load the Atlas sample data.' }
+            $catalog = Invoke-RestMethod "$local/api/catalog" -TimeoutSec 15
+            if ($catalog.sites.Count -eq 0 -or (Test-AtlasSampleUpgrade $catalog $sample)) {
+                throw 'Sample data is still outdated. Run docker compose build app web and start the demo again.'
+            }
         }
     } finally {
         Pop-Location
