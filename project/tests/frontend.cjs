@@ -318,10 +318,28 @@ async function check(name, run) {
       },
     );
     await check(
+      "a suggested description recovers after a failed model download",
+      async () => {
+        const idea = page.locator('[data-suggest="شغل الزجاج اليدوي"]');
+        await page.route("**/semantic-model.bin", route => route.abort(), { times: 1 });
+        await idea.click();
+        await page.locator("#count").filter({ hasText: "تعذّر تحميل البحث" }).waitFor();
+        assert.match(await page.locator("#count").innerText(), /اضغط على اقتراح/);
+        await idea.click();
+        await page.locator("#cards .heritage-piece h3").first().waitFor();
+        assert.equal(await page.locator("#cards .heritage-piece h3").first().innerText(), "سوق القزازين");
+        await page.locator("#search").fill("");
+      },
+    );
+    await check(
       "empty search can recover without losing catalogue navigation",
       async () => {
-        await page.locator("#search").fill("no-such-place");
-        assert.equal(await page.locator(".heritage-piece").count(), 0);
+        for (const query of ["!!!", "موقع ديني في الخليل"]) {
+          await page.locator("#search").fill(query);
+          await page.locator("#cards .gallery-empty").waitFor();
+          assert.equal(await page.locator(".heritage-piece").count(), 0);
+          assert.equal(await page.locator("#discovery-walk a").count(), 0);
+        }
         await page.locator("#search").fill("");
         assert.equal(await page.locator(".heritage-piece").count(), activeSites.length);
       },
@@ -401,8 +419,7 @@ async function check(name, run) {
       "English switch persists and allows English searches",
       async () => {
         await page.locator("#language").selectOption("en");
-        await page.getByRole("radio", { name: "Name or spelling" }).waitFor();
-        await page.locator("#search").fill("Nativity");
+        await page.getByRole("searchbox", { name: "Find a place" }).fill("Nativity");
         await page.locator("#cards").getByRole("heading", { name: "Church of the Nativity", exact: true }).waitFor();
         assert.equal(await page.locator(".heritage-piece").count(), 1);
         assert.equal(await page.locator("html").getAttribute("dir"), "ltr");

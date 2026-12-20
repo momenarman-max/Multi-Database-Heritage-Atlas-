@@ -164,7 +164,7 @@ const UI = (() => {
     "A two-stop discovery walk": ["Une balade en deux étapes","Un paseo de dos paradas","Rundgang mit zwei Stationen"],
     "Start with the closest match to your search, then visit a related place in the same city.": ["Commencez par le meilleur résultat, puis découvrez un lieu lié dans la même ville.","Empieza por el mejor resultado y visita otro lugar relacionado en la misma ciudad.","Beginnen Sie mit dem besten Treffer und besuchen Sie einen passenden Ort in derselben Stadt."],
     "Searching…": ["Recherche…","Buscando…","Suche läuft…"],
-    "Search could not load. Try again or choose the other search method.": ["Recherche indisponible. Réessayez ou changez de mode.","No se pudo buscar. Reintenta o cambia de método.","Suche fehlgeschlagen. Versuchen Sie es erneut oder wechseln Sie die Suchmethode."],
+    "Search could not load. Edit your query or select a suggestion to retry.": ["Recherche indisponible. Modifiez votre recherche ou choisissez une suggestion pour réessayer.","No se pudo cargar la búsqueda. Cambia la consulta o elige una sugerencia para volver a intentarlo.","Suche fehlgeschlagen. Ändern Sie Ihre Suche oder wählen Sie einen Vorschlag, um es erneut zu versuchen."],
     "No matching places": ["Aucun lieu trouvé","No hay coincidencias","Keine passenden Orte"],
     " from ": [" dès "," desde "," ab "],
     "Stay nearby": ["Hébergement à proximité","Alojamiento cercano","Unterkunft in der Nähe"],

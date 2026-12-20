@@ -31,7 +31,16 @@ def main():
         raise SystemExit("Run this from a Git checkout of the Atlas project.")
     local = SITE.parent / "project" / "web"
     for name, data in files.items():
-        if name.startswith("assets/") and (local / Path(name).name).read_bytes() != data:
+        if not name.startswith("assets/"):
+            continue
+        path = local / Path(name).name
+        local_data = path.read_bytes()
+        # Windows may retain CRLF after a branch changes .gitattributes.
+        # Compare text content here. The ZIP comparison below is byte-for-byte.
+        if path.suffix in {".txt", ".css", ".js", ".html"}:
+            local_data = local_data.replace(b"\r\n", b"\n")
+            data = data.replace(b"\r\n", b"\n")
+        if local_data != data:
             raise SystemExit(f"Local and hosted assets differ: {name}")
     if args.update:
         with ZipFile(ARCHIVE, "w") as archive:

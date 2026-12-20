@@ -15,13 +15,18 @@ async function main() {
     await page.locator("#search").waitFor();
     const dropdown = page.locator("select#search-mode");
     const bonusLayout = (await dropdown.count()) > 0;
-    const chooseMode = (label) => bonusLayout
-      ? dropdown.selectOption({ label })
-      : page.getByRole("radio", { name: label }).check();
+    // The current gallery infers the search method from what the visitor types.
+    // The older Sites releases expose either radio buttons or a dropdown.
+    const automatic = await page.locator("fieldset.search-method[hidden]").count() > 0;
+    const modes = automatic ? ["auto"] : ["name", "meaning"];
+    const chooseMode = async (label) => {
+      if (bonusLayout) await dropdown.selectOption({ label });
+      else if (!automatic) await page.getByRole("radio", { name: label }).check();
+    };
     const cards = page.locator(bonusLayout ? "#cards > a.card" : "#cards .heritage-piece");
     const results = async () => {
       // The bonus page renders an empty result as plain text without a child element.
-      const empty = page.locator("#count").filter({ hasText: /^(?:لا وجهات مطابقة|[٠0] وجهات مطابقة)/ });
+      const empty = page.locator("#count").filter({ hasText: /^(?:لا وجهات مطابقة|[٠0] وجهات مطابقة|No matching places)/ });
       await cards.first().or(empty).first().waitFor({ state: "attached" });
       return cards.evaluateAll((items, bonus) => items.map((card) => {
         const [city, tag] = bonus
@@ -41,6 +46,10 @@ async function main() {
       await page.locator("#search").fill(query);
       const matches = await results();
       assert.equal(matches[0]?.name, market);
+      if (automatic) {
+        const method = await page.locator('input[name="search-mode"]:checked').inputValue();
+        assert.equal(method, label === "بمعنى الوصف" ? "meaning" : "name");
+      }
       console.log(label, query, "→", matches.map((row) => row.name).join("، "));
 
       if (label === "بمعنى الوصف") {
@@ -90,8 +99,8 @@ async function main() {
         await search.fill("");
         const others = (await links()).filter(link => link !== marketLink);
         assert.ok(others.length);
-        for (const mode of ["name", "meaning"]) {
-          await page.locator('input[name="search-mode"][value="' + mode + '"]').check();
+        for (const mode of modes) {
+          if (!automatic) await page.locator('input[name="search-mode"][value="' + mode + '"]').check();
           for (const query of [negative, without, region + " " + without, craft + " " + without]) {
             await search.fill(query);
             const matches = await links();
@@ -103,7 +112,7 @@ async function main() {
             const stopLinks = await stops.evaluateAll(items => items.map(a => a.hash));
             assert.ok(!stopLinks.includes(marketLink), query);
             assert.equal(await page.locator('#toursPanel [data-id="' + marketTour + '"]').count(), 0, query);
-            if (query.startsWith(region) && mode === "meaning") assert.equal(await stops.count(), 2, query);
+            if (query.startsWith(region) && mode !== "name") assert.equal(await stops.count(), 2, query);
           }
         }
         await search.fill(word);
@@ -113,8 +122,8 @@ async function main() {
       }
       await page.selectOption("#language", "ar");
       const jerusalem = ["قبة الصخرة", "البلدة القديمة في القدس", "باب العامود", "متحف الآثار الفلسطيني"];
-      for (const mode of ["name", "meaning"]) {
-        await page.locator('input[name="search-mode"][value="' + mode + '"]').check();
+      for (const mode of modes) {
+        if (!automatic) await page.locator('input[name="search-mode"][value="' + mode + '"]').check();
         await search.fill("القدس");
         assert.deepEqual((await results()).map(r => r.name).sort(), [...jerusalem].sort());
         for (const landmark of jerusalem) {
@@ -122,7 +131,7 @@ async function main() {
           assert.equal((await results())[0]?.name, landmark);
         }
       }
-      console.log("PASS Jerusalem and all four landmarks in both search modes");
+      console.log("PASS Jerusalem and all four landmarks", modes.join("/"));
       const mosques = ["قبة الصخرة", "المسجد الصلاحي الكبير"];
       const churches = ["كنيسة المهد", "بئر يعقوب"];
       const religious = [...mosques, ...churches];
