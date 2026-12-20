@@ -1,39 +1,49 @@
-# سجل المساهمات
-حساب المستودع المقصود هو [momenarman-max](https://github.com/momenarman-max). أُعدت هذه النسخة بمساعدة أداة ذكاء اصطناعي. يسجّل GitHub صاحب الرفع الفعلي وتاريخه عند النشر.
+# فريق أطلس التراث الفلسطيني
 
-## توزيع العرض المقترح
-| المتحدث | الوقت | ما يوضحه عمليًا |
-|---|---:|---|
-| معاذ | 5 دقائق | تسجيل زائر، حدود معاملة الحجز، أهلية التقييم |
-| تقي | 5 دقائق | مستند الموقع، البحث بالوسم واللغة، مخطط المعمارية |
-| مؤمن | 5 دقائق | علاقة القرب، ترتيب المرشدين، توصية زائر مشابه |
-| مؤيد | 5 دقائق | طلب الصفحة مرتين، إبطال الذاكرة، نتيجة التحليلات واختبارات الفشل |
+[صفحة المشروع](README.md) · [شرائح العرض](hosted-site/Heritage-Atlas-Presentation.pdf) · [تجربة القواعد الأربع](project/docs/demo-check.md)
 
-## تقي (`taqio0`) — MongoDB والمعمارية
+يتقاسم أعضاء الفريق العرض بالتساوي، خمس دقائق لكل عضو. تستند الأدوار أدناه إلى ملفات المشروع وطلبات الدمج وسجل الاختبارات.
 
-- نفّذ CRUD يدويًا في `mongosh` على مرشد تجريبي، وتحقّق من القراءة والتعديل والحذف.
-- بمساعدة أداة ذكاء اصطناعي، تحقّق من بيانات العينة وفهارس MongoDB وشغّل تجميع البحث عن عمارة الخليل بالعربية. يبيّن [سجل التحقق](project/docs/verification.md) الأوامر والنتائج وما نفّذه كل طرف. نموذج الكتالوج و`seed` والاستعلام موجودة في أساس المشروع.
-- حدّث بمساعدة أداة ذكاء اصطناعي [مخطط المعمارية](project/docs/architecture.md) لشرح طلب صفحة الموقع وتحديث الوصف وإبطال نسخته في Redis. يعرض خلال خمس دقائق مستند الموقع وتجميع البحث ومسار الصفحة.
-- وثّق نموذج المستندات والبحث في [طلب السحب #1](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/1). وحّد الكتالوج على 12 موقعًا وحدّث سجل «ساحة المهد» إلى «كنيسة المهد» مع حفظ معرّفه في [تعديل الكتالوج #10](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/10).
-- أعاد تشغيل بحث عمارة الخليل بالعربية على عيّنة Docker في 5 ديسمبر 2026. ظهرت «البلدة القديمة في الخليل» بجولتين و«حارة العقابة» بصفر جولات، كما في [تجربة العرض #17](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/17#issuecomment-7353285284).
-- في [طلب السحب #24](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/24) وسّع فحص تكرار `seed` للتحقق من ثبات معرّفات المواقع، وأضاف فحصًا لترقية سجل ساحة المهد. وربط بحث التهجئة والبحث بالمعنى بصفحة «اكتشف الأماكن» ووثّق [نتيجة اختبار الفلاتر على الموقع المنشور](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/21#issuecomment-7494420964).
-- وسّع في [طلب السحب #30](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/30) تجربة MongoDB Replica Set لمقارنة مستندات الوجهات النشطة على الأعضاء الثلاثة، وقراءة التعديل من العضو الثانوي بعد انتخاب رئيس جديد وقبول الكتابة بتأكيد الأغلبية.
+| العضو | الجزء الذي يعرضه | المثال العملي |
+| --- | --- | --- |
+| [معاذ](https://github.com/m0athio) | PostgreSQL والحجوزات | متى تصبح الزيارة مؤهلة للتقييم؟ |
+| [تقي](https://github.com/taqio0) | MongoDB ومعمارية النظام | كيف نصل من وثيقة المكان إلى الجولات المرتبطة به؟ |
+| [مؤمن](https://github.com/momenarman-max) | Neo4j وعلاقات الوجهات | لماذا يظهر سوق القزازين ضمن اقتراحات نور؟ |
+| [مؤيد](https://github.com/I8ueue) | Redis والواجهة والتحليلات | ماذا يتغيّر بين قراءتين للصفحة وبعد إضافة تقييم؟ |
 
-## معاذ (`m0athio`) — الحجز والتقييم في PostgreSQL
+## معاذ · الحجز والتقييم
 
-في [اختبار دورة الحجز #5](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/5) بدأ عدّاد زيارات البلدة القديمة في الخليل عند 3 ومتوسط التقييم عند 4.00. رُفض التقييم قبل إكمال الحجز. عند التأكيد بقي العدّاد 3، وعند الإكمال ارتفع إلى 4 وبقي المتوسط 4.00. يقفل التطبيق صفّ الحجز ثم يحدّث حالته ويسجّل حدث الزيارة داخل معاملة PostgreSQL واحدة، فيُعتمد التغييران معًا أو يُتراجع عنهما معًا. بعد تقييم الجولة بخمس نجوم صار المتوسط 4.25. رفض قيد التفرّد على `reviews.booking_id` التقييم الثاني وبقيت الأرقام ثابتة.
+- تحقّق من [دورة الحجز #5](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/5) و[تجربة الزائر #11](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/11). ظلّ عدد الزيارات 3 بعد التأكيد وارتفع إلى 4 عند الإكمال. رفع تقييم بخمس نجوم المتوسط من 4.00 إلى 4.25. رُفض التقييم المبكر والتقييم المكرّر من تبويب ثانٍ.
+- راجع [تسجيل الزيارات #31](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/31) و[تجربة العرض #32](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/32). تجمع معاملة PostgreSQL بين تحديث حالة الحجز وحفظ حدث الزيارة، ويمنع قيد التفرّد تسجيل تقييمين للحجز نفسه.
+- ساهم في [دعم اللغات #36](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/36) و[إضافة معالم القدس #40](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/40) و[البحث عن المواقع الدينية #41](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/41).
 
-في [تجربة واجهة الزائر #11](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/11) حُجزت جولة ريم وأُكّدت وأُكملت. بعد إرسال خمس نجوم، رُفض تكرار التقييم من تبويب ثانٍ، وبعد إعادة تحميل الصفحة بقيت الزيارات 4 والمتوسط 4.25.
+## تقي · نموذج المستندات والمعمارية
 
-## مؤيد (`I8ueue`) — Redis والذاكرة المؤقتة
+- نفّذ عمليات الإنشاء والقراءة والتعديل والحذف يدويًا في `mongosh` على مرشد تجريبي. يوثّق [طلب الدمج #1](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/1) نموذج الكتالوج وتجميع البحث والفهارس. كان نموذج العيّنة وأمر `seed` والاستعلام جزءًا من أساس المشروع.
+- يوضّح [مخطط المعمارية](project/docs/architecture.md) مسار قراءة صفحة المكان وتحديث الوصف وإبطال النسخة المخزنة. شملت أعمال الكتالوج [ترقية سجل كنيسة المهد #10](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/10) و[اختبارات ثبات المعرّفات وربط البحث بالواجهة #24](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/24).
+- توسّعت [تجربة النسخ المتماثل #30](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/30) لتقارن الوجهات على الأعضاء الثلاثة وتختبر الكتابة بعد انتخاب رئيس جديد. توثّق [بروفة القواعد الأربع #44](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/44) نتيجة الخليل الحالية، جولتين للبلدة القديمة وجولة لحارة العقابة. استخدمت [التجربة الأقدم #17](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/17#issuecomment-7353285284) عيّنة سبقت إضافة جولة الحارة.
 
-- نفّذ فحوصات [قياس سرعة صفحة البلدة القديمة #14](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/14) و[تحديث الصفحة بعد التقييم #15](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/15) و[الأطلس أثناء توقف Redis #16](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/16).
-- في [Keep site pages fast when Redis is down #19](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/19) عالج بطء الصفحات حين يتوقف Redis. قبل التعديل كانت كل قراءة لصفحة الموقع تنتظر انتهاء مهلة ثلاث محاولات على Redis (الصفحة ورقم الإصدار والحفظ)، فتتأخر نحو ثلاث ثوانٍ في كل مرة. بعده، أول فشل يفتح نافذة قصيرة تتجاوز فيها الصفحات Redis خمس ثوانٍ ثم تحاول مجددًا، بينما يبقى إبطال الصفحة بعد الكتابة دون تجاوز.
-- الأثر المقاس على عيّنة Docker في 14 ديسمبر 2026، لصفحة البلدة القديمة في الخليل وRedis متوقف، في ثلاث قراءات متتالية:
+## مؤمن · الرسم البياني والتكامل
 
-| | القراءة 1 | القراءة 2 | القراءة 3 |
-|---|---:|---:|---:|
-| بعد #19 | 2.03 ث | 0.02 ث | 0.02 ث |
-| بإيقاف نافذة التجاوز (`REDIS_RETRY_SECONDS=0`) | 4.04 ث | 3.03 ث | 3.03 ث |
+- أضاف [استعلامات Neo4j ومعرّفات العيّنة](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/commit/c26bc8fb5c511526d841389e326a54a098f1ba71). يقارن [استعلام التغطية](project/db/neo4j/coverage.cypher) المرشدين، ويستخدم [استعلام التوصية](project/db/neo4j/recommend.cypher) الزيارات والاهتمامات المشتركة.
+- ربط نتائج البحث بعلاقات القرب في [مسار الاكتشاف من محطتين](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/commit/04dddb3467c4d3fa506a5d0538ff2520aca3f6e6). يعرض البحث عن حرفة الزجاج سوق القزازين ثم البلدة القديمة في الخليل.
+- أضاف [دعم الدخول عبر Vercel وفحوص الإصدار](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/commit/04cb08902e8b50afc507a62ce654b92467d47a95) للتأكد من توافق الواجهة مع الخدمة المنشورة.
 
-  أعادت كل القراءات `bypass` والأرقام نفسها (3 زيارات). بعد إعادة تشغيل Redis كانت القراءة الأولى miss ثم hit.
+## مؤيد · الواجهة والذاكرة المؤقتة
+
+- اختبر [زمن قراءة الصفحة #14](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/14) و[إبطال النسخة بعد التقييم #15](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/15) و[سلوك الموقع عند توقف Redis #16](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/issues/16).
+- أضاف في [طلب الدمج #19](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/19) نافذة مدّتها خمس ثوانٍ تتجاوز فيها قراءات الصفحات Redis بعد أول فشل. يستمر التطبيق في محاولة إبطال الصفحة عند الكتابة.
+- طوّر [الخريطة ومعرض الأماكن #25](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/pull/25) و[افتتاحية الأطلس ومشاهد المدن](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/commit/5a08f4125a29fe71386a571e109dbfa02dd15e42) و[عرض الصور والمراجعات في صفحة المكان](https://github.com/momenarman-max/Multi-Database-Heritage-Atlas-/commit/eda8c1832f7d52d0bb29239373713200512c3ab2).
+
+في اختبار Docker بتاريخ 14 ديسمبر 2026، أعادت القراءات الثلاث للبلدة القديمة حالة `bypass` وثلاث زيارات بينما كانت Redis متوقفة.
+
+| إعداد Redis | القراءة الأولى | الثانية | الثالثة |
+| --- | --- | --- | --- |
+| نافذة التجاوز مفعّلة | 2.03 ث | 0.02 ث | 0.02 ث |
+| `REDIS_RETRY_SECONDS=0` | 4.04 ث | 3.03 ث | 3.03 ث |
+
+بعد عودة Redis ظهرت `miss` ثم `hit`.
+
+## أدوات التطوير
+
+استُخدمت أدوات ذكاء اصطناعي في تطوير المشروع وتوثيقه واختباره. في [تجربة MongoDB](project/docs/verification.md) نفّذ تقي عمليات CRUD يدويًا، وتولّى المساعد البرمجي تشغيل العيّنة وفحص الفهارس وتنفيذ التجميع ومراجعة نتائجه وتحديث مخطط المعمارية.
