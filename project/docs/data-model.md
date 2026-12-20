@@ -9,19 +9,19 @@
 | MongoDB | guides وguesthouses | اللغات والخدمات، أو الموقع والغرف والمرافق؛ اسم ووصف وبيانات صور |
 | MongoDB | tours._id وguide_id | site_ids مصفوفة، price_ils عدد، languages |
 | Neo4j | Site، City، Guide، Provider، Visitor | id فريد لكل نوع؛ name، وinterests على Visitor لتقاطع الاهتمامات |
-| Redis | جلسة وصفحة وقائمة | تفاصيل القيم ومدد الصلاحية في db/redis/keys.md |
+| Redis | جلسة وصفحة وقائمة | تفاصيل القيم ومدد الصلاحية في [دليل مفاتيح Redis](../db/redis/keys.md) |
 
 **اتجاه العلاقات.** Site → LOCATED_IN → City، وGuide → COVERS → Site، وProvider → PROVIDES → Site لاستضافة الزوار قرب الموقع، وVisitor → VISITED → Site مع آخر وقت زيارة. تُقرأ NEAR في الاتجاهين. القرب داخل العينة اقتران اختاره مصمم المسار، دون افتراض مسافة جغرافية دقيقة.
 
 **مسارات الفهرسة.** يخدم (site_id,visited_at) تعداد الزيارات أو ترتيب آخر الزيارات داخل موقع. يخدم reviews(site_id) قراءة التقييمات. يفيد bookings(visitor_id,status) تتبع حجوزات زائر، وservice_at قائمة مواعيد الفترة. في MongoDB يخدم (city_id,tags) مرحلة المطابقة، وتفحص اللغة بعد تضييق النتائج، ويخدم tours.site_ids الربط بصفحة الموقع. تبحث قائمة الإقامات بـguesthouses.site_id والمرشدون بحسب languages. يوفر قيد تفرد معرّف كل عقدة نقطة الدخول إلى المسار من دون مسح الرسم.
 
-**قراءة EXPLAIN.** في تشغيل العينة استخدم PostgreSQL ‏Bitmap Index Scan على visits_site_time ثم قرأ كتلة الجدول ورتب ثلاث زيارات. العينة صغيرة ويستطيع المخطّط اختيار مسح تسلسلي بعد ANALYZE أو تغير الإحصاءات. لم نقسّن زمنًا إنتاجيًا من هذه النتيجة.
+**قراءة EXPLAIN.** في تشغيل العينة استخدم PostgreSQL ‏Bitmap Index Scan على visits_site_time ثم قرأ كتلة الجدول ورتب ثلاث زيارات. العينة صغيرة ويستطيع المخطّط اختيار مسح تسلسلي بعد ANALYZE أو تغير الإحصاءات. يتطلّب قياس الأداء تحت الحمل عيّنة أكبر.
 
 ## تجربة البحث عن عمارة الخليل بالعربية
 
 في 20 ديسمبر 2026 شغّلنا الاستعلام التالي في `mongosh` على قاعدة العيّنة المحلية `heritage`. يختار المواقع بحسب المدينة والوسم واللغة، ثم يعدّ الجولات التي يشير حقل `site_ids` فيها إلى كل موقع.
 
-لتجربة الاستعلام من الصفر، نزّل [المشروع من فرع main بصيغة ZIP](https://codeload.github.com/momenarman-max/Multi-Database-Heritage-Atlas-/zip/refs/heads/main)، وفكّ الضغط، واتّبع [خطوات تجهيز بيانات العيّنة](../../README.md#تشغيل-واجهة-الويب-على-جهاز-جديد) من مجلد `compose.yaml` حتى ينجح أمر `docker compose run --rm app seed`.
+لتجربة الاستعلام من الصفر، نزّل [المشروع من فرع main بصيغة ZIP](https://codeload.github.com/momenarman-max/Multi-Database-Heritage-Atlas-/zip/refs/heads/main)، وفكّ الضغط، واتّبع [خطوات تجهيز بيانات العيّنة](../../README.md#التشغيل-المحلي) من المجلد الذي يحتوي على `compose.yaml`، ثم تحقّق من أن أمر `docker compose run --rm app audit` يعيد 16 موقعًا.
 
 افتح `docker compose exec mongo mongosh heritage` واعرض الحقول التي تفسّر مطابقة البلدة القديمة لشروط البحث. يقبل MongoDB المطابقة على عنصر داخل مصفوفة، لذلك يكفي وجود «عمارة» في `tags` و`ar` في `languages`.
 
@@ -56,4 +56,4 @@ printjson(atlas.sites.explain("executionStats").aggregate(pipeline).stages);
 
 تضم [العيّنة المحلية](../app/sample.py) في [كتالوج الإصدار](../../hosted-site/catalog.json) 16 موقعًا و14 جولة. تظهر جولة حارة العقابة مع سليم بعد تحديث العيّنة. عند غيابها من قاعدة أقدم، أعد بناء صور التطبيق وشغّل `seed` ثم راجع `audit`.
 
-لشرح دور Redis، اخرج من `mongosh` بالأمر `exit` ثم اتّبع [خطوات قراءة صفحة الموقع مرتين](../../README.md#شاهد-أثر-redis). عند أول طلب بعد `seed` تجمع الخدمة بيانات الموقع من MongoDB والقرب والمرشدين من Neo4j والمراجعات والإحصاءات من PostgreSQL، وتحفظ الصفحة في Redis لمدة 90 ثانية (`miss`). إذا تكرر الطلب قبل انتهاء الصلاحية أو إبطال الصفحة تُعاد النسخة المخبأة (`hit`).
+لشرح دور Redis، اخرج من `mongosh` بالأمر `exit` ثم اتّبع [خطوات قراءة صفحة الموقع مرتين](running.md#شاهد-أثر-redis). عند أول طلب بعد `seed` تجمع الخدمة بيانات الموقع من MongoDB والقرب والمرشدين من Neo4j والمراجعات والإحصاءات من PostgreSQL، وتحفظ الصفحة في Redis لمدة 90 ثانية (`miss`). إذا تكرر الطلب قبل انتهاء الصلاحية أو إبطال الصفحة تُعاد النسخة المخبأة (`hit`).
