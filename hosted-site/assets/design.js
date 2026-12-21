@@ -554,6 +554,16 @@ const UI = (() => {
     "Locate the hill in relation to Hebron.": ["Situez la colline par rapport à Hébron.","Ubica la colina respecto a Hebrón.","Bestimmen Sie die Lage des Hügels zu Hebron."],
     "Explore how archaeologists distinguish layers of settlement.": ["Découvrez comment les archéologues distinguent les couches d’occupation.","Descubre cómo se distinguen las capas de asentamiento.","Erfahren Sie, wie Archäologen Siedlungsschichten unterscheiden."],
     "Finish with a sketch linking the terrain to early settlements.": ["Dessinez le relief et les premiers peuplements.","Dibuja el terreno y los primeros asentamientos.","Skizzieren Sie Gelände und frühe Siedlungen."],
+    "Quick find": ["Recherche rapide","Búsqueda rápida","Schnellsuche"],
+    "Quick find in the atlas": ["Recherche rapide dans l’atlas","Búsqueda rápida en el atlas","Schnellsuche im Atlas"],
+    "Find a place, city or theme…": ["Un lieu, une ville, un thème…","Un lugar, una ciudad o un tema…","Ort, Stadt oder Thema…"],
+    "Places and pages": ["Lieux et pages","Lugares y páginas","Orte und Seiten"],
+    "Results": ["Résultats","Resultados","Ergebnisse"],
+    "Page": ["Page","Página","Seite"],
+    "to move": ["pour naviguer","para moverte","zum Wechseln"],
+    "to open": ["pour ouvrir","para abrir","zum Öffnen"],
+    "to close": ["pour fermer","para cerrar","zum Schließen"],
+    "Nothing by that name yet. Try a city or a word such as “market”.": ["Aucun lieu de ce nom. Essayez une ville ou un mot comme « marché ».","Ningún lugar con ese nombre. Prueba una ciudad o una palabra como «mercado».","Kein Ort mit diesem Namen. Versuchen Sie eine Stadt oder ein Wort wie „Markt“."],
   };
   const languageIndex = { fr: 0, es: 1, de: 2 };
   const local = (en) => extra[en]?.[languageIndex[language]] ?? en;

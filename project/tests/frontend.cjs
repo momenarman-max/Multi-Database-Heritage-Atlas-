@@ -243,6 +243,7 @@ async function check(name, run) {
           "tatreez.js",
           "journey.js",
           "motion.js",
+          "finder.js",
           "atlas-arabic.woff2",
           "atlas-arabic-medium.woff2",
           "atlas-sans.woff2",
@@ -280,6 +281,23 @@ async function check(name, run) {
         const caption = await page.locator(".hero-caption").textContent();
         assert.ok(caption.includes("العقابة"));
         assert.ok((await image.getAttribute("alt")).includes("العقابة"));
+      },
+    );
+    await check(
+      "quick find opens with Ctrl+K and takes the visitor to a place",
+      async () => {
+        await page.keyboard.press("Control+k");
+        const field = page.locator(".finder input");
+        await field.waitFor();
+        await field.fill("سبسطيه");
+        const options = page.locator(".finder [role=option]");
+        assert.equal(await options.count(), 1);
+        assert.equal(await options.first().getAttribute("aria-selected"), "true");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => location.hash.startsWith("#/site/"));
+        assert.equal(await page.locator(".finder").evaluate((d) => d.open), false);
+        await page.goBack();
+        await page.locator('[data-act="interest-focus"]').first().waitFor();
       },
     );
     await check(

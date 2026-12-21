@@ -28,7 +28,7 @@ TTL = 7200
 ASSETS.update({'old-nablus-card.jpg', 'well-card.jpg', 'wakala-card.jpg'})
 ASSETS.update({'sebastia-theatre-4k.jpg', 'design.js', 'atlas-arabic.woff2', 'atlas-arabic-medium.woff2',
                'atlas-sans.woff2', 'atlas-editorial.woff2'})
-ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js', 'olive.js', 'keepsakes.js', 'cursor.js', 'against-perfection.ttf'})
+ASSETS.update({'madinet-al-bat.ttf', 'oy-mandisa.ttf', 'palestine.ttf', 'tatreez.js', 'journey.js', 'motion.js', 'olive.js', 'keepsakes.js', 'cursor.js', 'finder.js', 'against-perfection.ttf'})
 ASSETS.update({'nativity.jpg', 'star-street.jpg', 'sahour-shepherds.jpg', 'great-mosque.jpg'})
 ASSETS.update(('hebron-historic-view.jpg', 'i18n.js', 'jacobs-well.jpg', 'market.jpg', 'nablus-old-city-street.jpg', 'nablus-photo-credit.txt', 'orama-license.txt', 'orama.js', 'search.js', 'sebastia-columns.jpg', 'sebastia-courtyard.jpg', 'sebastia-square.jpg', 'semantic-model-LICENSE.txt', 'semantic-model.bin', 'semantic-search.js'))
 ASSETS.update({'Nablus_Great_Mosque.jpg', 'nativity-card.jpg', 'rumeida.jpg', 'sahour.jpg', 'star.jpg',

@@ -37,6 +37,7 @@
     <script src="/journey.js" defer></script>
     <script src="/motion.js" defer></script>
     <script src="/app.js" defer></script>
+    <script src="/finder.js" defer></script>
   </head>
   <body>
     <div class="reading-thread" aria-hidden="true"></div>
@@ -81,6 +82,11 @@
           >
         </nav>
         <div class="header-actions">
+          <button class="finder-open" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg
+            ><span class="sr-only" data-ar="بحث سريع" data-en="Quick find">بحث سريع</span
+            ><kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
           <label class="language-picker">
             <span id="languageCode" aria-hidden="true">AR</span>
             <select class="language" id="language" aria-label="Language">

@@ -8160,3 +8160,265 @@ html {
   }
 }
 
+/* Quick find: a stitched search box over the page, opened with "/" or Ctrl+K. */
+.finder-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.finder-open svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transition: transform 0.3s var(--ease);
+}
+.finder-open:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+.finder-open kbd,
+.finder kbd {
+  direction: ltr;
+  font: 500 0.7rem/1 "Atlas Sans", sans-serif;
+  letter-spacing: 0.04em;
+  padding: 4px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  opacity: 0.7;
+}
+.finder-open:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.finder {
+  width: min(640px, calc(100vw - 28px));
+  max-height: min(620px, calc(100dvh - 40px));
+  margin: 11vh auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 80px #0d1a1452, 0 2px 0 #ffffff inset;
+  overflow: hidden;
+}
+.finder::backdrop {
+  background: #101e1980;
+  backdrop-filter: blur(7px) saturate(0.85);
+}
+.finder-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+/* A row of cross-stitches sewn along the top edge as the box opens. */
+.finder-stitch {
+  display: block;
+  height: 14px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cg fill='none' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath stroke='%238e2f25' d='M3 3l8 8M11 3l-8 8'/%3E%3Cpath stroke='%23b9832f' d='M17 5l4 4M21 5l-4 4'/%3E%3C/g%3E%3C/svg%3E")
+      repeat-x center / 28px 14px,
+    var(--ivory);
+  border-bottom: 1px solid var(--rule);
+}
+.finder-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px 14px;
+}
+.finder-field svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--terracotta, #874b36);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.finder-field input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 1.3rem/1.4 var(--font-body);
+  outline: none;
+}
+.finder-field input::placeholder {
+  color: #8a8174;
+}
+.finder-heading {
+  margin: 4px 22px 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+html[lang="ar"] .finder-heading {
+  letter-spacing: 0;
+}
+.finder-list {
+  margin: 0;
+  padding: 0 10px 8px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.finder-list [role="option"] {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.18s, transform 0.18s var(--ease);
+}
+.finder-list img,
+.finder-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.finder-mark {
+  display: grid;
+  place-items: center;
+  background: var(--ivory);
+  color: #8e2f25;
+  font-size: 1.1rem;
+}
+.finder-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.finder-text strong {
+  font: 400 1.12rem/1.3 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.finder-text small {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.finder-enter {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--olive);
+  color: var(--ivory);
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.18s, transform 0.18s var(--ease);
+}
+html[dir="rtl"] .finder-enter {
+  transform: translateX(-6px) scaleX(-1);
+}
+.finder-list [aria-selected="true"] {
+  background: var(--ivory);
+}
+.finder-list [aria-selected="true"] .finder-enter {
+  opacity: 1;
+  transform: none;
+}
+html[dir="rtl"] .finder-list [aria-selected="true"] .finder-enter {
+  transform: scaleX(-1);
+}
+.finder-empty {
+  margin: 0;
+  padding: 0 22px;
+  color: var(--muted);
+}
+.finder.is-empty .finder-empty {
+  padding: 18px 22px 26px;
+}
+.finder-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 12px 22px;
+  border-top: 1px solid var(--rule);
+  background: var(--ivory);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.finder-keys b {
+  font-weight: 400;
+}
+.finder-keys kbd {
+  margin-inline-end: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finder[open] {
+    animation: finder-in 0.32s var(--ease);
+  }
+  .finder[open]::backdrop {
+    animation: finder-veil 0.32s ease-out;
+  }
+  .finder[open] .finder-stitch {
+    animation: finder-sew 0.7s 0.08s steps(14, end) both;
+  }
+  html[dir="rtl"] .finder[open] .finder-stitch {
+    animation-name: finder-sew-rtl;
+  }
+  .finder-list [role="option"] {
+    animation: finder-item 0.34s calc(var(--i, 0) * 28ms) var(--ease) both;
+  }
+}
+@keyframes finder-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+@keyframes finder-veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes finder-sew {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes finder-sew-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes finder-item {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 700px) {
+  .finder-open kbd,
+  .finder-keys {
+    display: none;
+  }
+  .finder {
+    margin-top: 12px;
+  }
+}
