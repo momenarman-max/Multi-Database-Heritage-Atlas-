@@ -1761,7 +1761,6 @@ document.addEventListener("click", async (event) => {
   const act = b.dataset.act,
     id = b.dataset.id;
   if (act === "retry") return catalog ? route() : start();
-  if (act === "hero-scene") return UI.selectScene(b);
   if (act === "then-zoom") {
     const zoomed = b.getAttribute("aria-pressed") !== "true";
     b.setAttribute("aria-pressed", String(zoomed));

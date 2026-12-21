@@ -273,23 +273,13 @@ async function check(name, run) {
     );
     await capture("heritage-home-ar.png");
     await check(
-      "hero scenes change the photograph and its accessible caption",
+      "the hero photograph and its caption name the same place",
       async () => {
-        for (const [city, file] of [
-          ["القدس", "dome-rock.jpg"],
-          ["بيت لحم", "nativity.jpg"],
-          ["الخليل", "aqaba.jpg"],
-        ]) {
-          const button = page.getByRole("button", { name: "اعرض مشهدًا من " + city, exact: true });
-          await button.click();
-          const image = page.locator(`.hero-visual .is-active[src="/${file}"]`);
-          await image.waitFor();
-          const caption = await page.locator(".hero-caption").textContent();
-          assert.ok(caption.includes(city));
-          assert.equal(await image.getAttribute("alt"), caption);
-          assert.equal(await button.getAttribute("aria-pressed"), "true");
-          assert.equal(await page.locator('[data-act="hero-scene"][aria-pressed="true"]').count(), 1);
-        }
+        const image = page.locator('.hero-visual .is-active[src="/aqaba.jpg"]');
+        await image.waitFor();
+        const caption = await page.locator(".hero-caption").textContent();
+        assert.ok(caption.includes("العقابة"));
+        assert.ok((await image.getAttribute("alt")).includes("العقابة"));
       },
     );
     await check(

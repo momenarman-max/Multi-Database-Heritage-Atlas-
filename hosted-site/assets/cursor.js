@@ -28,7 +28,7 @@
     html.classList.add("has-cursor");
     const label = ring.querySelector(".cursor-label"),
       links = 'a[href], button:not(:disabled), summary, label, select, [role="button"], [role="tab"], [data-act]',
-      lenses = ".gallery-frame, .place-card, .scene-option, .destination-visual, .intro-image, .experience-photo, .site-hero > img",
+      lenses = ".gallery-frame, .place-card, .destination-visual, .intro-image, .experience-photo, .site-hero > img",
       typing = 'input:not([type="radio"], [type="checkbox"], [type="range"]), textarea, [contenteditable="true"]';
     let x = first.clientX,
       y = first.clientY,
