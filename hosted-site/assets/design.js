@@ -921,6 +921,27 @@ const UI = (() => {
     document
       .getElementById("close")
       .setAttribute("aria-label", t("إغلاق", "Close"));
+    signature();
+  }
+  /* The word «فلسطين» at the foot of every page is written out, outline first and then ink,
+   * the first time the footer comes into view. Without motion it is simply there. */
+  let signatureWatched = false;
+  function signature() {
+    const mark = document.querySelector(".footer-signature");
+    if (!mark) return;
+    mark.setAttribute("aria-label", t("فلسطين", "Palestine"));
+    if (signatureWatched || motion.matches || !("IntersectionObserver" in window)) return;
+    signatureWatched = true;
+    mark.classList.add("is-waiting");
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        mark.classList.replace("is-waiting", "is-drawn");
+        watcher.disconnect();
+      },
+      { threshold: 0.45 },
+    );
+    watcher.observe(mark);
   }
   function toggleLanguage(next) {
     if (!Object.hasOwn(locales, next)) return;

@@ -8526,3 +8526,74 @@ html[dir="rtl"] .finder-list [aria-selected="true"] .finder-enter {
     display: none;
   }
 }
+/* «فلسطين» written out at the foot of every page, above a faint keffiyeh band. */
+.footer-signature {
+  display: grid;
+  justify-items: center;
+  margin: 10px auto 34px;
+  max-width: 760px;
+  color: var(--olive);
+}
+.footer-signature svg {
+  display: block;
+  width: min(100%, 620px);
+  height: auto;
+  overflow: visible;
+}
+.footer-signature text {
+  font: 400 230px "Madinet Al Bat", "Palestine", serif;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-dasharray: 1400 1400;
+  stroke-dashoffset: 0;
+  paint-order: stroke;
+}
+.signature-band {
+  display: block;
+  width: min(100%, 520px);
+  height: 22px;
+  margin-top: -6px;
+  opacity: 0.38;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% 1.5px no-repeat,
+    repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 7px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.footer-signature.is-waiting text {
+  fill: transparent;
+  stroke-dashoffset: 1400;
+}
+.footer-signature.is-waiting .signature-band {
+  clip-path: inset(0 50%);
+}
+.footer-signature.is-drawn text {
+  animation: signature-write 2.6s cubic-bezier(0.55, 0.1, 0.3, 1) both;
+}
+.footer-signature.is-drawn .signature-band {
+  clip-path: inset(0 0);
+  transition: clip-path 1.2s var(--ease) 1.9s;
+}
+@keyframes signature-write {
+  0% {
+    fill: transparent;
+    stroke-dashoffset: 1400;
+  }
+  70% {
+    fill: transparent;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    fill: currentColor;
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 700px) {
+  .footer-signature {
+    margin-bottom: 22px;
+  }
+}
