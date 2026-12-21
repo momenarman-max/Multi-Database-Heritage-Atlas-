@@ -8597,3 +8597,213 @@ html[dir="rtl"] .finder-list [aria-selected="true"] .finder-enter {
     margin-bottom: 22px;
   }
 }
+/* Lost in the lanes: the page for a link that leads nowhere. */
+.lost-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  padding-block: clamp(110px, 14vh, 160px) 90px;
+}
+.lost-art {
+  position: relative;
+  margin: 0;
+}
+.lost-art > svg:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lost-block {
+  fill: #efe6d6;
+  stroke: var(--stone);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.lost-trail {
+  fill: none;
+  stroke: #a3412a;
+  stroke-width: 3;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+.lost-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+}
+.lost-end path {
+  stroke: #a3412a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.lost-ring {
+  fill: #a3412a1f;
+  stroke: #a3412a66;
+  stroke-width: 1.5;
+}
+.lost-walker {
+  fill: var(--olive);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+.lost-compass {
+  position: absolute;
+  inset-block-start: -6%;
+  inset-inline-end: -2%;
+  width: clamp(70px, 9vw, 104px);
+  height: auto;
+}
+.lost-compass circle {
+  fill: var(--paper);
+  stroke: var(--stone);
+  stroke-width: 2;
+}
+.lost-ticks {
+  stroke: var(--stone);
+  stroke-width: 2;
+}
+.lost-needle path {
+  fill: var(--stone);
+}
+.lost-needle .lost-north {
+  fill: #a3412a;
+}
+.lost-compass text {
+  fill: var(--stone);
+  font: 600 11px "Atlas Sans", sans-serif;
+  text-anchor: middle;
+}
+.lost-kicker {
+  margin: 0 0 10px;
+  color: #a3412a;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+html[lang="ar"] .lost-kicker {
+  letter-spacing: 0;
+}
+.lost-copy h1 {
+  margin: 0 0 16px;
+  font: 400 clamp(40px, 5.4vw, 74px) / 1.08 var(--font-display);
+}
+.lost-copy > p:not(.lost-kicker, .lost-actions) {
+  max-width: 46ch;
+  color: var(--muted);
+}
+.lost-places {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 26px;
+}
+.lost-places .place-card {
+  min-height: 170px;
+}
+.lost-places .place-card > span {
+  padding: 16px;
+}
+.lost-places .place-card strong {
+  display: block;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  line-height: 1.25;
+}
+.lost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.lost-actions .button-olive {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 22px;
+}
+.lost-find {
+  padding: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  color: var(--olive);
+}
+.lost-find kbd {
+  margin-inline-start: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lost-block {
+    stroke-dasharray: 1 1;
+    animation: lost-draw 0.9s calc(var(--i, 0) * 0.12s) var(--ease) both;
+  }
+  .lost-reveal {
+    stroke-dasharray: 1 1;
+    animation: lost-draw 2.2s 0.7s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+  }
+  .lost-end {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lost-pop 0.5s 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .lost-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lost-ring 1.8s 3.2s ease-out infinite;
+  }
+  .lost-needle {
+    animation: lost-needle 3.4s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+}
+@keyframes lost-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lost-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes lost-ring {
+  to {
+    scale: 1.9;
+    opacity: 0;
+  }
+}
+@keyframes lost-needle {
+  0% {
+    rotate: -150deg;
+  }
+  30% {
+    rotate: 110deg;
+  }
+  55% {
+    rotate: -60deg;
+  }
+  75% {
+    rotate: 25deg;
+  }
+  90% {
+    rotate: -8deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@media (max-width: 860px) {
+  .lost-page {
+    grid-template-columns: 1fr;
+    padding-top: 100px;
+  }
+  .lost-art {
+    max-width: 460px;
+  }
+  .lost-places {
+    grid-template-columns: 1fr;
+  }
+  .lost-places .place-card {
+    min-height: 130px;
+  }
+}

@@ -301,6 +301,18 @@ async function check(name, run) {
       },
     );
     await check(
+      "a link that leads nowhere opens the lost page with three real places",
+      async () => {
+        await page.evaluate(() => (location.hash = "/no-such-lane"));
+        await page.locator(".lost-page").waitFor();
+        assert.equal(page.url().endsWith("#/no-such-lane"), true);
+        assert.equal(await page.locator(".lost-places .place-card").count(), 3);
+        assert.ok((await page.title()).includes("ضعت بين الحارات"));
+        await page.goBack();
+        await page.locator('[data-act="interest-focus"]').first().waitFor();
+      },
+    );
+    await check(
       "story entrances filter the existing catalogue by canonical interest",
       async () => {
         await page

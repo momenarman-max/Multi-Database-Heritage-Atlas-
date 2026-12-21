@@ -1564,7 +1564,8 @@ function pageTitle(path, data) {
           ? UI.t("خطّط زيارتك", "Plan your visit")
           : path.startsWith("/compare")
             ? UI.t("مقارنة بين مكانين", "Compare places")
-            : data?.MongoDB?.site.name_ar;
+            : data?.MongoDB?.site.name_ar ||
+              (path === "/" ? "" : UI.t("ضعت بين الحارات", "Lost in the lanes"));
   document.title =
     (name ? UI.text(name) + " · " : "") +
     UI.t("أطلس التراث الفلسطيني", "Palestine Heritage Atlas");
@@ -1585,6 +1586,60 @@ function failure(e) {
     '</p><button class="primary" data-act="retry">' +
     UI.t("حاول مجددًا", "Try again") +
     "</button></section>";
+}
+/* A link that leads nowhere opens a small drawn alley instead of a blank redirect: the lanes are
+ * traced, a walker follows the trail to a dead end, and three real places are offered. */
+const lanes =
+  "M20 178 H150 Q166 178 166 162 V128 Q166 112 182 112 H300 Q318 112 318 130 V176 Q318 192 302 192 H214 Q198 192 198 208 V258 Q198 274 214 274 H262";
+function lost(path) {
+  let seed = 0;
+  for (const char of path) seed = (seed * 31 + char.charCodeAt(0)) % 9973;
+  const pool = catalog.sites.filter((s) => !s.archived && destinationPhotos[s.name_ar]),
+    picks = [];
+  while (picks.length < Math.min(3, pool.length)) {
+    const s = pool[(seed + picks.length * 5) % pool.length];
+    if (!picks.includes(s)) picks.push(s);
+    else seed++;
+  }
+  const blocks = [
+    "M36 40 H142 V96 H104 V150 H36Z",
+    "M184 34 H296 V94 H246 V96 H184Z",
+    "M338 42 H444 V160 H388 V116 H338Z",
+    "M36 206 H128 V250 H176 V326 H36Z",
+    "M222 210 H300 V246 H340 V326 H222 V292 H246 V258 H222Z",
+    "M362 212 H444 V326 H362Z",
+  ];
+  return (
+    '<section class="lost-page wrap"><figure class="lost-art" aria-hidden="true"><svg viewBox="0 0 480 360" focusable="false">' +
+    blocks
+      .map((d, i) => '<path class="lost-block" pathLength="1" style="--i:' + i + '" d="' + d + '"/>')
+      .join("") +
+    '<defs><mask id="lostTrail"><path class="lost-reveal" pathLength="1" d="' + lanes + '"/></mask></defs>' +
+    '<path class="lost-trail" mask="url(#lostTrail)" d="' + lanes + '"/>' +
+    '<g class="lost-end" transform="translate(262 274)"><circle class="lost-ring" r="14"/><path d="M-6 -6l12 12M6 -6l-12 12"/></g>' +
+    (matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? '<circle class="lost-walker" r="6" cx="262" cy="274"/>'
+      : '<circle class="lost-walker" r="6"><animateMotion dur="2.2s" begin="0.7s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0.05 0.3 1" path="' +
+        lanes +
+        '"/></circle>') +
+    '</svg><svg class="lost-compass" viewBox="-50 -50 100 100" focusable="false"><circle r="44"/><path class="lost-ticks" d="M0 -44v9M0 44v-9M-44 0h9M44 0h-9"/><g class="lost-needle"><path class="lost-north" d="M0 -32 L7 0 H-7Z"/><path d="M0 32 L7 0 H-7Z"/></g><text y="-34">N</text></svg></figure>' +
+    '<div class="lost-copy"><p class="lost-kicker">' +
+    UI.t("٤٠٤ · زقاق مسدود", "404 · A dead end") +
+    "</p><h1>" +
+    UI.t("ضعت بين الحارات؟", "Lost in the lanes?") +
+    "</h1><p>" +
+    UI.t(
+      "هذا الزقاق لا يوصل إلى مكان في الأطلس. لكن الحارات القديمة تلتقي دائمًا، فجرّب واحدة من هذه:",
+      "This lane does not lead to a place in the atlas. Old lanes always meet again, so try one of these:",
+    ) +
+    '</p><div class="nearby-grid lost-places">' +
+    picks.map((s) => placeCard(s._id, s.name_ar)).join("") +
+    '</div><p class="lost-actions"><a class="button-olive" href="#/">' +
+    UI.t("ارجع إلى بداية الحكاية", "Back to the beginning") +
+    '</a><button type="button" class="finder-open lost-find">' +
+    UI.t("أو ابحث عن مكان", "Or find a place") +
+    ' <kbd aria-hidden="true">/</kbd></button></p></div></section>'
+  );
 }
 /* Sessions end when they expire or when Redis restarts without its data. */
 function sessionEnded() {
@@ -1637,8 +1692,7 @@ async function route() {
       data = await readSite(decodeURIComponent(path.split("/")[2]));
       draw = () => (view.innerHTML = site(data));
     } else {
-      location.hash = "/";
-      return;
+      draw = () => (view.innerHTML = lost(path));
     }
     if (rev !== revision) return;
     await UI.swap(() => {
@@ -1669,6 +1723,12 @@ async function route() {
       sessionEnded();
       view.innerHTML = signInPrompt();
       UI.translate(view);
+    } else if (e.status === 404 && path.startsWith("/site/")) {
+      document.body.classList.remove("home-page");
+      view.innerHTML = lost(path);
+      UI.translate(view);
+      pageTitle("/lost");
+      window.scrollTo({ top: 0, behavior: "instant" });
     } else failure(e);
   } finally {
     if (rev === revision) view.setAttribute("aria-busy", "false");
