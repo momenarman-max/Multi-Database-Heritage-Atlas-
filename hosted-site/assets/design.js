@@ -1048,12 +1048,19 @@ const UI = (() => {
       .join("");
     return `<div class="marquee" aria-hidden="true"><div class="marquee-track">${run}${run}</div></div>`;
   }
+  /* A running stitch sewn around a gallery photograph on hover or focus, drawn through a mask so the
+   * thread advances stitch by stitch, with a cross-stitch at each corner once it closes. */
+  let stitchSequence = 0;
+  function stitchFrame() {
+    const id = "frame-stitch-" + ++stitchSequence;
+    return `<svg class="frame-stitch" aria-hidden="true" focusable="false"><defs><mask id="${id}"><rect class="stitch-reveal" width="100%" height="100%" pathLength="1"/></mask></defs><rect class="stitch-thread" width="100%" height="100%" mask="url(#${id})"/></svg>${["start-top", "end-top", "end-bottom", "start-bottom"].map((corner) => `<span class="stitch-corner is-${corner}" aria-hidden="true"></span>`).join("")}`;
+  }
   function gallery(rows, city, link, photos, summary) {
     return (
       rows
         .map((site) => {
           const photo = photos[site.name_ar];
-          return `<a class="heritage-piece reveal" href="${link(site._id)}"><div class="gallery-frame">${photo ? image(photo[0], photo[1]) : ""}<span class="gallery-explore" aria-hidden="true">${t("اكتشف", "Explore")}</span><span class="frame-back" aria-hidden="true"><span class="back-mark">${esc(text(city(site.city_id)))} · ${t("فلسطين", "Palestine")}</span><span class="back-name">${esc(text(site.name_ar))}</span><span class="back-line">${esc(text(site.description_ar))}</span><span class="back-go">${t("افتح الحكاية", "Open the story")}</span></span></div><span class="piece-meta"><span>${esc(text(city(site.city_id)))}</span><span>${esc(text(site.tags.join("، ")))}</span></span><h3>${esc(text(site.name_ar))}</h3><p>${esc(text(site.description_ar))}</p>${summary(site).length ? `<span class="piece-offers">${summary(site).map((part) => `<span>${esc(part)}</span>`).join("")}</span>` : ""}</a>`;
+          return `<a class="heritage-piece reveal" href="${link(site._id)}"><div class="gallery-frame">${photo ? image(photo[0], photo[1]) : ""}<span class="gallery-explore" aria-hidden="true">${t("اكتشف", "Explore")}</span><span class="frame-back" aria-hidden="true"><span class="back-mark">${esc(text(city(site.city_id)))} · ${t("فلسطين", "Palestine")}</span><span class="back-name">${esc(text(site.name_ar))}</span><span class="back-line">${esc(text(site.description_ar))}</span><span class="back-go">${t("افتح الحكاية", "Open the story")}</span></span>${stitchFrame()}</div><span class="piece-meta"><span>${esc(text(city(site.city_id)))}</span><span>${esc(text(site.tags.join("، ")))}</span></span><h3>${esc(text(site.name_ar))}</h3><p>${esc(text(site.description_ar))}</p>${summary(site).length ? `<span class="piece-offers">${summary(site).map((part) => `<span>${esc(part)}</span>`).join("")}</span>` : ""}</a>`;
         })
         .join("") ||
       `<p class="gallery-empty">${t("لا توجد مواقع مطابقة. جرّب تغيير المدينة أو نوع التراث.", "No matching places. Try another city or interest.")}<button type="button" class="button-olive" data-act="clear-filter" data-id="all">${t("اعرض كل الوجهات", "Show every place")}</button></p>`
