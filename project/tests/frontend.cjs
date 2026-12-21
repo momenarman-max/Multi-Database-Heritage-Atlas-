@@ -243,6 +243,7 @@ async function check(name, run) {
           "tatreez.js",
           "journey.js",
           "motion.js",
+          "finder.js",
           "atlas-arabic.woff2",
           "atlas-arabic-medium.woff2",
           "atlas-sans.woff2",
@@ -273,23 +274,58 @@ async function check(name, run) {
     );
     await capture("heritage-home-ar.png");
     await check(
-      "hero scenes change the photograph and its accessible caption",
+      "the hero photograph and its caption name the same place",
       async () => {
-        for (const [city, file] of [
-          ["القدس", "dome-rock.jpg"],
-          ["بيت لحم", "nativity.jpg"],
-          ["الخليل", "aqaba.jpg"],
-        ]) {
-          const button = page.getByRole("button", { name: "اعرض مشهدًا من " + city, exact: true });
-          await button.click();
-          const image = page.locator(`.hero-visual .is-active[src="/${file}"]`);
-          await image.waitFor();
-          const caption = await page.locator(".hero-caption").textContent();
-          assert.ok(caption.includes(city));
-          assert.equal(await image.getAttribute("alt"), caption);
-          assert.equal(await button.getAttribute("aria-pressed"), "true");
-          assert.equal(await page.locator('[data-act="hero-scene"][aria-pressed="true"]').count(), 1);
-        }
+        const image = page.locator('.hero-visual .is-active[src="/aqaba.jpg"]');
+        await image.waitFor();
+        const caption = await page.locator(".hero-caption").textContent();
+        assert.ok(caption.includes("العقابة"));
+        assert.ok((await image.getAttribute("alt")).includes("العقابة"));
+      },
+    );
+    await check(
+      "quick find opens with Ctrl+K and takes the visitor to a place",
+      async () => {
+        await page.keyboard.press("Control+k");
+        const field = page.locator(".finder input");
+        await field.waitFor();
+        await field.fill("سبسطيه");
+        const options = page.locator(".finder [role=option]");
+        assert.equal(await options.count(), 1);
+        assert.equal(await options.first().getAttribute("aria-selected"), "true");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => location.hash.startsWith("#/site/"));
+        assert.equal(await page.locator(".finder").evaluate((d) => d.open), false);
+        await page.goBack();
+        await page.locator('[data-act="interest-focus"]').first().waitFor();
+      },
+    );
+    await check(
+      "the stitched ring appears further down the page and returns to the top",
+      async () => {
+        const ring = page.locator("#topRing");
+        assert.equal(await ring.getAttribute("aria-hidden"), "true");
+        await page.evaluate(() =>
+          window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" }),
+        );
+        await page.waitForFunction(() =>
+          document.getElementById("topRing").classList.contains("is-shown"),
+        );
+        assert.equal(await ring.getAttribute("aria-hidden"), null);
+        await ring.click();
+        await page.waitForFunction(() => window.scrollY < 10);
+      },
+    );
+    await check(
+      "a link that leads nowhere opens the lost page with three real places",
+      async () => {
+        await page.evaluate(() => (location.hash = "/no-such-lane"));
+        await page.locator(".lost-page").waitFor();
+        assert.equal(page.url().endsWith("#/no-such-lane"), true);
+        assert.equal(await page.locator(".lost-places .place-card").count(), 3);
+        assert.ok((await page.title()).includes("ضعت بين الحارات"));
+        await page.goBack();
+        await page.locator('[data-act="interest-focus"]').first().waitFor();
       },
     );
     await check(

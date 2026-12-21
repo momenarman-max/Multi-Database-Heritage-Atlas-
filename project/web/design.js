@@ -61,7 +61,6 @@ const UI = (() => {
     "Redis did not keep this copy. The full data still arrived from the three databases.": ["Copie non conservée. Les trois bases ont renvoyé les données.", "Redis no guardó la copia. Las tres bases devolvieron los datos.", "Redis speicherte keine Kopie. Alle Daten kamen aus den drei Datenbanken."],
     "Heritage Atlas": ["Atlas du patrimoine","Atlas del patrimonio","Kulturerbe-Atlas"],
     "Palestine Heritage Atlas": ["Atlas du patrimoine palestinien","Atlas del patrimonio palestino","Palästinensischer Kulturerbe-Atlas"],
-    "PALESTINE, AS IT IS LIVED": ["LA PALESTINE VÉCUE","PALESTINA, TAL COMO SE VIVE","PALÄSTINA, WIE ES GELEBT WIRD"],
     "Discover places": ["Découvrir les lieux","Descubrir lugares","Orte entdecken"],
     "Tours & stays": ["Visites et séjours","Visitas y estancias","Touren & Unterkünfte"],
     "Plan a visit": ["Planifier la visite","Planear visita","Besuch planen"],
@@ -362,6 +361,12 @@ const UI = (() => {
     "Palestine Heritage Atlas.": ["Atlas du patrimoine palestinien.","Atlas del patrimonio palestino.","Palästinensischer Kulturerbe-Atlas."],
     "Places that hold memories. People who keep them alive.": ["Des lieux de mémoire. Des gens qui les font vivre.","Lugares con memoria. Personas que la mantienen viva.","Orte voller Erinnerungen. Menschen, die sie bewahren."],
     "Back to the beginning": ["Retour au début","Volver al inicio","Zum Anfang"],
+    "Back to the top of the page": ["Revenir en haut de la page","Volver al principio de la página","Zurück zum Seitenanfang"],
+    "Lost in the lanes": ["Perdu dans les ruelles","Perdido entre los callejones","Verirrt in den Gassen"],
+    "Lost in the lanes?": ["Perdu dans les ruelles ?","¿Perdido entre los callejones?","Verirrt in den Gassen?"],
+    "404 · A dead end": ["404 · Une impasse","404 · Un callejón sin salida","404 · Eine Sackgasse"],
+    "This lane does not lead to a place in the atlas. Old lanes always meet again, so try one of these:": ["Cette ruelle ne mène à aucun lieu de l’atlas. Les vieilles ruelles finissent toujours par se rejoindre, essayez plutôt l’un de ceux-ci :","Este callejón no lleva a ningún lugar del atlas. Los callejones antiguos siempre vuelven a encontrarse, así que prueba uno de estos:","Diese Gasse führt zu keinem Ort im Atlas. Alte Gassen treffen sich immer wieder, versuchen Sie einen dieser Orte:"],
+    "Or find a place": ["Ou cherchez un lieu","O busca un lugar","Oder einen Ort suchen"],
     "A course project · Accounts, bookings and providers are demonstration data": ["Projet universitaire · Comptes, réservations et prestataires fictifs","Proyecto académico · Cuentas, reservas y proveedores de prueba","Studienprojekt · Konten, Buchungen und Anbieter sind Beispieldaten"],
     "Photography credits": ["Crédits photo","Créditos fotográficos","Bildnachweise"],
     "Photography from the places themselves": ["Photographies des lieux","Fotografías de los lugares","Aufnahmen vor Ort"],
@@ -555,6 +560,16 @@ const UI = (() => {
     "Locate the hill in relation to Hebron.": ["Situez la colline par rapport à Hébron.","Ubica la colina respecto a Hebrón.","Bestimmen Sie die Lage des Hügels zu Hebron."],
     "Explore how archaeologists distinguish layers of settlement.": ["Découvrez comment les archéologues distinguent les couches d’occupation.","Descubre cómo se distinguen las capas de asentamiento.","Erfahren Sie, wie Archäologen Siedlungsschichten unterscheiden."],
     "Finish with a sketch linking the terrain to early settlements.": ["Dessinez le relief et les premiers peuplements.","Dibuja el terreno y los primeros asentamientos.","Skizzieren Sie Gelände und frühe Siedlungen."],
+    "Quick find": ["Recherche rapide","Búsqueda rápida","Schnellsuche"],
+    "Quick find in the atlas": ["Recherche rapide dans l’atlas","Búsqueda rápida en el atlas","Schnellsuche im Atlas"],
+    "Find a place, city or theme…": ["Un lieu, une ville, un thème…","Un lugar, una ciudad o un tema…","Ort, Stadt oder Thema…"],
+    "Places and pages": ["Lieux et pages","Lugares y páginas","Orte und Seiten"],
+    "Results": ["Résultats","Resultados","Ergebnisse"],
+    "Page": ["Page","Página","Seite"],
+    "to move": ["pour naviguer","para moverte","zum Wechseln"],
+    "to open": ["pour ouvrir","para abrir","zum Öffnen"],
+    "to close": ["pour fermer","para cerrar","zum Schließen"],
+    "Nothing by that name yet. Try a city or a word such as “market”.": ["Aucun lieu de ce nom. Essayez une ville ou un mot comme « marché ».","Ningún lugar con ese nombre. Prueba una ciudad o una palabra como «mercado».","Kein Ort mit diesem Namen. Versuchen Sie eine Stadt oder ein Wort wie „Markt“."],
   };
   const languageIndex = { fr: 0, es: 1, de: 2 };
   const local = (en) => extra[en]?.[languageIndex[language]] ?? en;
@@ -912,6 +927,27 @@ const UI = (() => {
     document
       .getElementById("close")
       .setAttribute("aria-label", t("إغلاق", "Close"));
+    signature();
+  }
+  /* The word «فلسطين» at the foot of every page is written out, outline first and then ink,
+   * the first time the footer comes into view. Without motion it is simply there. */
+  let signatureWatched = false;
+  function signature() {
+    const mark = document.querySelector(".footer-signature");
+    if (!mark) return;
+    mark.setAttribute("aria-label", t("فلسطين", "Palestine"));
+    if (signatureWatched || motion.matches || !("IntersectionObserver" in window)) return;
+    signatureWatched = true;
+    mark.classList.add("is-waiting");
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        mark.classList.replace("is-waiting", "is-drawn");
+        watcher.disconnect();
+      },
+      { threshold: 0.45 },
+    );
+    watcher.observe(mark);
   }
   function toggleLanguage(next) {
     if (!Object.hasOwn(locales, next)) return;
@@ -961,15 +997,6 @@ const UI = (() => {
     }
     const nativity = photos["كنيسة المهد"];
     const cities = catalogue.cities.filter((c) => cityContent[c.name]);
-    const sceneNames = ["الخليل", "القدس", "بيت لحم", "نابلس"].filter((name) =>
-      catalogue.cities.some((c) => c.name === name),
-    );
-    const sceneNavigation = `<div class="hero-scenes" role="group" aria-label="${t("مشاهد من فلسطين", "Scenes from Palestine")}"><div class="scene-head"><p class="scene-heading">${t("نافذة على المكان", "A WINDOW INTO THE PLACE")}</p><button type="button" class="scene-pause" aria-pressed="false" data-pause="${t("إيقاف التنقل", "Pause")}" data-play="${t("تابع التنقل", "Play")}">${t("إيقاف التنقل", "Pause")}</button></div><div class="scene-options">${sceneNames
-      .map((name, i) => {
-        const d = cityScene(name);
-        return `<button type="button" class="scene-option" data-act="hero-scene" data-file="${d.photo}" data-caption="${esc(text(d.caption))}" aria-pressed="${i === 0}" aria-label="${esc(t("اعرض مشهدًا من ", "View a scene from ") + text(name))}">${image(d.photo, "")}<span>${esc(text(name))}</span></button>`;
-      })
-      .join("")}</div></div>`;
     const interests = `<div class="interest-entrances"><h3>${t("من أيّ حكاية نبدأ؟", "Where does your story begin?")}</h3><div class="interest-options" role="group" aria-label="${t("استكشف حسب اهتمامك", "Explore by interest")}">${[
       ["عمارة", "في تفاصيل الحجر", "Through its stone"],
       ["حرف", "في أيدي الحرفيين", "Through its makers"],
@@ -981,12 +1008,8 @@ const UI = (() => {
       )
       .join("")}</div></div>`;
     return `<div class="hero-stage"><section class="cinema-hero" aria-labelledby="heroTitle"><div class="hero-words" aria-hidden="true"><span>${t("مكان", "Place")}</span><span>${t("وناس", "People")}</span></div>
-      <figure class="hero-visual"><img class="hero-scene-image is-active" src="/aqaba.jpg" alt="${t("حارة العقابة التاريخية في الخليل", "Al Aqaba Quarter in Hebron")}" width="960" height="540" fetchpriority="high" decoding="async"><img class="hero-scene-image" src="/aqaba.jpg" alt="" width="960" height="540" aria-hidden="true" decoding="async"></figure>
-      <div class="hero-content"><p class="eyebrow">${t("فلسطين، كما تُعاش", "PALESTINE, AS IT IS LIVED")}</p><h1 id="heroTitle" class="hero-title">${t("هنا، تستمرّ<br>الحكاية.", "A place.<br>A thousand<br><em>stories.</em>")
-        .split("<br>")
-        .map((line) => `<span class="title-line">${line}</span>`)
-        .join("")}</h1><p>${t("حارات تحمل الذاكرة، وحرف يرويها أهلها. اكتشف التراث الحي، وخذ وقتك في التعرّف إليه.", "Walk its old streets. Meet the people who keep its crafts alive. Discover the living heritage of Palestine, at your own pace.")}</p><button class="button-light" data-act="explore">${t("استكشف فلسطين", "Explore Palestine")}</button></div>
-      ${sceneNavigation}
+      <figure class="hero-visual"><img class="hero-scene-image is-active" src="/aqaba.jpg" alt="${t("حارة العقابة التاريخية في الخليل", "Al Aqaba Quarter in Hebron")}" width="960" height="540" fetchpriority="high" decoding="async"></figure>
+      <div class="hero-content"><h1 id="heroTitle" class="hero-title">${t("هنا، تستمرّ<br>الحكاية.", "A place.<br>A thousand<br><em>stories.</em>")}</h1><p>${t("حارات تحمل الذاكرة، وحرف يرويها أهلها. اكتشف التراث الحي، وخذ وقتك في التعرّف إليه.", "Walk its old streets. Meet the people who keep its crafts alive. Discover the living heritage of Palestine, at your own pace.")}</p><button class="button-light" data-act="explore">${t("استكشف فلسطين", "Explore Palestine")}</button></div>
       <div class="hero-bottom"><span class="hero-caption" aria-live="polite">${t("حارة العقابة · الخليل، فلسطين", "Al Aqaba Quarter · Hebron, Palestine")}</span><button class="text-link" data-act="introduction"><span class="hero-scroll-line" aria-hidden="true"></span>${t("للحكاية بقية", "There is more to the story")}</button></div>
     </section></div>
     <nav class="chapter-rail" aria-label="${t("فصول الصفحة", "Page chapters")}">${[
@@ -1052,12 +1075,19 @@ const UI = (() => {
       .join("");
     return `<div class="marquee" aria-hidden="true"><div class="marquee-track">${run}${run}</div></div>`;
   }
+  /* A running stitch sewn around a gallery photograph on hover or focus, drawn through a mask so the
+   * thread advances stitch by stitch, with a cross-stitch at each corner once it closes. */
+  let stitchSequence = 0;
+  function stitchFrame() {
+    const id = "frame-stitch-" + ++stitchSequence;
+    return `<svg class="frame-stitch" aria-hidden="true" focusable="false"><defs><mask id="${id}"><rect class="stitch-reveal" width="100%" height="100%" pathLength="1"/></mask></defs><rect class="stitch-thread" width="100%" height="100%" mask="url(#${id})"/></svg>${["start-top", "end-top", "end-bottom", "start-bottom"].map((corner) => `<span class="stitch-corner is-${corner}" aria-hidden="true"></span>`).join("")}`;
+  }
   function gallery(rows, city, link, photos, summary) {
     return (
       rows
         .map((site) => {
           const photo = photos[site.name_ar];
-          return `<a class="heritage-piece reveal" href="${link(site._id)}"><div class="gallery-frame">${photo ? image(photo[0], photo[1]) : ""}<span class="gallery-explore" aria-hidden="true">${t("اكتشف", "Explore")}</span><span class="frame-back" aria-hidden="true"><span class="back-mark">${esc(text(city(site.city_id)))} · ${t("فلسطين", "Palestine")}</span><span class="back-name">${esc(text(site.name_ar))}</span><span class="back-line">${esc(text(site.description_ar))}</span><span class="back-go">${t("افتح الحكاية", "Open the story")}</span></span></div><span class="piece-meta"><span>${esc(text(city(site.city_id)))}</span><span>${esc(text(site.tags.join("، ")))}</span></span><h3>${esc(text(site.name_ar))}</h3><p>${esc(text(site.description_ar))}</p>${summary(site).length ? `<span class="piece-offers">${summary(site).map((part) => `<span>${esc(part)}</span>`).join("")}</span>` : ""}</a>`;
+          return `<a class="heritage-piece reveal" href="${link(site._id)}"><div class="gallery-frame">${photo ? image(photo[0], photo[1]) : ""}<span class="gallery-explore" aria-hidden="true">${t("اكتشف", "Explore")}</span><span class="frame-back" aria-hidden="true"><span class="back-mark">${esc(text(city(site.city_id)))} · ${t("فلسطين", "Palestine")}</span><span class="back-name">${esc(text(site.name_ar))}</span><span class="back-line">${esc(text(site.description_ar))}</span><span class="back-go">${t("افتح الحكاية", "Open the story")}</span></span>${stitchFrame()}</div><span class="piece-meta"><span>${esc(text(city(site.city_id)))}</span><span>${esc(text(site.tags.join("، ")))}</span></span><h3>${esc(text(site.name_ar))}</h3><p>${esc(text(site.description_ar))}</p>${summary(site).length ? `<span class="piece-offers">${summary(site).map((part) => `<span>${esc(part)}</span>`).join("")}</span>` : ""}</a>`;
         })
         .join("") ||
       `<p class="gallery-empty">${t("لا توجد مواقع مطابقة. جرّب تغيير المدينة أو نوع التراث.", "No matching places. Try another city or interest.")}<button type="button" class="button-olive" data-act="clear-filter" data-id="all">${t("اعرض كل الوجهات", "Show every place")}</button></p>`
@@ -1069,7 +1099,6 @@ const UI = (() => {
     root,
     frame = 0,
     pointerFrame = 0,
-    sceneRevision = 0,
     interactionController;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function cleanup() {
@@ -1082,7 +1111,6 @@ const UI = (() => {
     cancelAnimationFrame(frame);
     cancelAnimationFrame(pointerFrame);
     interactionController?.abort();
-    sceneRevision++;
     frame = 0;
     pointerFrame = 0;
     root = null;
@@ -1112,17 +1140,23 @@ const UI = (() => {
     const header = document.querySelector(".site-header");
     header.classList.toggle("is-scrolled", window.scrollY > 30);
     tuck(header);
-    const reading = document.getElementById("readingProgress");
-    if (reading) {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      reading.style.transform = `scaleX(${total > 0 ? Math.max(0, Math.min(1, window.scrollY / total)) : 0})`;
+    const reading = document.getElementById("readingProgress"),
+      ring = document.getElementById("topRing"),
+      total = document.documentElement.scrollHeight - window.innerHeight,
+      read = total > 0 ? Math.max(0, Math.min(1, window.scrollY / total)) : 0;
+    if (reading) reading.style.transform = `scaleX(${read})`;
+    // The stitched ring fills with the page and offers a way back once the reader is well in.
+    if (ring) {
+      const shown = window.scrollY > window.innerHeight * 0.9 && total > window.innerHeight;
+      ring.style.setProperty("--read", read.toFixed(4));
+      if (ring.classList.contains("is-shown") !== shown) {
+        ring.classList.toggle("is-shown", shown);
+        ring.tabIndex = shown ? 0 : -1;
+        ring.toggleAttribute("aria-hidden", !shown);
+      }
     }
     if (motion.matches || !root) return;
     const hero = root.querySelector(".cinema-hero");
-    // No city changes while the hero is out of sight.
-    hero
-      ?.querySelector(".hero-scenes")
-      ?.classList.toggle("is-away", window.scrollY > hero.offsetHeight * 0.8);
     if (hero && window.scrollY < hero.offsetHeight + 100) {
       const progress = Math.max(
         0,
@@ -1256,7 +1290,6 @@ const UI = (() => {
       { signal: interactionController.signal },
     );
     setGalleryMode(galleryMode);
-    playScenes(scope);
     typeIdeas(scope);
     scrollFrame();
   }
@@ -1291,52 +1324,6 @@ const UI = (() => {
     document
       .getElementById("menuToggle")
       .setAttribute("aria-expanded", "false");
-  }
-  /* The hero walks through the four cities by itself. The progress line under the
-   * chosen city is a CSS animation, so hovering or focusing the hero simply pauses it,
-   * and its end moves on to the next city. Choosing a city or pausing stops the walk. */
-  function playScenes(scope) {
-    const box = scope.querySelector(".hero-scenes"),
-      hero = scope.querySelector(".cinema-hero"),
-      pause = box?.querySelector(".scene-pause");
-    if (!box || !hero || !pause) return;
-    const signal = interactionController.signal,
-      caption = hero.querySelector(".hero-caption");
-    const setPlaying = (on) => {
-      box.classList.toggle("is-playing", on);
-      pause.setAttribute("aria-pressed", String(!on));
-      pause.textContent = on ? pause.dataset.pause : pause.dataset.play;
-      // A caption read aloud every seven seconds would talk over the page.
-      caption?.setAttribute("aria-live", on ? "off" : "polite");
-    };
-    const hold = () =>
-      box.classList.toggle(
-        "is-held",
-        document.hidden || hero.matches(":hover, :focus-within"),
-      );
-    pause.hidden = motion.matches;
-    setPlaying(!motion.matches);
-    pause.addEventListener("click", () => setPlaying(!box.classList.contains("is-playing")), { signal });
-    box.addEventListener(
-      "click",
-      (event) => {
-        if (event.target.closest('[data-act="hero-scene"]')) setPlaying(false);
-      },
-      { signal },
-    );
-    box.addEventListener(
-      "animationend",
-      (event) => {
-        if (event.animationName !== "scene-progress" || !box.classList.contains("is-playing")) return;
-        const options = Array.from(box.querySelectorAll('[data-act="hero-scene"]')),
-          current = options.findIndex((o) => o.getAttribute("aria-pressed") === "true");
-        selectScene(options[(current + 1) % options.length]);
-      },
-      { signal },
-    );
-    for (const type of ["pointerenter", "pointerleave", "focusin", "focusout"])
-      hero.addEventListener(type, () => requestAnimationFrame(hold), { signal });
-    document.addEventListener("visibilitychange", hold, { signal });
   }
   /* While the search field is empty and in view, its placeholder types out a few ideas, one after
    * another, so a visitor sees what can be asked. It stops for good once they focus the field. */
@@ -1384,43 +1371,6 @@ const UI = (() => {
       }
       field.placeholder = resting;
     })();
-  }
-  async function selectScene(button) {
-    if (!root) return;
-    const revision = ++sceneRevision,
-      currentRoot = root;
-    if (button.getAttribute("aria-pressed") === "true") return;
-    const images = Array.from(
-      currentRoot.querySelectorAll(".hero-scene-image"),
-    );
-    const outgoing = images.find((image) =>
-      image.classList.contains("is-active"),
-    );
-    const incoming = images.find((image) => image !== outgoing);
-    if (!incoming || !outgoing) return;
-    incoming.src = "/" + button.dataset.file;
-    incoming.alt = button.dataset.caption;
-    try {
-      await incoming.decode();
-    } catch (_) {
-      return;
-    }
-    if (
-      revision !== sceneRevision ||
-      root !== currentRoot ||
-      !currentRoot.isConnected
-    )
-      return;
-    outgoing.classList.remove("is-active");
-    outgoing.setAttribute("aria-hidden", "true");
-    incoming.classList.add("is-active");
-    incoming.removeAttribute("aria-hidden");
-    for (const option of currentRoot.querySelectorAll(
-      '[data-act="hero-scene"]',
-    ))
-      option.setAttribute("aria-pressed", String(option === button));
-    currentRoot.querySelector(".hero-caption").textContent =
-      button.dataset.caption;
   }
   /* Pages cross-fade, and a chosen photograph grows into its place page. */
   let chosenPhoto = null;
@@ -1571,7 +1521,6 @@ const UI = (() => {
     mount,
     observe,
     cleanup,
-    selectScene,
     setGalleryMode,
     closeMenu,
     scrollToSection,

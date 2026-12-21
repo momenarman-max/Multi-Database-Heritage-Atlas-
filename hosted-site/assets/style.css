@@ -211,14 +211,6 @@ small {
   line-height: 1.5;
   white-space: nowrap;
 }
-
-.brand-caption {
-  display: block;
-  font-size: 0.7rem;
-  letter-spacing: 0.07em;
-  opacity: 0.78;
-  line-height: 1.8;
-}
 .bar nav {
   display: flex;
   gap: clamp(14px, 2.1vw, 35px);
@@ -1265,9 +1257,6 @@ form > .secondary {
     gap: 20px;
     height: 85px;
   }
-  .brand-caption {
-    display: none;
-  }
   .bar nav {
     gap: 18px;
   }
@@ -1326,9 +1315,6 @@ form > .secondary {
   }
 }
 @media (max-width: 940px) {
-  .brand-caption {
-    display: block;
-  }
   .hero-title {
     font-size: clamp(72px, 10vw, 105px);
   }
@@ -1379,9 +1365,6 @@ form > .secondary {
     width: 28px;
     height: 36px;
     font-size: 23px;
-  }
-  .brand-caption {
-    font-size: 0.6rem;
   }
   .brand {
     gap: 8px;
@@ -1636,9 +1619,6 @@ form > .secondary {
   :root {
     --gutter: 18px;
   }
-  .brand-caption {
-    display: none;
-  }
   .brand-symbol {
     display: none;
   }
@@ -1767,68 +1747,6 @@ html[dir="rtl"] .reading-progress {
 }
 .hero-visual img.is-active {
   opacity: 1;
-}
-.hero-scenes {
-  position: absolute;
-  inset-inline-end: var(--gutter);
-  bottom: 125px;
-  z-index: 2;
-  padding: 18px 22px;
-  background: #26382ee8;
-  color: var(--ivory);
-  width: 306px;
-  border-top: 1px solid #c8ad8380;
-}
-.scene-heading {
-  font-size: 0.75rem;
-  letter-spacing: 0.09em;
-  margin-bottom: 13px;
-}
-.scene-options {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.scene-option {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  width: 72px;
-  align-items: stretch;
-  border: 0;
-  background: none;
-  padding: 0 0 8px;
-  color: var(--ivory);
-  font-size: 0.875rem;
-  text-align: start;
-  border-bottom: 1px solid transparent;
-}
-.scene-option img {
-  width: 72px;
-  height: 48px;
-  object-fit: cover;
-  opacity: 0.65;
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-  display: block;
-}
-.scene-option[aria-pressed="true"] {
-  border-bottom-color: var(--sand);
-}
-.scene-option[aria-pressed="true"] img,
-.scene-option:hover img,
-.scene-option:focus-visible img {
-  opacity: 1;
-}
-.scene-option:hover img {
-  transform: translateY(-3px);
-}
-.scene-option:focus-visible {
-  outline-color: var(--ivory);
-}
-.scene-option span {
-  white-space: nowrap;
 }
 body:lang(ar) .hero-title {
   font-size: clamp(80px, 10vw, 150px);
@@ -1997,17 +1915,6 @@ body:lang(ar) .hero-title {
   background: #c6baa4;
 }
 @media (max-width: 1150px) {
-  .hero-scenes {
-    width: 270px;
-    padding: 16px;
-  }
-  .scene-options {
-    gap: 12px;
-  }
-  .scene-option,
-  .scene-option img {
-    width: 66px;
-  }
   .intro-mosaic {
     height: 550px;
   }
@@ -2029,15 +1936,6 @@ body:lang(ar) .hero-title {
     height: auto;
     min-height: 670px;
     padding-bottom: 35px;
-  }
-  .hero-scenes {
-    position: relative;
-    inset: auto;
-    margin-inline: var(--gutter);
-    margin-top: 15px;
-    margin-bottom: 28px;
-    width: fit-content;
-    min-width: 270px;
   }
   .intro-mosaic {
     height: 530px;
@@ -2065,32 +1963,6 @@ body:lang(ar) .hero-title {
     height: auto;
     padding: 150px var(--gutter) 28px;
     gap: 22px;
-  }
-  .hero-scenes {
-    margin-top: 10px;
-    margin-bottom: 25px;
-    padding: 15px 0 0;
-    background: none;
-    border-top-color: #f3ede26b;
-    min-width: 0;
-    width: calc(100% - 2 * var(--gutter));
-  }
-  .scene-options {
-    justify-content: flex-start;
-    gap: 23px;
-  }
-  .scene-heading {
-    font-size: 0.7rem;
-  }
-  .scene-option,
-  .scene-option img {
-    width: 66px;
-  }
-  .scene-option img {
-    height: 44px;
-  }
-  .scene-option {
-    font-size: 0.875rem;
   }
   .hero-bottom {
     align-items: center;
@@ -2163,13 +2035,6 @@ body:lang(ar) .hero-title {
   }
 }
 @media (max-width: 380px) {
-  .scene-options {
-    gap: 20px;
-  }
-  .scene-option,
-  .scene-option img {
-    width: 62px;
-  }
   .intro-mosaic {
     height: 435px;
   }
@@ -2199,9 +2064,6 @@ body:lang(ar) .hero-title {
   .intro-mosaic .mosaic-detail.reveal {
     transform: rotate(-6deg);
   }
-  .scene-option:hover img {
-    transform: none;
-  }
   .gallery-frame.has-pointer .gallery-explore {
     inset: auto;
     inset-inline-end: 20px;
@@ -2230,9 +2092,7 @@ body:lang(ar)
   ) {
   font-size: 1.125rem;
 }
-body:lang(ar) .eyebrow,
-body:lang(ar) .scene-heading,
-body:lang(ar) .brand-caption {
+body:lang(ar) .eyebrow {
   letter-spacing: 0;
   font-size: 0.875rem;
 }
@@ -5076,7 +4936,7 @@ dialog.is-wide {
         calc(var(--hp, 0) * 44px)
     );
   }
-  .motion-ready .cinema-hero :is(.hero-content, .hero-scenes, .hero-bottom) {
+  .motion-ready .cinema-hero :is(.hero-content, .hero-bottom) {
     opacity: clamp(0, calc(1 - var(--hp, 0) * 1.7), 1);
     translate: 0 calc(var(--hp, 0) * -7vh);
   }
@@ -6208,22 +6068,10 @@ html.has-opening {
   opacity: 0;
   translate: 0 -16px;
 }
-.opening-eyebrow,
 .opening-cities > *,
 .opening-skip {
   opacity: 0;
   animation: opening-rise 0.8s var(--ease) forwards;
-}
-.opening-eyebrow {
-  margin: 0;
-  font: 500 12px/1.4 var(--font-body);
-  letter-spacing: 0.42em;
-  color: var(--sand);
-  animation-delay: 0.9s;
-}
-html[lang="ar"] .opening-eyebrow {
-  font-size: 16px;
-  letter-spacing: 0;
 }
 .opening-title {
   margin: 0;
@@ -7244,7 +7092,6 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
   }
 }
 
-
 @media print {
   .olive-pill {
     display: none;
@@ -7328,7 +7175,6 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
       #f8f1e3;
     box-shadow:
       inset 0 0 0 8px #f8f1e3,
-      inset 0 0 0 9px #a3412a55,
       0 24px 40px -24px #2a1e0a80;
     color: var(--ink);
     text-align: start;
@@ -7546,9 +7392,6 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
 }
 
 /* Four scene thumbnails share the available width, including on mobile. */
-.hero-scenes .scene-options { gap: 8px; }
-.hero-scenes .scene-option { min-width: 0; flex: 1; }
-.hero-scenes .scene-option img { width: 100%; }
 .map-city[data-city="jerusalem"] {
   left: 63.97%;
   top: 40.16%;
@@ -7562,112 +7405,6 @@ html[lang="ar"] .atlas-map svg .map-cartouche-sub {
 .map-city[data-city="jerusalem"] .map-label { translate: -6px -10px; }
 .map-city[data-city="bethlehem"] .map-label { translate: 4px 6px; }
 .manifesto:has(.verse-city[data-city="jerusalem"]:is(:hover, :focus-visible)) .map-city[data-city="jerusalem"] .map-pin { background: var(--ink); }
-
-
-/* ==========================================================================
-   Hero: the title arrives line by line, and the cities follow one another
-   ========================================================================== */
-.hero-title .title-line {
-  display: block;
-}
-/* The delay for each line is set here: the page's policy refuses style attributes. */
-.hero-title .title-line:nth-child(2) {
-  --line: 1;
-}
-.hero-title .title-line:nth-child(3) {
-  --line: 2;
-}
-.motion-ready .hero-title {
-  animation: none;
-}
-.motion-ready .hero-title .title-line {
-  animation: title-line 1.1s calc(0.1s + var(--line, 0) * 0.2s) var(--ease) both;
-}
-/* After the opening curtain lifts, the lines rise again where the reader can see them. */
-html.opening-done .hero-title .title-line {
-  animation: title-line-after 1.1s calc(0.35s + var(--line, 0) * 0.2s) var(--ease) both;
-}
-@keyframes title-line {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes title-line-after {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-.scene-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 13px;
-}
-.scene-head .scene-heading {
-  margin: 0;
-}
-.scene-pause {
-  min-height: 32px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: #f3ede2c7;
-  font: inherit;
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  cursor: pointer;
-}
-.scene-pause:hover {
-  color: var(--ivory);
-}
-.scene-pause:focus-visible {
-  outline-color: var(--ivory);
-}
-.scene-option {
-  position: relative;
-}
-/* Seven seconds per city, drawn as a line under the photograph on show. */
-.hero-scenes.is-playing .scene-option[aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--ivory);
-  transform-origin: var(--scene-start, right) center;
-  animation: scene-progress 7s linear both;
-}
-html[dir="ltr"] .hero-scenes {
-  --scene-start: left;
-}
-.hero-scenes:is(.is-held, .is-away) .scene-option[aria-pressed="true"]::after {
-  animation-play-state: paused;
-}
-@keyframes scene-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 
 /* ==========================================================================
    Search: one card with a wide field, two filters and suggested searches
@@ -7804,7 +7541,6 @@ html[dir="rtl"] .filters select {
   }
 }
 
-
 /* ==========================================================================
    Results bar: how many places are on show, and how to lay them out
    ========================================================================== */
@@ -7875,7 +7611,6 @@ html[dir="rtl"] .filters select {
     gap: 6px 20px;
   }
 }
-
 
 /* ==========================================================================
    Place page: the photograph settles into a frame, then and now, notes from visitors
@@ -8254,7 +7989,6 @@ html[dir="ltr"] .review::after {
   }
 }
 
-
 /* ==========================================================================
    The opening, dressed: a stitched frame with tatreez stars in its corners, a warm
    light behind the map, a gilded name with a thread sewn under it, and a window
@@ -8326,17 +8060,6 @@ html[dir="ltr"] .review::after {
 .opening-map {
   filter: drop-shadow(0 30px 40px #00000080) drop-shadow(0 0 34px #d8c0961f);
 }
-.opening-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.opening-eyebrow:before {
-  content: "";
-  width: 34px;
-  height: 1px;
-  background: var(--terracotta);
-}
 .opening-glyph {
   padding-block: 0.08em;
   background: linear-gradient(180deg, #fbf6ec 20%, #e4cf9f 78%, #c9a86c);
@@ -8368,9 +8091,6 @@ html[dir="ltr"] .opening-thread {
 .opening-cities span {
   color: #f3ede2d9;
 }
-html[lang="ar"] .opening-eyebrow {
-  font-size: 18px;
-}
 html[lang="ar"] .opening-cities {
   font-size: 17px;
   letter-spacing: 0;
@@ -8397,9 +8117,6 @@ html[lang="ar"] .opening-cities {
     right: auto;
     translate: -50% 0;
   }
-  .opening-eyebrow:before {
-    display: none;
-  }
   .opening-thread {
     width: 220px;
     transform-origin: center;
@@ -8411,24 +8128,9 @@ html[lang="ar"] .opening-cities {
   }
 }
 
-
 /* ==========================================================================
    Finishing touches
    ========================================================================== */
-/* The city in the hero drifts in slowly each time it changes. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-visual img.is-active {
-    animation: hero-settle 9s cubic-bezier(0.2, 0.6, 0.2, 1) both;
-  }
-}
-@keyframes hero-settle {
-  from {
-    scale: 1.07;
-  }
-  to {
-    scale: 1;
-  }
-}
 /* The page's scroll bar in the atlas's own colours. */
 html {
   scrollbar-color: #8c6f4a #efe6d6;
@@ -8457,168 +8159,770 @@ html {
   }
 }
 
-
-/* ==========================================================================
-   Landing hero: a deeper shade behind the words, film grain on the photograph,
-   a tatreez star by the eyebrow, the last line in gold, a clearer call to
-   explore, and the cities in a frosted panel.
-   ========================================================================== */
-.cinema-hero:before {
-  background:
-    radial-gradient(62% 85% at 84% 54%, #0e1813c7 0%, #0e181370 46%, transparent 76%),
-    linear-gradient(180deg, #0e18138c 0%, transparent 24%, transparent 58%, #0e1813e0 100%),
-    linear-gradient(90deg, #15231c14, #15231c66);
-}
-.cinema-hero:dir(ltr):before {
-  background:
-    radial-gradient(62% 85% at 16% 54%, #0e1813c7 0%, #0e181370 46%, transparent 76%),
-    linear-gradient(180deg, #0e18138c 0%, transparent 24%, transparent 58%, #0e1813e0 100%),
-    linear-gradient(90deg, #15231c66, #15231c14);
-}
-/* Grain, as on a print. */
-.cinema-hero:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.09;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-}
-.hero-content .eyebrow {
+/* Quick find: a stitched search box over the page, opened with "/" or Ctrl+K. */
+.finder-open {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.finder-open svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transition: transform 0.3s var(--ease);
+}
+.finder-open:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+.finder-open kbd,
+.finder kbd {
+  direction: ltr;
+  font: 500 0.7rem/1 "Atlas Sans", sans-serif;
+  letter-spacing: 0.04em;
+  padding: 4px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  opacity: 0.7;
+}
+.finder-open:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.finder {
+  width: min(640px, calc(100vw - 28px));
+  max-height: min(620px, calc(100dvh - 40px));
+  margin: 11vh auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 80px #0d1a1452, 0 2px 0 #ffffff inset;
+  overflow: hidden;
+}
+.finder::backdrop {
+  background: #101e1980;
+  backdrop-filter: blur(7px) saturate(0.85);
+}
+.finder-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+/* A row of cross-stitches sewn along the top edge as the box opens. */
+.finder-stitch {
+  display: block;
+  height: 14px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cg fill='none' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath stroke='%238e2f25' d='M3 3l8 8M11 3l-8 8'/%3E%3Cpath stroke='%23b9832f' d='M17 5l4 4M21 5l-4 4'/%3E%3C/g%3E%3C/svg%3E")
+      repeat-x center / 28px 14px,
+    var(--ivory);
+  border-bottom: 1px solid var(--rule);
+}
+.finder-field {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  color: #e6d3a8;
-  font-size: 0.8rem;
-  letter-spacing: 0.22em;
+  padding: 18px 22px 14px;
 }
-html[lang="ar"] .hero-content .eyebrow {
-  font-size: 1.05rem;
-  letter-spacing: 0;
-}
-.hero-content .eyebrow:before {
-  content: "";
+.finder-field svg {
   flex: none;
   width: 22px;
   height: 22px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='%23e6d3a8' stroke-width='1.3'%3E%3Crect x='4.5' y='4.5' width='11' height='11'/%3E%3Crect x='4.5' y='4.5' width='11' height='11' transform='rotate(45 10 10)'/%3E%3C/g%3E%3Ccircle cx='10' cy='10' r='2' fill='%23c8643f'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  fill: none;
+  stroke: var(--terracotta, #874b36);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
-.hero-content .eyebrow:after {
-  content: "";
-  width: 46px;
-  height: 1px;
-  background: linear-gradient(90deg, #e6d3a8, transparent);
+.finder-field input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 1.3rem/1.4 var(--font-body);
+  outline: none;
 }
-html[dir="rtl"] .hero-content .eyebrow:after {
-  background: linear-gradient(270deg, #e6d3a8, transparent);
+.finder-field input::placeholder {
+  color: #8a8174;
 }
-.hero-title {
-  filter: drop-shadow(0 14px 34px #0b120ea6);
+.finder-heading {
+  margin: 4px 22px 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
 }
-/* The last line takes the gold of the opening, so the two screens read as one. */
-.hero-title .title-line:last-child {
-  padding-bottom: 0.04em;
-  background: linear-gradient(180deg, #fffaf0 12%, #ead6a7 66%, #c9a565);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+html[lang="ar"] .finder-heading {
+  letter-spacing: 0;
 }
-.hero-content > p:not(.eyebrow) {
-  max-width: 44ch;
-  font-size: 1.08rem;
-  line-height: 1.9;
-  color: #f6f0e4;
+.finder-list {
+  margin: 0;
+  padding: 0 10px 8px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-.hero-content .button-light {
-  display: inline-flex;
+.finder-list [role="option"] {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
   align-items: center;
   gap: 14px;
-  min-height: 54px;
-  padding: 12px 26px;
-  border-radius: 2px;
-  box-shadow:
-    0 0 0 1px #fffaf04d,
-    0 18px 36px -18px #000000b3;
-  font-size: 1rem;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    box-shadow 0.25s;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.18s, transform 0.18s var(--ease);
 }
-.hero-content .button-light:after {
-  content: "←";
-  font-size: 1.15em;
-  line-height: 1;
-  transition: translate 0.3s var(--ease);
+.finder-list img,
+.finder-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 9px;
+  object-fit: cover;
 }
-html[dir="ltr"] .hero-content .button-light:after {
-  content: "→";
+.finder-mark {
+  display: grid;
+  place-items: center;
+  background: var(--ivory);
+  color: #8e2f25;
+  font-size: 1.1rem;
 }
-.hero-content .button-light:hover {
-  background: var(--terracotta);
-  color: #fffaf0;
-  box-shadow:
-    0 0 0 1px #fffaf000,
-    0 22px 40px -18px #b85c38b3;
+.finder-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
-.hero-content .button-light:hover:after {
-  translate: -5px 0;
+.finder-text strong {
+  font: 400 1.12rem/1.3 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-html[dir="ltr"] .hero-content .button-light:hover:after {
-  translate: 5px 0;
+.finder-text small {
+  color: var(--muted);
+  font-size: 0.82rem;
 }
-/* The cities, in frosted glass over the photograph. */
-.hero-scenes {
-  border: 1px solid #f3ede22e;
-  border-top: 2px solid #c8ad83;
-  border-radius: 3px;
-  background: #16221cad;
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: 0 24px 50px -28px #000000cc;
+.finder-enter {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--olive);
+  color: var(--ivory);
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.18s, transform 0.18s var(--ease);
 }
-.hero-scenes .scene-heading {
-  color: #e6d3a8;
-  font-size: 0.875rem;
+html[dir="rtl"] .finder-enter {
+  transform: translateX(-6px) scaleX(-1);
 }
-.hero-scenes .scene-option img {
-  border-radius: 2px;
-  outline: 1px solid #f3ede21f;
-  outline-offset: 2px;
-  transition:
-    opacity 0.3s,
-    transform 0.3s,
-    outline-color 0.3s;
+.finder-list [aria-selected="true"] {
+  background: var(--ivory);
 }
-.hero-scenes .scene-option[aria-pressed="true"] img {
-  outline: 2px solid #e6d3a8;
+.finder-list [aria-selected="true"] .finder-enter {
+  opacity: 1;
+  transform: none;
 }
-.hero-scenes .scene-option[aria-pressed="true"] span {
-  color: #fffaf0;
+html[dir="rtl"] .finder-list [aria-selected="true"] .finder-enter {
+  transform: scaleX(-1);
 }
-.hero-scenes .scene-option span {
-  color: #f3ede2b8;
+.finder-empty {
+  margin: 0;
+  padding: 0 22px;
+  color: var(--muted);
+}
+.finder.is-empty .finder-empty {
+  padding: 18px 22px 26px;
+}
+.finder-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 0;
+  padding: 12px 22px;
+  border-top: 1px solid var(--rule);
+  background: var(--ivory);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.finder-keys b {
+  font-weight: 400;
+}
+.finder-keys kbd {
+  margin-inline-end: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finder[open] {
+    animation: finder-in 0.32s var(--ease);
+  }
+  .finder[open]::backdrop {
+    animation: finder-veil 0.32s ease-out;
+  }
+  .finder[open] .finder-stitch {
+    animation: finder-sew 0.7s 0.08s steps(14, end) both;
+  }
+  html[dir="rtl"] .finder[open] .finder-stitch {
+    animation-name: finder-sew-rtl;
+  }
+  .finder-list [role="option"] {
+    animation: finder-item 0.34s calc(var(--i, 0) * 28ms) var(--ease) both;
+  }
+}
+@keyframes finder-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+@keyframes finder-veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes finder-sew {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes finder-sew-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes finder-item {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 @media (max-width: 700px) {
-  .cinema-hero:before,
-  .cinema-hero:dir(ltr):before {
-    background:
-      linear-gradient(180deg, #0e18139e 0%, #0e181340 30%, #0e18138c 62%, #0e1813eb 100%);
+  .finder-open kbd,
+  .finder-keys {
+    display: none;
   }
-  .hero-content .eyebrow:after {
+  .finder {
+    margin-top: 12px;
+  }
+}
+/* The thread sewn around a gallery photograph (or around the postcard back once it turns). */
+.frame-stitch {
+  position: absolute;
+  inset: 14px;
+  z-index: 2;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  overflow: visible;
+  pointer-events: none;
+}
+.stitch-thread {
+  fill: none;
+  stroke: var(--stitch, #f8f1e3);
+  stroke-width: 1.7;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1.2px #1b140c8c);
+}
+.stitch-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.35s ease-in;
+}
+.stitch-corner {
+  position: absolute;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath stroke='%23a3412a' stroke-width='1.8' d='M3 3l10 10M13 3L3 13'/%3E%3Cpath stroke='%23b9832f' stroke-width='1.3' d='M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #1b140c66);
+  scale: 0;
+  rotate: -45deg;
+  transition: scale 0.2s ease-in, rotate 0.2s ease-in;
+  pointer-events: none;
+}
+.stitch-corner.is-start-top {
+  top: 6px;
+  inset-inline-start: 6px;
+}
+.stitch-corner.is-end-top {
+  top: 6px;
+  inset-inline-end: 6px;
+}
+.stitch-corner.is-end-bottom {
+  bottom: 6px;
+  inset-inline-end: 6px;
+}
+.stitch-corner.is-start-bottom {
+  bottom: 6px;
+  inset-inline-start: 6px;
+}
+.heritage-piece:is(:hover, :focus-visible) .stitch-reveal {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s cubic-bezier(0.45, 0.05, 0.3, 1) 0.1s;
+}
+.heritage-piece:is(:hover, :focus-visible) .stitch-corner {
+  scale: 1;
+  rotate: 0deg;
+  transition:
+    scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.95s + var(--n, 0) * 0.07s),
+    rotate 0.45s var(--ease) calc(0.95s + var(--n, 0) * 0.07s);
+}
+.stitch-corner.is-end-top {
+  --n: 1;
+}
+.stitch-corner.is-end-bottom {
+  --n: 2;
+}
+.stitch-corner.is-start-bottom {
+  --n: 3;
+}
+/* On the postcard back the thread is terracotta and starts once the card has turned. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-layout="gallery"] .frame-stitch {
+    --stitch: #a3412a;
+  }
+  [data-layout="gallery"] .stitch-thread,
+  [data-layout="gallery"] .stitch-corner {
+    filter: none;
+  }
+  [data-layout="gallery"] .heritage-piece:is(:hover, :focus-visible) .stitch-reveal {
+    transition-delay: 0.55s;
+  }
+  [data-layout="gallery"] .heritage-piece:is(:hover, :focus-visible) .stitch-corner {
+    transition-delay: calc(1.45s + var(--n, 0) * 0.07s);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stitch-reveal,
+  .heritage-piece:is(:hover, :focus-visible) .stitch-reveal,
+  .stitch-corner,
+  .heritage-piece:is(:hover, :focus-visible) .stitch-corner {
+    transition: none;
+  }
+}
+@media (hover: none) {
+  .frame-stitch,
+  .stitch-corner {
     display: none;
   }
 }
-
-/* English city names are longer: a wider panel, and a name never runs into the next. */
-html[dir="ltr"] .hero-scenes {
-  width: 356px;
+/* «فلسطين» written out at the foot of every page, above a faint keffiyeh band. */
+.footer-signature {
+  display: grid;
+  justify-items: center;
+  margin: 10px auto 34px;
+  max-width: 760px;
+  color: var(--olive);
 }
-html[dir="ltr"] .hero-scenes .scene-option span {
-  overflow: hidden;
-  font-size: 0.8125rem;
-  text-overflow: ellipsis;
+.footer-signature svg {
+  display: block;
+  width: min(100%, 620px);
+  height: auto;
+  overflow: visible;
+}
+.footer-signature text {
+  font: 400 230px "Madinet Al Bat", "Palestine", serif;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-dasharray: 1400 1400;
+  stroke-dashoffset: 0;
+  paint-order: stroke;
+}
+.signature-band {
+  display: block;
+  width: min(100%, 520px);
+  height: 22px;
+  margin-top: -6px;
+  opacity: 0.38;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% 1.5px no-repeat,
+    repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 7px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.footer-signature.is-waiting text {
+  fill: transparent;
+  stroke-dashoffset: 1400;
+}
+.footer-signature.is-waiting .signature-band {
+  clip-path: inset(0 50%);
+}
+.footer-signature.is-drawn text {
+  animation: signature-write 2.6s cubic-bezier(0.55, 0.1, 0.3, 1) both;
+}
+.footer-signature.is-drawn .signature-band {
+  clip-path: inset(0 0);
+  transition: clip-path 1.2s var(--ease) 1.9s;
+}
+@keyframes signature-write {
+  0% {
+    fill: transparent;
+    stroke-dashoffset: 1400;
+  }
+  70% {
+    fill: transparent;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    fill: currentColor;
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 700px) {
+  .footer-signature {
+    margin-bottom: 22px;
+  }
+}
+/* Lost in the lanes: the page for a link that leads nowhere. */
+.lost-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  padding-block: clamp(110px, 14vh, 160px) 90px;
+}
+.lost-art {
+  position: relative;
+  margin: 0;
+}
+.lost-art > svg:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lost-block {
+  fill: #efe6d6;
+  stroke: var(--stone);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.lost-trail {
+  fill: none;
+  stroke: #a3412a;
+  stroke-width: 3;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+.lost-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+}
+.lost-end path {
+  stroke: #a3412a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.lost-ring {
+  fill: #a3412a1f;
+  stroke: #a3412a66;
+  stroke-width: 1.5;
+}
+.lost-walker {
+  fill: var(--olive);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+.lost-compass {
+  position: absolute;
+  inset-block-start: -6%;
+  inset-inline-end: -2%;
+  width: clamp(70px, 9vw, 104px);
+  height: auto;
+}
+.lost-compass circle {
+  fill: var(--paper);
+  stroke: var(--stone);
+  stroke-width: 2;
+}
+.lost-ticks {
+  stroke: var(--stone);
+  stroke-width: 2;
+}
+.lost-needle path {
+  fill: var(--stone);
+}
+.lost-needle .lost-north {
+  fill: #a3412a;
+}
+.lost-compass text {
+  fill: var(--stone);
+  font: 600 11px "Atlas Sans", sans-serif;
+  text-anchor: middle;
+}
+.lost-kicker {
+  margin: 0 0 10px;
+  color: #a3412a;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+html[lang="ar"] .lost-kicker {
+  letter-spacing: 0;
+}
+.lost-copy h1 {
+  margin: 0 0 16px;
+  font: 400 clamp(40px, 5.4vw, 74px) / 1.08 var(--font-display);
+}
+.lost-copy > p:not(.lost-kicker, .lost-actions) {
+  max-width: 46ch;
+  color: var(--muted);
+}
+.lost-places {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 26px;
+}
+.lost-places .place-card {
+  min-height: 170px;
+}
+.lost-places .place-card > span {
+  padding: 16px;
+}
+.lost-places .place-card strong {
+  display: block;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  line-height: 1.25;
+}
+.lost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.lost-actions .button-olive {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 22px;
+}
+.lost-find {
+  padding: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  color: var(--olive);
+}
+.lost-find kbd {
+  margin-inline-start: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lost-block {
+    stroke-dasharray: 1 1;
+    animation: lost-draw 0.9s calc(var(--i, 0) * 0.12s) var(--ease) both;
+  }
+  .lost-reveal {
+    stroke-dasharray: 1 1;
+    animation: lost-draw 2.2s 0.7s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+  }
+  .lost-end {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lost-pop 0.5s 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .lost-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lost-ring 1.8s 3.2s ease-out infinite;
+  }
+  .lost-needle {
+    animation: lost-needle 3.4s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+}
+@keyframes lost-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lost-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes lost-ring {
+  to {
+    scale: 1.9;
+    opacity: 0;
+  }
+}
+@keyframes lost-needle {
+  0% {
+    rotate: -150deg;
+  }
+  30% {
+    rotate: 110deg;
+  }
+  55% {
+    rotate: -60deg;
+  }
+  75% {
+    rotate: 25deg;
+  }
+  90% {
+    rotate: -8deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@media (max-width: 860px) {
+  .lost-page {
+    grid-template-columns: 1fr;
+    padding-top: 100px;
+  }
+  .lost-art {
+    max-width: 460px;
+  }
+  .lost-places {
+    grid-template-columns: 1fr;
+  }
+  .lost-places .place-card {
+    min-height: 130px;
+  }
+}
+/* Back to the top: a round button whose stitched ring fills as the page is read. */
+.top-ring {
+  position: fixed;
+  z-index: 40;
+  bottom: 22px;
+  inset-inline-end: 22px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--olive);
+  box-shadow: 0 10px 26px #1919192e, 0 0 0 1px #d9d0c1;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px) scale(0.85);
+  transition:
+    opacity 0.3s,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0s 0.4s;
+}
+.top-ring.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.3s,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 0s;
+}
+.top-ring > svg {
+  grid-area: 1 / 1;
+}
+.top-ring .ring {
+  width: 56px;
+  height: 56px;
+  rotate: -90deg;
+}
+.ring-holes,
+.ring-thread {
+  fill: none;
+  stroke-linecap: round;
+}
+/* The track is a row of stitch holes; the read part is sewn over it in terracotta. */
+.ring-holes {
+  stroke: #cbbfa9;
+  stroke-width: 1.6;
+  stroke-dasharray: 1.2 1.8;
+}
+.ring-thread {
+  stroke: #a3412a;
+  stroke-width: 2.6;
+  stroke-dasharray: var(--read, 0) 1;
+  transition: stroke-dasharray 0.12s linear;
+}
+.ring-arrow {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.25s var(--ease);
+}
+.top-ring:hover {
+  background: var(--olive);
+  color: var(--ivory);
+}
+.top-ring:hover .ring-arrow {
+  translate: 0 -3px;
+}
+.top-ring:hover .ring-holes {
+  stroke: #f3ede266;
+}
+.top-ring:hover .ring-thread {
+  stroke: #e7b77a;
+}
+.top-ring:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 4px;
+}
+html.has-finder .top-ring,
+body:has(dialog[open]) .top-ring {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-ring,
+  .top-ring.is-shown,
+  .ring-thread,
+  .ring-arrow {
+    transition: none;
+  }
+  .top-ring {
+    transform: none;
+  }
+}
+@media (max-width: 700px) {
+  .top-ring {
+    bottom: 16px;
+    inset-inline-end: 16px;
+    width: 50px;
+    height: 50px;
+  }
+  .top-ring .ring {
+    width: 50px;
+    height: 50px;
+  }
+}
+@media print {
+  .top-ring {
+    display: none;
+  }
 }

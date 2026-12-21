@@ -37,6 +37,7 @@
     <script src="/journey.js" defer></script>
     <script src="/motion.js" defer></script>
     <script src="/app.js" defer></script>
+    <script src="/finder.js" defer></script>
   </head>
   <body>
     <div class="reading-thread" aria-hidden="true"></div>
@@ -57,11 +58,6 @@
               data-ar="أطلس التراث"
               data-en="Heritage Atlas"
               >أطلس التراث</span
-            ><span
-              class="brand-caption"
-              data-ar="فلسطين، كما تُعاش"
-              data-en="PALESTINE, AS IT IS LIVED"
-              >فلسطين، كما تُعاش</span
             ></span
           ></a
         >
@@ -86,6 +82,11 @@
           >
         </nav>
         <div class="header-actions">
+          <button class="finder-open" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg
+            ><span class="sr-only" data-ar="بحث سريع" data-en="Quick find">بحث سريع</span
+            ><kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
           <label class="language-picker">
             <span id="languageCode" aria-hidden="true">AR</span>
             <select class="language" id="language" aria-label="Language">
@@ -138,6 +139,12 @@
         </p>
       </div>
       <nav id="footerIndex" class="footer-index"></nav>
+      <div class="footer-signature" role="img" aria-label="فلسطين">
+        <svg viewBox="0 0 1000 300" aria-hidden="true" focusable="false">
+          <text x="500" y="215" text-anchor="middle">فلسطين</text>
+        </svg>
+        <span class="signature-band" aria-hidden="true"></span>
+      </div>
       <div class="footer-bottom">
         <button
           class="back-to-top"
@@ -266,6 +273,11 @@
         </p>
       </details>
     </footer>
+    <button class="top-ring" id="topRing" type="button" data-act="top" tabindex="-1" aria-hidden="true">
+      <svg class="ring" viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle class="ring-holes" cx="26" cy="26" r="22" pathLength="96" /><circle class="ring-thread" cx="26" cy="26" r="22" pathLength="1" /></svg
+      ><svg class="ring-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 18V6M6.5 11.5 12 6l5.5 5.5" /></svg
+      ><span class="sr-only" data-ar="العودة إلى أعلى الصفحة" data-en="Back to the top of the page">العودة إلى أعلى الصفحة</span>
+    </button>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <dialog aria-labelledby="dialogTitle">
       <div class="modalHead">
