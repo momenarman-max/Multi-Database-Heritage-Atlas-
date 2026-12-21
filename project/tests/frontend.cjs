@@ -301,6 +301,22 @@ async function check(name, run) {
       },
     );
     await check(
+      "the stitched ring appears further down the page and returns to the top",
+      async () => {
+        const ring = page.locator("#topRing");
+        assert.equal(await ring.getAttribute("aria-hidden"), "true");
+        await page.evaluate(() =>
+          window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" }),
+        );
+        await page.waitForFunction(() =>
+          document.getElementById("topRing").classList.contains("is-shown"),
+        );
+        assert.equal(await ring.getAttribute("aria-hidden"), null);
+        await ring.click();
+        await page.waitForFunction(() => window.scrollY < 10);
+      },
+    );
+    await check(
       "a link that leads nowhere opens the lost page with three real places",
       async () => {
         await page.evaluate(() => (location.hash = "/no-such-lane"));

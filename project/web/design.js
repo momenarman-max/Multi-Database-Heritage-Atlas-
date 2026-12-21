@@ -361,6 +361,12 @@ const UI = (() => {
     "Palestine Heritage Atlas.": ["Atlas du patrimoine palestinien.","Atlas del patrimonio palestino.","Palästinensischer Kulturerbe-Atlas."],
     "Places that hold memories. People who keep them alive.": ["Des lieux de mémoire. Des gens qui les font vivre.","Lugares con memoria. Personas que la mantienen viva.","Orte voller Erinnerungen. Menschen, die sie bewahren."],
     "Back to the beginning": ["Retour au début","Volver al inicio","Zum Anfang"],
+    "Back to the top of the page": ["Revenir en haut de la page","Volver al principio de la página","Zurück zum Seitenanfang"],
+    "Lost in the lanes": ["Perdu dans les ruelles","Perdido entre los callejones","Verirrt in den Gassen"],
+    "Lost in the lanes?": ["Perdu dans les ruelles ?","¿Perdido entre los callejones?","Verirrt in den Gassen?"],
+    "404 · A dead end": ["404 · Une impasse","404 · Un callejón sin salida","404 · Eine Sackgasse"],
+    "This lane does not lead to a place in the atlas. Old lanes always meet again, so try one of these:": ["Cette ruelle ne mène à aucun lieu de l’atlas. Les vieilles ruelles finissent toujours par se rejoindre, essayez plutôt l’un de ceux-ci :","Este callejón no lleva a ningún lugar del atlas. Los callejones antiguos siempre vuelven a encontrarse, así que prueba uno de estos:","Diese Gasse führt zu keinem Ort im Atlas. Alte Gassen treffen sich immer wieder, versuchen Sie einen dieser Orte:"],
+    "Or find a place": ["Ou cherchez un lieu","O busca un lugar","Oder einen Ort suchen"],
     "A course project · Accounts, bookings and providers are demonstration data": ["Projet universitaire · Comptes, réservations et prestataires fictifs","Proyecto académico · Cuentas, reservas y proveedores de prueba","Studienprojekt · Konten, Buchungen und Anbieter sind Beispieldaten"],
     "Photography credits": ["Crédits photo","Créditos fotográficos","Bildnachweise"],
     "Photography from the places themselves": ["Photographies des lieux","Fotografías de los lugares","Aufnahmen vor Ort"],
@@ -1134,10 +1140,20 @@ const UI = (() => {
     const header = document.querySelector(".site-header");
     header.classList.toggle("is-scrolled", window.scrollY > 30);
     tuck(header);
-    const reading = document.getElementById("readingProgress");
-    if (reading) {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      reading.style.transform = `scaleX(${total > 0 ? Math.max(0, Math.min(1, window.scrollY / total)) : 0})`;
+    const reading = document.getElementById("readingProgress"),
+      ring = document.getElementById("topRing"),
+      total = document.documentElement.scrollHeight - window.innerHeight,
+      read = total > 0 ? Math.max(0, Math.min(1, window.scrollY / total)) : 0;
+    if (reading) reading.style.transform = `scaleX(${read})`;
+    // The stitched ring fills with the page and offers a way back once the reader is well in.
+    if (ring) {
+      const shown = window.scrollY > window.innerHeight * 0.9 && total > window.innerHeight;
+      ring.style.setProperty("--read", read.toFixed(4));
+      if (ring.classList.contains("is-shown") !== shown) {
+        ring.classList.toggle("is-shown", shown);
+        ring.tabIndex = shown ? 0 : -1;
+        ring.toggleAttribute("aria-hidden", !shown);
+      }
     }
     if (motion.matches || !root) return;
     const hero = root.querySelector(".cinema-hero");
